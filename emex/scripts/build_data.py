@@ -14,7 +14,7 @@ for p in P:
         summary=p['description'].split('\n')[0][:420], chars=len(p['description']),
         thumb=b64(fs[0], 220) if fs else None,
         gallery=[b64(f, 440, 68) for f in fs[1:5]]))
-KS = [2, 3, 5, 10, 20, 32]
+KS = list(range(2, 33))   # the viewer steps through k one axis at a time
 for name in ['text', 'image', 'combined']:
     X = E[name].astype(np.float64)
     Xc = X - X.mean(0)
@@ -29,13 +29,14 @@ for name in ['text', 'image', 'combined']:
     VQ = np.load('vocab.npz'); VE = VQ['emb'].astype(np.float64)
     vocab_a = np.round(VE @ Vt.T, 5).tolist(); vocab_c = np.round(VE @ mean, 5).tolist()
     cos = X @ X.T
-    um = {}; prev = None
-    for k in KS:
-        r = umap.UMAP(n_neighbors=8, min_dist=0.3, random_state=7, metric='euclidean').fit_transform(scores[:, :k])
-        r = (r - r.mean(0)) / r.std(0)
-        if prev is not None:  # orthogonal Procrustes (rotation/reflection) onto previous k's layout → smooth k transitions
-            u, _, vt = np.linalg.svd(r.T @ prev); r = r @ (u @ vt)
-        prev = r
+    # one UMAP layout per k, fitted together (AlignedUMAP) so that item i stays near where it was for the neighbouring k:
+    # each layout is as spread out as a separate fit, but stepping through k reads as one continuous motion
+    al = umap.AlignedUMAP(n_neighbors=8, min_dist=0.3, random_state=7, metric='euclidean',
+                          alignment_regularisation=0.03, alignment_window_size=3).fit(
+        [scores[:, :k] for k in KS], relations=[{i: i for i in range(len(P))} for _ in KS[1:]])
+    um = {}
+    for k, r in zip(KS, al.embeddings_):
+        r = np.asarray(r, dtype=np.float64); r = (r - r.mean(0)) / r.std(0)
         um[k] = np.round(r, 4).tolist()
     out["spaces"][name] = dict(scores=np.round(scores, 5).tolist(), evr=np.round(evr, 5).tolist(),
                                cos=np.round(cos, 4).tolist(), umap=um,
