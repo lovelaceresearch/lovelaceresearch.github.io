@@ -19,10 +19,18 @@
     --series-1:#3987e5; --series-2:#d95926; --series-3:#199e70; --accent:#f0efec;
   }
 }
+:root[data-theme="light"] .viz-root{color-scheme:light;
+  --surface-0:#f3f2ee; --surface-1:#fcfcfb; --line:#dddcd6; --line-strong:#b9b8b0;
+  --text-primary:#0b0b0b; --text-secondary:#52514e; --text-muted:#86857f;
+  --series-1:#2a78d6; --series-2:#eb6834; --series-3:#1baf7a; --accent:#0b0b0b;}
+:root[data-theme="dark"] .viz-root{color-scheme:dark;
+  --surface-0:#121211; --surface-1:#1a1a19; --line:#2f2f2d; --line-strong:#4a4a47;
+  --text-primary:#f0efec; --text-secondary:#c3c2b7; --text-muted:#8d8c85;
+  --series-1:#3987e5; --series-2:#d95926; --series-3:#199e70; --accent:#f0efec;}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{font:13px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;background:var(--surface-0);color:var(--text-primary)}
-.viz-root{display:grid;grid-template-rows:auto 1fr;height:100vh;background:var(--surface-0)}
+.viz-root{color:var(--text-primary);display:grid;grid-template-rows:auto 1fr;height:100vh;background:var(--surface-0)}
 header{display:flex;flex-wrap:wrap;gap:18px 26px;align-items:flex-end;padding:14px 18px 12px;border-bottom:1px solid var(--line);background:var(--surface-1)}
 header h1{font-size:15px;font-weight:600;margin:0 8px 2px 0;letter-spacing:-.01em}
 header h1 span{display:block;font-weight:400;color:var(--text-muted);font-size:11px}
@@ -185,7 +193,7 @@ table.stab img.new{outline:2px solid var(--series-2);outline-offset:1px}
     <div style="display:flex;gap:4px;align-items:center"><input id="qIn" list="vocabList" placeholder="단어나 문장을 입력…" autocomplete="off">
       <button id="qGo" class="pill">축 만들기</button><button id="qPin" class="pill" title="이 축을 고정하고, 나머지 축을 이 축과 직교하게 다시 계산">고정</button></div>
     <div id="qStatus"></div><datalist id="vocabList"></datalist></div>
-  <div id="optWrap"><button id="optBtn" class="pill">추가 옵션</button>
+  <div id="optWrap"><button id="themeBtn" class="pill" style="margin-right:6px">다크 모드</button><button id="optBtn" class="pill">추가 옵션</button>
     <div id="optPanel">
       <div class="row"><span>임베딩 공간 <span class="meta">(무엇으로 비교할지)</span></span><div class="seg" id="spaceSeg">
         <button data-v="combined" aria-pressed="true">Overall</button>
@@ -544,6 +552,11 @@ cv.addEventListener('wheel',e=>{ e.preventDefault();
 cv.addEventListener('dblclick',resetView);
 $('#tourBtn').onclick=()=>{ T.tour=!T.tour; T.tourA=null; $('#tourBtn').setAttribute('aria-pressed',T.tour); $('#tourBtn').textContent=T.tour?'Stop':'Tour'; kick(); };
 $('#spinBtn').onclick=()=>{ T.spin=!T.spin; $('#spinBtn').setAttribute('aria-pressed',T.spin); kick(); };
+function curTheme(){ return document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'); }
+function setTheme(t){ document.documentElement.dataset.theme=t; try{ localStorage.setItem('emex-theme',t); }catch(e){}
+  $('#themeBtn').textContent = t==='dark' ? '라이트 모드' : '다크 모드'; if(isCanvas()) draw(); else render(); }
+$('#themeBtn').onclick=()=>setTheme(curTheme()==='dark'?'light':'dark');
+(()=>{ let t=null; try{ t=localStorage.getItem('emex-theme'); }catch(e){} document.documentElement.dataset.theme=t||curTheme(); $('#themeBtn').textContent=curTheme()==='dark'?'라이트 모드':'다크 모드'; })();
 $('#optBtn').onclick=e=>{ e.stopPropagation(); $('#optPanel').classList.toggle('open'); $('#optBtn').setAttribute('aria-pressed',$('#optPanel').classList.contains('open')); };
 document.addEventListener('click',e=>{ if(!$('#optWrap').contains(e.target)){ $('#optPanel').classList.remove('open'); $('#optBtn').setAttribute('aria-pressed',false); } });
 $('#eqChk').onchange=e=>{ T.eq=e.target.checked; kick(); };
