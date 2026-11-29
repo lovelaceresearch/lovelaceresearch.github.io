@@ -48,5 +48,6 @@ for name in ['text', 'image', 'combined']:
 json.dump(out, open('data.json', 'w'))
 tpl = open('template.html').read()
 js = json.dumps(out, ensure_ascii=False).replace('</', '<\\/')
-open('index.html', 'w').write(tpl.replace('__DATA__', js))
-import os; print('index.html', round(os.path.getsize('index.html') / 1e6, 2), 'MB')
+OUT = '../web/public/emex/index.html'   # the published page (lovelace-research.com/emex); older releases are kept in archive/
+open(OUT, 'w').write(tpl.replace('__DATA__', js))
+import os; print(OUT, round(os.path.getsize(OUT) / 1e6, 2), 'MB')

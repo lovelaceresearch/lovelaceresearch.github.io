@@ -5,7 +5,13 @@ An interactive project-index explorer: every project (text + images) from
 [EmbeddingGemma 2](https://huggingface.co/google/embeddinggemma-2), and the
 resulting 768-d vectors are explored through automatically discovered (PCA) axes.
 
-**Open `index.html` in a browser** — it is fully self-contained (data + thumbnails inlined).
+The built page is [`web/public/emex/index.html`](../web/public/emex/index.html), published at
+`lovelace-research.com/emex`. It is fully self-contained (data + thumbnails inlined), so it also opens
+straight in a browser.
+
+Earlier versions are kept in `archive/` (not published): `v1-7be664f` and `v2-85873b8`, named after the
+chanulee/emex commit they came from. Before replacing the published page with a new release, copy the
+current one into a new folder there.
 
 ## Views
 - **3D** — drag rotates (Shift+drag pans) · scroll rotates the Z axis into the next axis (PC3 → PC4 → …) ·
@@ -45,7 +51,7 @@ pip install "sentence-transformers[image]>=6.1" torch torchvision umap-learn pil
 python3 scripts/extract.py raw projects.json
 # 2. download images to raw/img/ (see projects.json), extract mp4 frames with ffmpeg
 python3 scripts/embed.py        # → embeddings.npz (cached per item in raw/cache.pkl)
-python3 scripts/build_data.py   # PCA + UMAP → data.json, index.html (from template.html)
+python3 scripts/build_data.py   # PCA + UMAP → data.json, ../web/public/emex/index.html (from template.html)
 ```
 
 Project texts and images © Modem Works B.V. — for private research/prototyping only.
