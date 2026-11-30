@@ -1,0 +1,425 @@
+[
+ {
+  "slug": "synapse",
+  "thumbnail": "synapse.avif",
+  "title": "Synapse",
+  "year": 2025,
+  "category": "Research",
+  "initiative": "",
+  "client": "",
+  "by": "Chanwoo Lee",
+  "summary": "Reflection journal for researchers. A software prototype about mental models, systems thinking and human-computer interaction.",
+  "credits": [
+   "Partner: Imperial College London & Royal College of Art"
+  ],
+  "funding": "",
+  "link": "",
+  "images": [],
+  "placeholder": false
+ },
+ {
+  "slug": "tact-ring",
+  "thumbnail": "tact-ring.avif",
+  "title": "Tact Ring",
+  "year": 2025,
+  "category": "Research",
+  "initiative": "",
+  "client": "",
+  "by": "Lovelace",
+  "summary": "Ring interface for everyday augmented reality. A hardware prototype using subtle mmWave finger interactions for calm AI-AR experiences.",
+  "credits": [
+   "Partner: London Design Festival 2025"
+  ],
+  "funding": "",
+  "link": "",
+  "images": [
+   "/emex/img/tact-ring-2.avif",
+   "/emex/img/tact-ring-3.avif"
+  ],
+  "placeholder": false,
+  "video": {
+   "src": "/emex/video/tact-ring.mp4",
+   "poster": "/emex/video/tact-ring.jpg",
+   "ratio": [
+    2266,
+    1986
+   ]
+  }
+ },
+ {
+  "slug": "cog-bloom",
+  "thumbnail": "cog-bloom.avif",
+  "title": "Cognitive Bloom",
+  "year": 2025,
+  "category": "Research",
+  "initiative": "External",
+  "client": "",
+  "by": "Lovelace",
+  "summary": "A personal AI device for the home that makes self-reflection a daily ritual. Two connected objects, Pond and Garden, show mental wellbeing as a living garden on an ambient display: leaves yellow where care is needed and new buds mark growth. Made with Map Project Office.",
+  "credits": [
+   "Research: Lovelace (Chanwoo Lee)",
+   "Design: Map Project Office",
+   "Images & films: Map Project Office",
+   "Text: Gunseli Yalcinkaya"
+  ],
+  "funding": "",
+  "link": "https://mapprojectoffice.com/work/cognitive-bloom/",
+  "images": [
+   "/emex/img/cog-bloom-map-01.avif",
+   "/emex/img/cog-bloom-map-02.avif",
+   "/emex/img/cog-bloom-map-03.avif",
+   "/emex/img/cog-bloom-2.avif",
+   "vimeo:1129472004#240x240",
+   "/emex/img/cog-bloom-map-05.avif",
+   "/emex/img/cog-bloom-map-06.avif",
+   "/emex/img/cog-bloom-map-07.avif",
+   "/emex/img/cog-bloom-map-08.avif",
+   "/emex/img/cog-bloom-map-09.avif",
+   "/emex/img/cog-bloom-map-10.avif",
+   "vimeo:1129231071#640x360"
+  ],
+  "placeholder": false,
+  "video": {
+   "src": "/emex/video/cog-bloom.mp4",
+   "poster": "/emex/video/cog-bloom.jpg",
+   "ratio": [
+    1068,
+    1336
+   ]
+  },
+  "thumbVideo": true,
+  "linkLabel": "Map Project Office"
+ },
+ {
+  "slug": "digital-doubles",
+  "thumbnail": "digital-doubles.avif",
+  "title": "Digital Doubles",
+  "year": 2024,
+  "category": "Research",
+  "initiative": "External",
+  "client": "",
+  "by": "Chanwoo Lee",
+  "summary": "Research on what happens to identity when personal AI, trained on our most intimate data, starts to speak for us. Scenarios follow digital doubles as agents that extend us, unsettle what feels real and help rehearse what comes next. A collaboration between Modem and Chanwoo Lee at the Royal College of Art.",
+  "credits": [
+   "Research: Modem & Chanwoo Lee (Royal College of Art)",
+   "Visuals: Karborn",
+   "Text & scenarios: Claire L. Evans"
+  ],
+  "funding": "",
+  "link": "https://modemworks.com/projects/digital-doubles/",
+  "images": [
+   "/emex/video/digital-doubles-augmented-self.mp4#1080x1080",
+   "/emex/video/digital-doubles-the-predictive-self.mp4#1132x1080"
+  ],
+  "placeholder": false,
+  "video": {
+   "src": "/emex/video/digital-doubles-header.mp4",
+   "poster": "/emex/video/digital-doubles-header.jpg",
+   "ratio": [
+    1,
+    1
+   ]
+  },
+  "linkLabel": "Modem"
+ },
+ {
+  "slug": "levels-of-digital-doubles",
+  "thumbnail": "levels-of-digital-doubles.avif",
+  "title": "Levels of Digital Doubles",
+  "year": 2025,
+  "category": "Paradigm",
+  "initiative": "External",
+  "client": "",
+  "by": "Chanwoo Lee",
+  "summary": "A talk on the digital double, a representation of a person that can act on their behalf. It sets out five levels of capability, from 0 to 4, and three kinds of impact on the self (augmented, perceived and predictive), then uses speculative design to weigh the benefits and risks. Presented at the CHIA Early Career Conference at the University of Cambridge.",
+  "credits": [
+   "Partner: Modem",
+   "Host: Centre for Human-Inspired AI, University of Cambridge",
+   "Authors: Chanwoo Lee (Imperial College London), Scott Kooken & Bas Van De Poel",
+   "Conference: CHIA Early Career Conference 2025, Collective Generative Futures",
+   "Presented: March 2025"
+  ],
+  "funding": "",
+  "link": "https://doi.org/10.13140/RG.2.2.19577.79209",
+  "images": [],
+  "placeholder": false,
+  "linkLabel": "Paper"
+ },
+ {
+  "slug": "techno-mythicism",
+  "thumbnail": "techno-mythicism.avif",
+  "title": "Techno Mythicism",
+  "year": 2025,
+  "category": "Research",
+  "initiative": "",
+  "client": "",
+  "by": "Lovelace",
+  "summary": "An exhibition work about technology and mythology.",
+  "credits": [
+   "Partner: Saatchi Gallery, British Art Fair 2025 & TaskTask"
+  ],
+  "funding": "",
+  "link": "",
+  "images": [
+   "/emex/img/techno-mythicism-2.avif"
+  ],
+  "placeholder": true
+ },
+ {
+  "slug": "aura",
+  "thumbnail": "aura.avif",
+  "title": "Aura",
+  "year": "",
+  "category": "Research",
+  "initiative": "",
+  "client": "",
+  "by": "Chanwoo Lee",
+  "summary": "A neural interface project built on brain signals (EEG) and silent speech. It set out to design and engineer a future neural interface, with its own operating system and interaction system, as one vertically integrated whole. A master’s project at Imperial College London.",
+  "credits": [
+   "Team: Chanwoo Lee, Khalil Ismail, Hugh Zhou & Adonis Christodoulou",
+   "Affiliation: Imperial College London"
+  ],
+  "funding": "",
+  "link": "",
+  "images": [],
+  "placeholder": false
+ },
+ {
+  "slug": "sphere",
+  "thumbnail": "sphere.avif",
+  "title": "Sphere",
+  "year": "",
+  "category": "Research",
+  "initiative": "",
+  "client": "",
+  "by": "Chanwoo Lee",
+  "summary": "A handheld spherical device used alongside a laptop. Winner of the HMI Hackathon held by Huawei and the Dyson School of Design Engineering at Imperial College London.",
+  "credits": [
+   "Team: Chanwoo Lee, Khalil Ismail, Hugh Zhou, Adonis Christodoulou & Haoxuan Zhang",
+   "Award: Winner, Huawei × Imperial Dyson School of Design Engineering HMI Hackathon"
+  ],
+  "funding": "",
+  "link": "",
+  "images": [],
+  "placeholder": true,
+  "video": {
+   "vimeo": "937779402",
+   "ratio": [
+    5,
+    4
+   ]
+  }
+ },
+ {
+  "slug": "as008",
+  "thumbnail": "as008.avif",
+  "title": "AS008",
+  "year": "",
+  "category": "Research",
+  "initiative": "",
+  "client": "",
+  "by": "Lovelace",
+  "summary": "A custom electronics circuit board. Hardware research prototype.",
+  "credits": [],
+  "funding": "",
+  "link": "",
+  "images": [],
+  "placeholder": true
+ },
+ {
+  "slug": "frame2055248362",
+  "thumbnail": "frame2055248362.avif",
+  "title": "Lovelace Ruler",
+  "year": "",
+  "category": "Product",
+  "initiative": "",
+  "client": "",
+  "by": "Lovelace",
+  "summary": "A ruler designed by Lovelace, made as a printed circuit board. Goods you can own.",
+  "credits": [],
+  "funding": "",
+  "link": "",
+  "images": [],
+  "placeholder": true
+ },
+ {
+  "slug": "lllounge",
+  "thumbnail": "lllounge.avif",
+  "title": "LLLounge Seoul: Human in the Making",
+  "year": "",
+  "category": "Paradigm",
+  "initiative": "Self-initiated",
+  "client": "",
+  "by": "Lovelace",
+  "summary": "Human in the Making was an exhibition and workshop event hosted by Lovelace, in collaboration with the Seoul National University Institute for Culture and Arts and Seoul AI Hub. It is part of LLLounge, the Lovelace community brand for events, talks and gatherings.",
+  "credits": [
+   "Partner: Seoul National University Institute for Culture and Arts & Seoul AI Hub",
+   "Host: Lovelace"
+  ],
+  "funding": "",
+  "link": "",
+  "images": [],
+  "placeholder": false
+ },
+ {
+  "slug": "sen-mis",
+  "thumbnail": "sen-mis.avif",
+  "title": "Sensory Misalignment",
+  "year": 2024,
+  "category": "Research",
+  "initiative": "External",
+  "client": "",
+  "by": "Chanwoo Lee",
+  "summary": "A research project and interactive experience that questions reality through the senses. Deliberate mismatches between what people expect and what they sense interrupt automatic perception, which tends towards repetition and dullness. Made in the RCA x Snap Augmented UnRealities programme.",
+  "credits": [
+   "Partner: Snap Inc.",
+   "Team: Chanwoo Lee, Chun Guo, Yuebin Zhang & Jake Buckley",
+   "Programme: RCA x Snap Augmented UnRealities, Royal College of Art"
+  ],
+  "funding": "",
+  "link": "https://www.rca.ac.uk/business/case-studies/rca-x-snap-augmented-unrealities/",
+  "images": [],
+  "placeholder": false,
+  "video": {
+   "vimeo": "1079153272",
+   "ratio": [
+    16,
+    9
+   ]
+  },
+  "linkLabel": "RCA"
+ },
+ {
+  "slug": "creative-rnd",
+  "thumbnail": "creative-rnd.avif",
+  "title": "Creative R&D",
+  "year": "",
+  "category": "Paradigm",
+  "initiative": "",
+  "client": "",
+  "by": "Lovelace",
+  "summary": "A talk and event programme about creative research and development.",
+  "credits": [],
+  "funding": "",
+  "link": "",
+  "images": [],
+  "placeholder": true
+ },
+ {
+  "slug": "seoul",
+  "thumbnail": "seoul.avif",
+  "title": "What’s next in Seoul Design?",
+  "year": 2026,
+  "category": "Paradigm",
+  "initiative": "External",
+  "client": "",
+  "by": "Chanwoo Lee",
+  "summary": "An essay on where Seoul’s design goes next, written after a first semester teaching in Korea. It looks at how global forces such as the climate crisis, geopolitics and AI meet local ones, above all Korea’s soft power, and how AI is reshaping design education, arguing for diversity, new processes and design convergence.",
+  "credits": [
+   "Text: Chanwoo Lee",
+   "Publication: Slanted",
+   "Published: 18 September 2026"
+  ],
+  "funding": "",
+  "link": "https://www.slanted.de/whats-next-in-seoul-design/",
+  "images": [],
+  "placeholder": false,
+  "linkLabel": "Slanted"
+ },
+ {
+  "slug": "soft-gradient",
+  "thumbnail": "soft-gradient.avif",
+  "title": "Soft Gradient",
+  "year": "",
+  "category": "Product",
+  "initiative": "",
+  "client": "",
+  "by": "Lovelace",
+  "summary": "A web tool that turns an image into an ambient gradient, with controls for scan, motion and export.",
+  "credits": [],
+  "funding": "",
+  "link": "/tools/gradient",
+  "images": [],
+  "placeholder": true,
+  "linkLabel": "Try it"
+ },
+ {
+  "slug": "twelvelabs",
+  "thumbnail": "twelvelabs.avif",
+  "title": "TwelveLabs",
+  "year": "",
+  "category": "Product",
+  "initiative": "External",
+  "client": "",
+  "by": "Chanwoo Lee, at Pentagram",
+  "summary": "Visual identity and website for TwelveLabs, whose models help machines understand video the way people do. The identity starts from video as a volume rather than a timeline: threads of information run through layouts, and diagrams show video flowing across dimensions. Made at Pentagram.",
+  "credits": [
+   "Partner: TwelveLabs",
+   "Design: Pentagram, London",
+   "Pentagram partners: Jody Hudson-Powell & Luke Powell",
+   "Project team: Ashley Johnson (copy), Ceri Stock, Stefan van Rijn, Luis Gutiérrez, Harrie Yoo, Chris Baker & Ishaan Pamnani",
+   "Collaborators: Fernanda Ruiz, Bob Sanderson, Ben Lee, Chanwoo Lee & Rebecca Lynch",
+   "Images & films: Pentagram"
+  ],
+  "funding": "",
+  "link": "https://www.pentagram.com/work/twelvelabs",
+  "images": [
+   "vimeo:1075631649#640x360",
+   "vimeo:1075632202#1278x720",
+   "vimeo:1075679311#640x640",
+   "vimeo:1075631697#640x360",
+   "vimeo:1075632033#640x360",
+   "vimeo:1075632115#640x360",
+   "vimeo:1075629984#640x360",
+   "/emex/img/twelvelabs-09.avif",
+   "/emex/img/twelvelabs-12.avif",
+   "vimeo:1075632327#640x360",
+   "/emex/img/twelvelabs-16.avif",
+   "vimeo:1075632644#640x640",
+   "vimeo:1075632817#1080x1444",
+   "vimeo:1075632870#640x360",
+   "vimeo:1075633352#640x360",
+   "/emex/img/twelvelabs-24.avif",
+   "/emex/img/twelvelabs-30.avif"
+  ],
+  "placeholder": false,
+  "linkLabel": "Pentagram"
+ },
+ {
+  "slug": "openstudio",
+  "thumbnail": "openstudio.avif",
+  "title": "Open Studio / Prototype",
+  "year": 2026,
+  "category": "Paradigm",
+  "initiative": "",
+  "client": "",
+  "by": "Lovelace",
+  "summary": "Open studio on prototyping, a two-day event hosted by Lovelace and Layer/Ply with Studio Edul at the Lovelace office in Seoul.",
+  "credits": [
+   "Partner: Studio Edul",
+   "Host: Lovelace & Layer/Ply",
+   "Venue: Lovelace Office, Seoul",
+   "Dates: 17–18 April 2026"
+  ],
+  "funding": "",
+  "link": "",
+  "images": [],
+  "placeholder": true
+ },
+ {
+  "slug": "information-gardening",
+  "thumbnail": "information-gardening.avif",
+  "title": "Information Gardening",
+  "year": 2024,
+  "category": "Research",
+  "initiative": "",
+  "client": "",
+  "by": "Lovelace",
+  "summary": "Ongoing research on information gardening: tending what we collect so that ideas can grow over time, written up as a paper.",
+  "credits": [],
+  "funding": "",
+  "link": "",
+  "images": [],
+  "placeholder": true
+ }
+]
