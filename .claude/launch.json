@@ -1,0 +1,36 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "emex",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "emex/scripts/serve.py",
+        "8766"
+      ],
+      "port": 8766
+    },
+    {
+      "name": "emex-slow",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "emex/scripts/serve.py",
+        "8770"
+      ],
+      "port": 8770,
+      "env": {
+        "THROTTLE_KBPS": "400",
+        "LATENCY_MS": "150"
+      }
+    },
+    {
+      "name": "tools",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "emex/scripts/serve.py",
+        "8790"
+      ],
+      "port": 8790
+    }
+  ]
+}
