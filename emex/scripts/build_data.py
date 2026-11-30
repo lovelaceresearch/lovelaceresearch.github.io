@@ -13,7 +13,8 @@ for p in P:
         year=p['year'], archived=p['archived'], url=p['url'],
         summary=p['description'].split('\n')[0][:420], chars=len(p['description']),
         thumb=b64(fs[0], 220) if fs else None,
-        gallery=[b64(f, 440, 68) for f in fs[1:5]]))
+        gallery=[b64(f, 440, 68) for f in fs[1:5]],
+        credits=p.get('credits', []), funding=p.get('funding')))   # shown on the Fact sheet card
 KS = list(range(2, 33))   # the viewer steps through k one axis at a time
 for name in ['text', 'image', 'combined']:
     X = E[name].astype(np.float64)
@@ -48,6 +49,11 @@ for name in ['text', 'image', 'combined']:
 json.dump(out, open('data.json', 'w'))
 tpl = open('template.html').read()
 js = json.dumps(out, ensure_ascii=False).replace('</', '<\\/')
-OUT = '../web/public/emex/index.html'   # the published page (lovelace-research.com/emex); older releases are kept in archive/
+# every project has its own address, /<slug>: the web app reads this list to serve the page there (web/next.config.ts)
+SLUGS = [p['slug'] for p in out['projects']]
+TAKEN = {'', 'about', 'emex', 'tools', 'office', 'rnd', 'convergence-design', 'interaction-convergence', 'assets', 'data', 'fonts', 'images'}
+assert len(set(SLUGS)) == len(SLUGS) and not TAKEN & set(SLUGS), 'slugs must be unique and not collide with other routes'
+json.dump(SLUGS, open('../web/emex-slugs.json', 'w'), indent=1)
+OUT = '../web/public/emex/index.html'   # the site's main page; older releases are kept in archive/
 open(OUT, 'w').write(tpl.replace('__DATA__', js))
 import os; print(OUT, round(os.path.getsize(OUT) / 1e6, 2), 'MB')
