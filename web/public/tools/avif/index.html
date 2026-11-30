@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AVIF — Lovelace</title>
+<meta name="description" content="Convert images to AVIF in your browser, with every encoder control. Nothing is uploaded.">
+<link rel="icon" href="/favicon-32x32.png" sizes="32x32">
+<link rel="stylesheet" href="/tools/ui.css">
+<style>
+/* the picture takes the free area (columns 1–9); the file strip runs under it; the controls are the shared panel */
+.stage{display:flex;flex-direction:column;gap:var(--s2)}   /* the place itself is shared (ui.css): the drop zone or the viewer, and the file strip under it */
+input[type=file]{display:none}
+.drop{flex:1;min-height:0;overflow:auto}
+/* how to bring a picture over, in two steps */
+.guide{list-style:none;counter-reset:step;margin:var(--s6) 0 0;padding:0;width:min(440px,100%);text-align:left}
+.guide li{counter-increment:step;display:grid;grid-template-columns:var(--s6) 1fr;column-gap:var(--s2);padding:var(--s3) 0;border-top:1px solid var(--line);color:var(--text-muted);text-wrap:pretty}
+.guide li::before{content:counter(step);grid-row:span 2;color:var(--text-primary)}
+.guide span{color:var(--text-primary)}
+@media (max-width:800px){ .guide{display:none} }
+body.dragging .drop,body.dragging .viewer{box-shadow:inset 0 0 0 1px var(--accent);background:var(--surface-1)}
+
+.viewer{flex:1;min-height:0;position:relative}
+.view{position:absolute;inset:var(--inset) var(--inset) calc(2*var(--inset) + var(--ctl));overflow:auto;display:flex;scrollbar-width:thin}   /* clear of the labels along the foot */
+.frame{position:relative;flex:none;margin:auto;touch-action:none;cursor:ew-resize;
+  background:conic-gradient(var(--line) 25%,transparent 0 50%,var(--line) 0 75%,transparent 0) 0 0/16px 16px}   /* shows through transparency */
+.zoomed .frame{cursor:grab}
+.zoomed .frame.panning{cursor:grabbing}
+.frame canvas,.frame img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.zoomed .frame canvas,.zoomed .frame img{image-rendering:pixelated}
+.divider{position:absolute;top:0;bottom:0;width:0;left:var(--at,50%)}
+.divider::before{content:"";position:absolute;top:0;bottom:0;left:-.5px;width:1px;background:#fff;box-shadow:0 0 0 .5px #0006}
+.divider button{all:unset;box-sizing:border-box;position:absolute;top:50%;left:0;translate:-50% -50%;width:var(--ctl);height:var(--ctl);border-radius:50%;background:#fff;color:#0b0b0b;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 12px #0005;cursor:ew-resize;touch-action:none}
+.divider button:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
+.tag{position:absolute;z-index:1;bottom:calc(var(--inset) + (var(--ctl) - var(--s6))/2);height:var(--s6);line-height:var(--s6);padding:0 10px;border-radius:var(--r-pill);background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap}
+.tag.left{left:var(--inset)} .tag.right{right:var(--inset)}
+.zoom.blk{background:var(--glass)}
+.busy{height:var(--ctl);line-height:var(--ctl);padding:0 var(--s4);border-radius:var(--r-pill);background:var(--accent);color:var(--surface-1);white-space:nowrap}
+.busy.warn{background:var(--warn);color:#fff}
+
+.strip{flex:none;display:flex;gap:var(--s2);overflow-x:auto;scrollbar-width:thin;padding-bottom:var(--s-half)}
+.file{flex:none;position:relative;display:flex;align-items:center;width:240px;border-radius:var(--r-surface);background:var(--surface-1);box-shadow:inset 0 0 0 1px var(--line)}
+.file.on{box-shadow:inset 0 0 0 1px var(--accent)}
+.file .pick{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:var(--s2);width:100%;padding:var(--s2) var(--s8) var(--s2) var(--s2);min-width:0;border-radius:var(--r-surface)}
+.file .pick:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.file img{flex:none;width:40px;height:40px;object-fit:cover;border-radius:var(--r-bar);background:var(--line)}
+.file span{display:flex;flex-direction:column;min-width:0}
+.file b,.file small{font-size:inherit;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.file small{color:var(--text-muted)}
+.file small.bad{color:var(--warn)}
+.file .remove{all:unset;cursor:pointer;position:absolute;right:var(--s1);top:50%;translate:0 -50%;width:var(--s6);height:var(--s6);display:flex;align-items:center;justify-content:center;border-radius:50%;color:var(--text-muted)}
+.file .remove:hover{background:var(--line);color:var(--text-primary)}
+.file .remove:focus-visible{outline:2px solid var(--accent)}
+
+.unit{display:flex;align-items:center;gap:var(--s2)}
+.unit .text{flex:1;min-width:0}
+.unit span{color:var(--text-muted)}
+#resize{display:grid;grid-template-columns:repeat(6,1fr)}
+#resize button{grid-column:span 2;padding:0}
+#resize button:nth-child(n+4){grid-column:span 3}
+#subsample button,#depth button{padding:0 var(--s2)}
+@media (max-width:800px){
+  .file{width:200px}
+  .tag{display:none}
+}
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="drop" id="drop">
+    <p class="title">Drop images here</p>
+    <button class="btn primary center" id="pickBig">Choose images</button>
+    <p class="note">PNG, JPG, WebP, GIF or AVIF. You can paste too. Everything stays on this device.</p>
+    <ol class="guide" aria-label="Preparing a picture">
+      <li><span>From Figma</span>Crop there, then export as PNG. Set the export scale so it comes out at the pixel size you need.</li>
+      <li><span>Here</span>Under Resize, choose Long side and the size you will actually use. For the web that is usually 2000–2500 px.</li>
+    </ol>
+  </div>
+  <div class="viewer surface" id="viewer" hidden>
+    <div class="view" id="view">
+      <div class="frame" id="frame">
+        <canvas id="before" aria-label="Original image"></canvas>
+        <img id="after" alt="Converted AVIF image" hidden>
+        <div class="divider" id="divider" hidden><button type="button" id="handle" role="slider" aria-label="Compare original and AVIF" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">↔</button></div>
+      </div>
+    </div>
+    <span class="tag left" id="tagBefore">Original</span>
+    <div class="blk zoom float" id="zoom" role="group" aria-label="Zoom"><button type="button" data-value="fit" aria-pressed="true">Fit</button><button type="button" data-value="full" aria-pressed="false">100%</button></div>
+    <span class="tag right" id="tagAfter" hidden>AVIF</span>
+    <span class="busy float head" id="busy" role="status" hidden></span>
+  </div>
+  <div class="strip" id="strip" hidden></div>
+</main>
+
+<aside class="panel" aria-label="Conversion settings">
+  <section class="card">
+    <div class="heading"><h2>Source</h2><button class="mini quiet" id="clear" hidden>Clear</button></div>
+    <button class="btn primary" id="pick">Add images <span aria-hidden="true">↗</span></button>
+    <input type="file" id="file" multiple accept="image/*,.heic,.heif,.avif">
+  </section>
+
+  <section class="card">
+    <h2>Quality</h2>
+    <label class="switch"><span>Lossless</span><input type="checkbox" data-set="lossless"></label>
+    <div class="field"><label class="row" for="quality"><span>Quality</span><output data-out="quality"></output></label>
+      <div class="track" style="--from:.5;--to:.7"><i class="band" aria-hidden="true"></i><input id="quality" type="range" min="0" max="100" data-set="quality"></div>
+      <p class="note rec">Recommended 50–70. Below it detail goes; above it files grow fast.</p></div>
+    <label class="switch"><span>Alpha follows quality</span><input type="checkbox" data-set="alphaSame"></label>
+    <div class="field"><label class="row" for="alpha"><span>Alpha quality</span><output data-out="alpha"></output></label><input id="alpha" type="range" min="0" max="100" data-set="alpha"></div>
+  </section>
+
+  <section class="card">
+    <h2>Target size</h2>
+    <label class="switch"><span>Aim for a file size</span><input type="checkbox" data-set="target"></label>
+    <div class="field"><div class="unit"><input class="text" type="number" min="1" step="1" inputmode="numeric" data-set="targetKB" aria-label="Target size in kilobytes"><span>KB or less</span></div></div>
+    <p class="note">Searches for the highest quality that fits. It encodes each image several times.</p>
+  </section>
+
+  <section class="card">
+    <h2>Resize</h2>
+    <div class="seg" id="resize" role="group" aria-label="Resize by">
+      <button type="button" data-value="none">Original</button><button type="button" data-value="long">Long side</button><button type="button" data-value="width">Width</button><button type="button" data-value="height">Height</button><button type="button" data-value="percent">Percent</button>
+    </div>
+    <div class="field"><div class="unit"><input class="text" type="number" min="1" step="1" inputmode="numeric" id="resizeValue" aria-label="Resize value"><span id="resizeUnit">px</span></div></div>
+    <p class="note">Keeps the proportions and never enlarges.</p>
+  </section>
+
+  <section class="card">
+    <h2>Encoder</h2>
+    <div class="field"><label class="row" for="effort"><span>Effort</span><output data-out="effort"></output></label>
+      <div class="track" style="--from:.2;--to:.4"><i class="band" aria-hidden="true"></i><input id="effort" type="range" min="0" max="10" data-set="effort"></div>
+      <p class="note rec">Recommended 2–4. Higher is far slower and barely smaller.</p></div>
+    <div class="field"><label class="row" for="tileRows"><span>Tile rows</span><output data-out="tileRows"></output></label><input id="tileRows" type="range" min="0" max="6" data-set="tileRows"></div>
+    <div class="field"><label class="row" for="tileCols"><span>Tile columns</span><output data-out="tileCols"></output></label><input id="tileCols" type="range" min="0" max="6" data-set="tileCols"></div>
+    <p class="note">Tiles cut the picture into pieces that are encoded side by side: a little faster on large images, a little larger.</p>
+    <p class="note rec">Recommended 1 and 1 (one piece).</p>
+    <p class="note" id="threads">Starting the encoder…</p>
+  </section>
+
+  <section class="card">
+    <h2>Colour</h2>
+    <div class="field"><span class="row">Colour space</span>
+      <div class="seg" id="space" role="group" aria-label="Colour space"><button type="button" data-value="srgb" class="recommended" title="Recommended for most pictures">sRGB</button><button type="button" data-value="p3">Display P3</button></div>
+      <p class="note" id="spaceNote"></p></div>
+    <div class="field"><span class="row">Chroma subsampling</span>
+      <div class="seg" id="subsample" role="group" aria-label="Chroma subsampling"><button type="button" data-value="0">4:0:0</button><button type="button" data-value="1" class="recommended" title="Recommended">4:2:0</button><button type="button" data-value="2">4:2:2</button><button type="button" data-value="3">4:4:4</button></div>
+      <p class="note" id="subsampleNote"></p></div>
+    <div class="field"><label class="switch"><span>Sharp YUV downsampling</span><input type="checkbox" data-set="sharpYUV"></label>
+      <p class="note">Cleaner coloured edges and text with 4:2:0; files grow a little. Off for photos.</p></div>
+    <div class="field"><label class="switch"><span>Chroma delta Q</span><input type="checkbox" data-set="chromaDeltaQ"></label>
+      <p class="note">Compresses colour on its own scale instead of with brightness. Hardly any effect; leave off.</p></div>
+    <div class="field"><span class="row">Bit depth</span>
+      <div class="seg" id="depth" role="group" aria-label="Bit depth"><button type="button" data-value="8" class="recommended" title="Recommended">8 bit</button><button type="button" data-value="10">10 bit</button><button type="button" data-value="12">12 bit</button></div>
+      <p class="note">Steps of colour per channel. Images are read as 8 bit, so 10 and 12 add little and take longer.</p></div>
+  </section>
+
+  <section class="card">
+    <h2>Detail</h2>
+    <p class="note rec">Recommended: leave both at 0.</p>
+    <div class="field"><label class="row" for="sharpness"><span>Sharpness</span><output data-out="sharpness"></output></label><input id="sharpness" type="range" min="0" max="7" data-set="sharpness"><p class="note">Favours crisp edges; files grow.</p></div>
+    <div class="field"><label class="row" for="denoise"><span>Denoise</span><output data-out="denoise"></output></label><input id="denoise" type="range" min="0" max="50" data-set="denoise"><p class="note">Smooths away grain, and fine texture with it. Only for noisy photos.</p></div>
+    <button class="btn center" id="reset">Reset to defaults</button>
+  </section>
+
+  <section class="card dock" aria-label="Result">
+    <dl class="stats">
+      <dt>Original</dt><dd id="statIn">—</dd>
+      <dt>AVIF</dt><dd id="statOut">—</dd>
+      <dt>Encoded</dt><dd id="statTime">—</dd>
+    </dl>
+    <label class="switch"><span>Convert as settings change</span><input type="checkbox" data-set="auto"></label>
+    <button class="btn primary" id="main" disabled><span id="mainText">Convert</span><small id="mainNote"></small></button>
+    <div class="pair"><button class="btn center" id="all" disabled>Convert all</button><button class="btn center" id="zip" disabled>Download .zip</button></div>
+  </section>
+</aside>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="/tools/ui.js"></script>
+<script src="/tools/avif/app.js"></script>
+</body>
+</html>

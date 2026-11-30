@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frame — Lovelace</title>
+<meta name="description" content="Place a video on a larger canvas with rounded corners, a shadow and a colour or gradient behind it, and export it as an MP4 at full size. Nothing is uploaded.">
+<link rel="icon" href="/favicon-32x32.png" sizes="32x32">
+<link rel="stylesheet" href="/tools/ui.css">
+<style>
+/* the canvas sits in the stage (shared, ui.css), the transport floats along its foot; the controls are the shared panel */
+.stage{transition:box-shadow var(--base),background-color var(--base)}
+body.dragging .stage{box-shadow:inset 0 0 0 1px var(--accent);background:var(--surface-1)}
+input[type=file]{display:none}
+
+.board{position:absolute;box-shadow:0 0 0 1px var(--line),var(--shadow-soft)}
+.board-label{position:absolute;bottom:100%;left:0;padding-bottom:var(--s1);color:var(--text-muted);white-space:nowrap}
+#view{display:block;width:100%;height:100%}
+/* the selection: a white line with a dark edge, readable on any colour (as the converter's divider) */
+.sel{position:absolute;cursor:move;touch-action:none}
+/* as in Figma: only a thin line on hover; the frame, its handles and its size only while the video is selected */
+.sel:hover,.sel.on{outline:1px solid #fff;box-shadow:0 0 0 1.5px #0006}
+.sel:not(.on) .handle,.sel:not(.on) .size-tag{display:none}
+.handle{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:2px;background:#fff;box-shadow:0 0 0 1px #0008}
+.handle::after{content:"";position:absolute;inset:-8px}   /* a bigger target than it looks */
+.handle[data-c=nw]{left:0;top:0;cursor:nwse-resize}
+.handle[data-c=ne]{left:100%;top:0;cursor:nesw-resize}
+.handle[data-c=sw]{left:0;top:100%;cursor:nesw-resize}
+.handle[data-c=se]{left:100%;top:100%;cursor:nwse-resize}
+.size-tag{position:absolute;left:50%;top:100%;translate:-50% var(--s2);height:var(--s6);line-height:var(--s6);padding:0 10px;border-radius:var(--r-pill);background:var(--accent);color:var(--surface-1);white-space:nowrap;pointer-events:none}
+.guide{position:absolute;background:var(--warn);pointer-events:none}
+.guide.v{width:1px;top:0;height:100%}
+.guide.h{height:1px;left:0;width:100%}
+
+/* before there is a video: an invitation over the canvas */
+.invite{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(360px,calc(100% - 2*var(--s4)));padding:var(--s6) var(--s4);border-radius:var(--r-surface);background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:inset 0 0 0 1px var(--line),var(--shadow-soft)}
+
+/* play, the timeline and the time, along the foot of the stage */
+.transport{width:min(560px,calc(100% - 2*var(--inset)));align-items:center;gap:var(--s2)}
+.transport button{flex:none;width:var(--s6);justify-content:center;padding:0}
+.transport input[type=range]{flex:1;min-width:0;height:100%}
+.transport output{flex:none;padding-right:var(--s2);color:var(--text-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* a number with a label you can drag sideways to change it (as in Figma) */
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
+.num{display:flex;align-items:center;height:var(--ctl);border-radius:var(--r-pill);box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow var(--fast)}
+.num:hover{box-shadow:inset 0 0 0 1px var(--line-strong)}
+.num:focus-within{box-shadow:inset 0 0 0 1px var(--accent)}
+.num span{flex:none;align-self:stretch;display:flex;align-items:center;justify-content:center;min-width:var(--s8);padding-left:var(--s1);color:var(--text-muted);cursor:ew-resize;user-select:none;touch-action:none}
+.num input{flex:1;min-width:0;width:100%;height:100%;padding:0 var(--s3) 0 0;border:none;background:transparent;outline:none;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.num input::-webkit-inner-spin-button,.num input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.num:has(:disabled){opacity:.4}
+
+/* a colour: its swatch opens the picker, the hex can be typed */
+.color{display:flex;align-items:center;gap:var(--s2);height:var(--ctl);padding:0 var(--s3) 0 var(--s1);border-radius:var(--r-pill);box-shadow:inset 0 0 0 1px var(--line)}
+.color:focus-within{box-shadow:inset 0 0 0 1px var(--accent)}
+.color input[type=color]{flex:none;width:var(--s6);height:var(--s6);padding:0;border:none;border-radius:50%;background:none;cursor:pointer;-webkit-appearance:none;appearance:none}
+.color input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.color input[type=color]::-webkit-color-swatch{border:none;border-radius:50%;box-shadow:inset 0 0 0 1px #0000001a}
+.color input[type=color]::-moz-color-swatch{border:none;border-radius:50%}
+.color .hex{flex:1;min-width:0;height:100%;border:none;background:transparent;outline:none;text-transform:uppercase}
+.color span{color:var(--text-muted)}
+
+.seg.three{display:grid;grid-template-columns:repeat(3,1fr)}
+.seg.three button{padding:0 var(--s2)}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s1)}
+.actions .btn{height:var(--ctl);padding:0 var(--s2)}
+.note.warn{color:var(--warn)}
+.file-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+
+@media (max-width:800px){
+  .stage{right:var(--edge);bottom:calc(52dvh + var(--s2))}
+  .board-label{display:none}
+}
+</style>
+</head>
+<body>
+<main class="stage surface" id="stage">
+  <div class="board" id="board">
+    <span class="board-label" id="boardLabel"></span>
+    <canvas id="view" aria-label="Canvas preview"></canvas>
+    <div class="sel" id="sel" hidden>
+      <i class="handle" data-c="nw"></i><i class="handle" data-c="ne"></i><i class="handle" data-c="sw"></i><i class="handle" data-c="se"></i>
+      <span class="size-tag" id="sizeTag"></span>
+    </div>
+    <i class="guide v" id="guideV" hidden></i>
+    <i class="guide h" id="guideH" hidden></i>
+  </div>
+  <div class="drop invite" id="invite">
+    <p class="title">Drop a video here</p>
+    <button class="btn primary center" id="pickBig">Choose video</button>
+    <p class="note">MP4, MOV or WebM. Everything stays on this device.</p>
+  </div>
+  <div class="blk transport float" id="transport" hidden>
+    <button type="button" id="play" aria-label="Play" title="Play / pause (Space)">▶</button>
+    <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Position in the video">
+    <output id="time">0:00.0 / 0:00.0</output>
+  </div>
+</main>
+
+<aside class="panel" aria-label="Frame settings">
+  <section class="card">
+    <div class="heading"><h2>Source</h2><button class="mini quiet" id="clear" hidden>Clear</button></div>
+    <button class="btn primary" id="pick">Add video <span aria-hidden="true">↗</span></button>
+    <input type="file" id="file" accept="video/*,.mov,.m4v">
+    <p class="note file-name" id="fileName" hidden></p>
+  </section>
+
+  <section class="card">
+    <div class="heading"><h2>Canvas</h2><button class="mini" id="rotate" title="Swap width and height">Swap W/H</button></div>
+    <div class="seg three" id="preset" role="group" aria-label="Canvas size">
+      <button type="button" data-value="1800x2400">3:4 · 1800</button><button type="button" data-value="1080x1440">3:4 · 1080</button><button type="button" data-value="1080x1350">4:5</button>
+      <button type="button" data-value="1080x1920">9:16</button><button type="button" data-value="1080x1080">1:1</button><button type="button" data-value="custom">Custom</button>
+    </div>
+    <div class="nums">
+      <label class="num"><span>W</span><input type="number" id="cw" step="2" min="16" max="8192" aria-label="Canvas width"></label>
+      <label class="num"><span>H</span><input type="number" id="ch" step="2" min="16" max="8192" aria-label="Canvas height"></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="heading"><h2>Background</h2><button class="mini" id="swap" title="Swap the two colours">Swap</button></div>
+    <div class="seg three" id="bgType" role="group" aria-label="Background">
+      <button type="button" data-value="solid">Solid</button><button type="button" data-value="linear">Linear</button><button type="button" data-value="radial">Radial</button>
+    </div>
+    <label class="color"><input type="color" id="c1p" aria-label="First colour"><input class="hex" id="c1" maxlength="7" spellcheck="false" aria-label="First colour, hex"><span class="grad">Start</span></label>
+    <label class="color grad"><input type="color" id="c2p" aria-label="Second colour"><input class="hex" id="c2" maxlength="7" spellcheck="false" aria-label="Second colour, hex"><span>End</span></label>
+    <div class="field lin"><label class="row" for="angle"><span>Angle</span><output id="angleOut"></output></label><input type="range" id="angle" min="0" max="360" step="1"></div>
+  </section>
+
+  <section class="card">
+    <div class="heading"><h2>Video</h2><button class="mini" id="native" title="The video's own pixel size" disabled>Actual size</button></div>
+    <div class="nums">
+      <label class="num"><span>X</span><input type="number" id="vx" aria-label="Video left"></label>
+      <label class="num"><span>Y</span><input type="number" id="vy" aria-label="Video top"></label>
+      <label class="num"><span>W</span><input type="number" id="vw" min="2" aria-label="Video width"></label>
+      <label class="num"><span>H</span><input type="number" id="vh" min="2" aria-label="Video height"></label>
+    </div>
+    <div class="actions" role="group" aria-label="Align to the canvas">
+      <button class="btn center" id="centerH">Centre ↔</button><button class="btn center" id="centerV">Centre ↕</button><button class="btn center" id="centerBoth">Both</button>
+    </div>
+    <div class="field"><label class="row" for="radius"><span>Corner radius</span><output id="radiusOut"></output></label><input type="range" id="radius" min="0" max="200" step="1"></div>
+    <p class="note" id="nativeInfo">Drag it on the canvas; drag a corner to resize (Alt from the centre). It snaps to the centre and edges; hold ⌘ to place freely. Arrow keys nudge it, Shift by 10.</p>
+  </section>
+
+  <section class="card">
+    <label class="switch heading"><h2>Shadow</h2><input type="checkbox" id="shOn"></label>
+    <div class="field" id="shadow" style="gap:var(--s3)">
+      <label class="color"><input type="color" id="shcp" aria-label="Shadow colour"><input class="hex" id="shc" maxlength="7" spellcheck="false" aria-label="Shadow colour, hex"></label>
+      <div class="field"><label class="row" for="sho"><span>Opacity</span><output id="shoOut"></output></label><input type="range" id="sho" min="0" max="100" step="1"></div>
+      <div class="field"><label class="row" for="shb"><span>Blur</span><output id="shbOut"></output></label><input type="range" id="shb" min="0" max="300" step="1"></div>
+      <div class="nums">
+        <label class="num"><span>X</span><input type="number" id="shx" aria-label="Shadow offset X"></label>
+        <label class="num"><span>Y</span><input type="number" id="shy" aria-label="Shadow offset Y"></label>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Export</h2>
+    <div class="field"><span class="row">Frames per second</span>
+      <div class="seg" id="fps" role="group" aria-label="Frames per second"><button type="button" data-value="24">24</button><button type="button" data-value="25">25</button><button type="button" data-value="30">30</button><button type="button" data-value="50">50</button><button type="button" data-value="60">60</button></div>
+      <p class="note" id="fpsNote">Set to the video's own rate when it loads, so no frame is dropped or repeated.</p></div>
+    <div class="field"><label class="row" for="mbps"><span>Bitrate</span><output id="mbpsOut"></output></label>
+      <div class="track" style="--from:.137;--to:.40"><i class="band" aria-hidden="true"></i><input type="range" id="mbps" min="4" max="120" step="1"></div>
+      <p class="note rec">Recommended 20–50 Mbps. Instagram compresses it again anyway.</p></div>
+    <div class="field"><span class="row">Trim (seconds)</span>
+      <div class="nums">
+        <label class="num"><span>In</span><input type="number" id="tin" min="0" step="0.1" aria-label="Start, in seconds"></label>
+        <label class="num"><span>Out</span><input type="number" id="tout" min="0" step="0.1" placeholder="end" aria-label="End, in seconds; empty for the end"></label>
+      </div></div>
+    <p class="note">The video: H.264 High in MP4, BT.709, at the canvas size exactly. It plays on iPhone and Mac and uploads to Instagram as it is. No sound. For the sharpest result keep the video at its actual size or smaller. Needs a recent Chrome, or Safari 17.</p>
+    <p class="note">A frame: the one on screen, at the full canvas size. PNG keeps every pixel; JPEG is chosen only when the PNG would be much larger and the difference cannot be seen.</p>
+  </section>
+
+  <section class="card dock" aria-label="Export">
+    <dl class="stats"><dt>Output</dt><dd id="output">—</dd></dl>
+    <div class="progress" id="progress" hidden><i id="bar"></i></div>
+    <p class="note" id="status" hidden></p>
+    <button class="btn primary" id="export" disabled><span id="exportText">Export MP4</span><small id="exportNote"></small></button>
+    <div class="pair"><button class="btn center" id="still" disabled>Save frame</button><button class="btn center" id="again" disabled>Download again</button></div>
+  </section>
+</aside>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="/tools/ui.js"></script>
+<script src="/tools/frame/mp4-muxer.js"></script>
+<script src="/tools/frame/mp4-source.js"></script>
+<script src="/tools/frame/yuv-gl.js"></script>
+<script src="/tools/frame/app.js"></script>
+</body>
+</html>

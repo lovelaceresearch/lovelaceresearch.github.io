@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gradient — Lovelace</title>
+<meta name="description" content="Turn an image into an ambient gradient, in your browser.">
+<link rel="icon" href="/favicon-32x32.png" sizes="32x32">
+<link rel="stylesheet" href="/tools/ui.css">
+<style>
+/* the gradient fills the stage (the free area at the left, as on every tool); the picture floats in its middle */
+#art{position:absolute;inset:0;width:100%;height:100%;display:block}
+.source-image{position:absolute;left:50%;top:50%;translate:-50% -50%;max-width:min(32vw,430px);max-height:66%;width:auto;height:auto;object-fit:contain;border-radius:var(--r2);user-select:none;-webkit-user-drag:none;box-shadow:0 16px 60px #0002}
+/* before there is a picture: the drop zone, filling the stage */
+.drop{position:absolute;inset:0}
+body.dragging .drop{background:var(--surface-1);box-shadow:inset 0 0 0 1px var(--accent)}
+body.waiting #art{visibility:hidden}
+input[type=file]{display:none}
+/* the input picture, kept in the Source card while it is off the gradient */
+.thumb{margin:0;display:flex;justify-content:center;border-radius:var(--r1);background:var(--surface-0);padding:var(--s1)}
+.thumb img{display:block;max-width:100%;max-height:160px;border-radius:var(--r1)}
+.flying{position:fixed;z-index:8;pointer-events:none;border-radius:var(--r2);transform-origin:0 0}
+.sub{display:flex;flex-direction:column;gap:var(--s3)}
+.seg.three{display:grid;grid-template-columns:repeat(3,1fr)}
+.seg.three button{padding:0 var(--s2)}
+#method{display:grid;grid-template-columns:1fr 1fr}
+#method .wide{grid-column:1/-1}
+.swatch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.swatches{display:grid;grid-template-columns:1fr 1fr;gap:var(--s1)}
+.swatches:empty{display:none}
+.swatch{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:var(--s2);padding:var(--s1) var(--s2) var(--s1) var(--s1);border-radius:var(--r-pill);box-shadow:inset 0 0 0 1px var(--line);min-width:0}
+.swatch:hover{box-shadow:inset 0 0 0 1px var(--line-strong)}
+.swatch-dot{flex:none;width:32px;height:32px;border-radius:50%;background:var(--swatch);box-shadow:inset 0 0 0 1px #0000001a}
+.swatch-name{display:flex;flex-direction:column;min-width:0}
+.swatch-name strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hex{color:var(--text-muted)}
+@media (max-width:800px){
+  .source-image{max-width:60%;max-height:66%}
+}
+</style>
+</head>
+<body>
+<main class="stage surface" id="stage">
+  <canvas id="art" aria-label="Gradient generated from the uploaded image"></canvas>
+  <img class="source-image" id="sourceImage" alt="Uploaded input image" hidden>
+  <div class="drop" id="emptyState">
+  <p class="title">Drop an image here</p>
+  <button class="btn primary center" id="pickBig">Choose image</button>
+  <p class="note">PNG, JPG, WebP, GIF or AVIF. You can paste too. Everything stays on this device.</p>
+</div>
+</main>
+
+
+<aside class="panel" aria-label="Gradient controls">
+  <section class="card">
+    <div class="heading"><h2>Source</h2><button class="mini quiet" id="clear" hidden>Clear</button></div>
+    <button class="btn primary" id="upload">Add image <span aria-hidden="true">↗</span></button>
+    <input id="file" type="file" accept="image/*,.heic,.heif,.avif">
+    <figure class="thumb" id="sourceThumb" hidden><img id="sourceThumbImage" alt="Input image"></figure>
+    <label class="switch" id="showRow" hidden><span>Show on the gradient</span><input type="checkbox" id="showInput" checked></label>
+  </section>
+
+  <section class="card">
+    <h2>Method</h2>
+    <div class="seg" id="method" role="group" aria-label="Method">
+      <button type="button" data-value="stripes" aria-pressed="true">Scan Stripes</button>
+      <button type="button" data-value="soft" aria-pressed="false">Soft Scan</button>
+      <button type="button" data-value="accent" aria-pressed="false">Accent Scan</button>
+      <button type="button" data-value="zen" aria-pressed="false">Zen Field</button>
+      <button type="button" data-value="time" aria-pressed="false" class="wide">Time Axis · prototype</button>
+    </div>
+    <p class="note" id="methodNote"></p>
+    <div class="sub" id="scanOptions">
+    <div class="field">
+      <label class="row" for="scanWidth"><span>Scan width</span><output id="scanWidthValue">12%</output></label>
+      <input id="scanWidth" type="range" min="4" max="40" value="12">
+    </div>
+    <div class="field">
+      <label class="row" for="softness"><span>Edge softness</span><output id="softnessValue">28%</output></label>
+      <input id="softness" type="range" min="0" max="100" value="28">
+    </div>
+    </div>
+    <div class="sub" id="timeOptions" hidden>
+    <div class="field"><label class="row" for="wave"><span>Wave</span><output id="waveValue">25%</output></label><input id="wave" type="range" min="0" max="100" value="25"><p class="note">0 moves every row together; higher sends the change down the picture.</p></div>
+    <div class="field"><label class="row" for="flow"><span>Smoothing</span><output id="flowValue">20%</output></label><input id="flow" type="range" min="0" max="100" value="20"><p class="note">Softens the passage from colour to colour. 0 keeps the proportions exact.</p></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Motion</h2>
+    <button class="btn" id="play" aria-pressed="true" disabled><span>Play </span><small>Space</small></button>
+    <div class="field">
+      <label class="row" for="drift"><span>Drift</span><output id="driftValue">40%</output></label>
+      <input id="drift" type="range" min="0" max="100" value="40">
+    </div>
+    <div class="field">
+      <label class="row" for="shimmer"><span>Shimmer</span><output id="shimmerValue">40%</output></label>
+      <input id="shimmer" type="range" min="0" max="100" value="40">
+    </div>
+    <div class="field">
+      <label class="row" for="motionSpeed"><span>Speed</span><output id="motionSpeedValue">50%</output></label>
+      <input id="motionSpeed" type="range" min="0" max="100" value="50">
+    </div>
+    <p class="note" id="motionNote"></p>
+  </section>
+
+  <section class="card">
+    <h2>Shape</h2>
+    <div class="seg" id="shape" role="group" aria-label="Shape"><button type="button" data-value="linear" aria-pressed="true">Linear</button><button type="button" data-value="rings" aria-pressed="false">Rings</button><button type="button" data-value="sweep" aria-pressed="false">Sweep</button></div>
+    <div id="sweepOptions" class="sub" hidden>
+      <div class="field"><span class="row">Join the ends</span><div class="seg" id="join" role="group" aria-label="Join the ends"><button type="button" data-value="blend" aria-pressed="true">Blend</button><button type="button" data-value="mirror" aria-pressed="false">Mirror</button></div></div>
+      <div class="field"><label class="row" for="spin"><span>Spin</span><output id="spinValue">25%</output></label><input id="spin" type="range" min="0" max="100" value="25"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Render</h2>
+    <div class="field"><label class="row" for="blur"><span>Blur</span><output id="blurValue">0%</output></label><input id="blur" type="range" min="0" max="100" value="0"><p class="note">0 keeps hard edges between bands.</p></div>
+    <div class="field"><label class="row" for="detail"><span>Detail</span><output id="detailValue">100%</output></label><input id="detail" type="range" min="5" max="100" value="100"><p class="note">Lower makes fewer, thicker bands.</p></div>
+  </section>
+
+  <section class="card" aria-label="Extracted key colours">
+    <div class="heading"><h2 id="paletteTitle">Key colours</h2><button class="mini" id="copyPalette" aria-label="Copy palette details">Copy</button></div>
+    <div class="swatches" id="swatches"></div>
+  </section>
+
+  <section class="card">
+    <h2>Export</h2>
+    <div class="field"><span class="row">Size<output id="exportResolution">— × — px</output></span>
+      <div class="seg three" id="size" role="group" aria-label="Export size">
+        <button type="button" data-value="window" aria-pressed="true">On screen</button><button type="button" data-value="1080p" aria-pressed="false">1080p</button><button type="button" data-value="4k" aria-pressed="false">4K</button>
+        <button type="button" data-value="square" aria-pressed="false">Square</button><button type="button" data-value="story" aria-pressed="false">9:16</button><button type="button" data-value="custom" aria-pressed="false">Custom</button>
+      </div>
+      <div class="pair" id="customSize" hidden><input class="text" id="customW" type="number" min="16" max="8192" value="2560" aria-label="Width in pixels"><input class="text" id="customH" type="number" min="16" max="8192" value="1440" aria-label="Height in pixels"></div></div>
+    <label class="switch"><span>Include input image</span><input type="checkbox" id="withImage" checked></label>
+    <div class="field"><span class="row">Colour space</span>
+      <div class="seg" id="space" role="group" aria-label="Colour space"><button type="button" data-value="srgb" aria-pressed="true">sRGB</button><button type="button" data-value="p3" aria-pressed="false">Display P3</button></div>
+      <p class="note">Display P3 keeps richer colours from P3 pictures in PNG, JPEG, WebP, AVIF, CSS and code. SVG and video are saved in sRGB.</p></div>
+    <div class="field"><span class="row">Image format</span>
+      <div class="seg" id="format" role="group" aria-label="Image format"><button type="button" data-value="png" aria-pressed="true">PNG</button><button type="button" data-value="jpeg" aria-pressed="false">JPEG</button><button type="button" data-value="webp" aria-pressed="false">WebP</button><button type="button" data-value="avif" aria-pressed="false">AVIF</button></div></div>
+    <div class="field" id="qualityField" hidden><label class="row" for="quality"><span>Quality</span><output id="qualityValue">92</output></label><input id="quality" type="range" min="1" max="100" value="92"><p class="note" id="qualityNote"></p></div>
+    <button class="btn center" id="exportSvg">Export SVG</button>
+    <div class="pair"><button class="btn center" id="copyCss">Copy CSS</button><button class="btn center" id="exportCode" disabled>Export code</button></div>
+    <p class="note">SVG and CSS save the frame on screen now, like the image. Code is one HTML file that keeps moving. It holds the colours, not the picture.</p>
+  </section>
+
+  <section class="card">
+    <h2>Video</h2>
+    <div class="field"><label class="row" for="duration"><span>Length</span><output id="durationValue">10 s</output></label><input id="duration" type="range" min="2" max="60" value="10"></div>
+    <div class="field"><span class="row">Frames per second</span>
+      <div class="seg" id="fps" role="group" aria-label="Frames per second"><button type="button" data-value="24" aria-pressed="false">24</button><button type="button" data-value="30" aria-pressed="true">30</button><button type="button" data-value="60" aria-pressed="false">60</button></div></div>
+    <div class="field"><span class="row">Bitrate</span>
+      <div class="seg" id="bitrate" role="group" aria-label="Bitrate"><button type="button" data-value="standard" aria-pressed="false">Standard</button><button type="button" data-value="high" aria-pressed="true">High</button><button type="button" data-value="max" aria-pressed="false">Max</button></div></div>
+    <div class="field"><span class="row">Format</span><div class="seg" id="container" role="group" aria-label="Video format"></div></div>
+    <label class="switch"><span>Seamless loop</span><input type="checkbox" id="loop" checked></label>
+    <p class="note">Uses the export size. Records in real time, so keep this tab in front.</p>
+  </section>
+
+  <section class="card dock" aria-label="Export">
+    <dl class="stats"><dt>Size</dt><dd id="dockSize">—</dd></dl>
+    <button class="btn primary" id="export"><span>Export PNG </span></button>
+    <button class="btn center" id="recordVideo">Record video</button>
+  </section>
+</aside>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="/tools/ui.js"></script>
+<script src="/tools/gradient/palette-projection.js"></script>
+<script src="/tools/gradient/time-axis.js"></script>
+<script src="/tools/gradient/motion.js"></script>
+<script src="/tools/gradient/app.js"></script>
+<script src="/tools/gradient/code-export.js"></script>
+</body>
+</html>

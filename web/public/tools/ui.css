@@ -1,0 +1,152 @@
+/* The shared look of the small tools. Tokens and components follow the main page (emex/template.html):
+   one face, one weight, thin lines, 4 px grid, 12-column page grid. Change a token there, change it here. */
+@font-face{font-family:"Favorit Book";src:url("/fonts/ABCFavoritHangul-Book.woff2") format("woff2");font-weight:100 900;font-display:swap;ascent-override:100%;descent-override:34%;line-gap-override:0%}
+
+:root{
+  color-scheme:light;
+  --surface-0:#f3f2ee; --surface-1:#fcfcfb; --line:#dddcd6; --line-strong:#b9b8b0;
+  --text-primary:#0b0b0b; --text-secondary:#52514e; --text-muted:#86857f; --accent:#0b0b0b; --warn:#eb6834; --good:#1baf7a;
+  --s-half:2px; --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s6:24px; --s8:32px; --s12:48px;
+  --r1:4px; --r2:8px; --r-pill:999px;
+  /* the layout, the same on every tool: 12 px from the window's edge to everything, and between the stage and the controls;
+     the cards sit closer (8 px), as one column. Radii nest: a big surface is 16, a bar floating 8 px inside it 16 − 8 = 8,
+     and a button 4 px inside that bar 8 − 4 = 4, so every curve runs parallel to the one around it. */
+  --gutter:var(--edge); --r-surface:16px; --r-bar:8px; --r-item:4px; --inset:var(--s2);
+  --t-sm:12px; --lh-sm:16px; --t-md:16px; --lh-md:24px; --t-lg:20px; --lh-lg:28px;
+  --ctl:32px; --ctl-lg:40px; --edge:12px; --g-gut:var(--s2);
+  --panel-w:clamp(296px,calc(25vw - var(--edge)),400px);   /* columns 10–12 of the page grid */
+  --glass:color-mix(in srgb,var(--surface-1) 55%,transparent); --blur:blur(16px);
+  --shadow-soft:0 3px 14px rgba(0,0,0,.045);
+  --fast:.16s; --base:.28s; --ease:cubic-bezier(.45,0,.15,1);
+}
+@media (prefers-color-scheme:dark){ :root{ color-scheme:dark;
+  --surface-0:#121211; --surface-1:#1a1a19; --line:#2f2f2d; --line-strong:#4a4a47;
+  --text-primary:#f0efec; --text-secondary:#c3c2b7; --text-muted:#8d8c85; --accent:#f0efec; --warn:#d95926; --good:#199e70; } }
+/* chosen with the D key: overrides the system setting (shared with the main page) */
+:root[data-theme="light"]{color-scheme:light; --surface-0:#f3f2ee; --surface-1:#fcfcfb; --line:#dddcd6; --line-strong:#b9b8b0; --text-primary:#0b0b0b; --text-secondary:#52514e; --text-muted:#86857f; --accent:#0b0b0b; --warn:#eb6834; --good:#1baf7a}
+:root[data-theme="dark"]{color-scheme:dark; --surface-0:#121211; --surface-1:#1a1a19; --line:#2f2f2d; --line-strong:#4a4a47; --text-primary:#f0efec; --text-secondary:#c3c2b7; --text-muted:#8d8c85; --accent:#f0efec; --warn:#d95926; --good:#199e70}
+
+*{box-sizing:border-box;font-feature-settings:"ss03","ss04","ss05","ss06"}
+html,body{margin:0;height:100%}
+body{overflow:hidden;font:var(--t-sm)/var(--lh-sm) "Favorit Book","Helvetica Neue",Helvetica,Arial,sans-serif;background:var(--surface-0);color:var(--text-primary);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+b,strong,h1,h2,h3,button,output,summary{font-weight:400}
+button,input,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+
+/* ---- the top: logo (home) and the tools, centred over the stage ---- */
+.top{position:fixed;z-index:5;top:var(--edge);left:var(--edge);right:calc(var(--panel-w) + var(--edge) + var(--gutter));display:flex;justify-content:center;gap:var(--s2);pointer-events:none}
+.blk{pointer-events:auto;position:relative;display:flex;align-items:stretch;gap:var(--s1);height:var(--ctl);padding:var(--s1);border-radius:var(--r-bar);background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:inset 0 0 0 1px var(--line)}
+.blk:hover{box-shadow:inset 0 0 0 1px var(--line-strong)}
+.blk a,.blk button{all:unset;position:relative;cursor:pointer;display:flex;align-items:center;padding:0 var(--s3);border-radius:var(--r-item);color:var(--text-muted);white-space:nowrap;transition:background-color var(--fast),color var(--fast)}
+.blk a:hover,.blk button:hover{color:var(--text-primary)}
+.blk [aria-current=page],.blk button[aria-pressed=true]{background:var(--accent);color:var(--surface-1)}
+/* as on the main page, one mark of the accent sits under the current item, and slides there from the tool you came from */
+.top .blk [aria-current=page]{background:transparent}
+.blk .ind{position:absolute;left:0;top:var(--s1);bottom:var(--s1);width:0;border-radius:var(--r-item);background:var(--accent);transition:transform var(--base) cubic-bezier(.3,.8,.2,1),width var(--base) cubic-bezier(.3,.8,.2,1)}
+.blk a.mark{color:var(--text-primary)}
+.blk :focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+
+/* ---- the stage: the free area at the left (columns 1–9), under the top bar ---- */
+.stage{position:fixed;left:var(--edge);right:calc(var(--panel-w) + var(--edge) + var(--gutter));top:calc(var(--edge) + var(--ctl) + var(--gutter));bottom:var(--edge);min-width:0}
+.surface{border-radius:var(--r-surface);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+/* a bar floating inside a surface, along its foot (or its head) */
+.float{position:absolute;z-index:1;left:50%;translate:-50% 0;bottom:var(--inset)}
+.float.head{bottom:auto;top:var(--inset)}
+
+/* ---- the controls: a column of cards at the right ---- */
+.panel{position:fixed;z-index:4;top:0;right:0;bottom:0;width:calc(var(--panel-w) + 2*var(--edge));padding:var(--edge);overflow:auto;overscroll-behavior:contain;scrollbar-width:none;display:flex;flex-direction:column;gap:var(--s2)}
+.panel::-webkit-scrollbar{display:none}
+.card{flex:none;background:var(--surface-1);box-shadow:inset 0 0 0 1px var(--line),var(--shadow-soft);border-radius:var(--r-surface);padding:var(--s3);display:flex;flex-direction:column;gap:var(--s3)}
+.card>h2{margin:0;font-size:var(--t-sm);line-height:var(--lh-sm);text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted)}
+.field{display:flex;flex-direction:column;gap:var(--s1);min-width:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);min-height:var(--s6)}
+.row output{color:var(--text-muted);white-space:nowrap}
+.note{margin:0;color:var(--text-muted);text-wrap:pretty}
+.field:has(:disabled){opacity:.4}
+/* the last card holds the main actions and stays at the foot while the settings scroll under it */
+.card.dock{position:sticky;bottom:0;z-index:1;margin-top:auto;box-shadow:inset 0 0 0 1px var(--line-strong),0 -8px 24px rgba(0,0,0,.12)}
+.card.dock::after{content:"";position:absolute;left:0;right:0;top:100%;height:var(--edge);background:var(--surface-0)}
+.stats{display:grid;grid-template-columns:auto 1fr;gap:var(--s1) var(--s3);margin:0}
+.stats dt{color:var(--text-muted)}
+.stats dd{margin:0;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.progress{height:2px;border-radius:2px;background:var(--line);overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--text-primary)}
+
+/* slider: a hairline with its travelled part drawn, and an upright block as the handle (--p is set by ui.js) */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:var(--s6);margin:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px;border-radius:2px;background:linear-gradient(to right,var(--text-primary) var(--p,50%),var(--line) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:16px;margin-top:-7px;border-radius:2px;background:var(--text-primary);border:none;transition:scale var(--fast)}
+input[type=range]:hover::-webkit-slider-thumb{scale:1.15}
+input[type=range]::-moz-range-track{height:2px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:2px;background:var(--text-primary)}
+input[type=range]::-moz-range-thumb{width:10px;height:16px;border:none;border-radius:2px;background:var(--text-primary)}
+input[type=range]:disabled{cursor:default}
+input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r1)}
+
+/* a recommended range, shaded behind a slider (--from and --to: 0–1 along it), and its key */
+.track{position:relative}
+.track input{position:relative;display:block}
+.band{position:absolute;top:50%;translate:0 -50%;height:10px;border-radius:2px;background:color-mix(in srgb,var(--good) 45%,transparent);left:calc(5px + (100% - 10px)*var(--from));width:calc((100% - 10px)*(var(--to) - var(--from)))}
+.rec::before,.seg button.recommended::before{content:"";display:inline-block;width:6px;height:6px;margin-right:var(--s1);border-radius:50%;background:var(--good);vertical-align:1px}
+
+/* choices: one of a few, as pills in a row */
+.seg{display:flex;flex-wrap:wrap;gap:var(--s1)}
+.seg button{all:unset;box-sizing:border-box;flex:1 1 auto;cursor:pointer;text-align:center;height:var(--ctl);line-height:var(--ctl);padding:0 var(--s3);border-radius:var(--r-pill);box-shadow:inset 0 0 0 1px var(--line);color:var(--text-secondary);white-space:nowrap;transition:background-color var(--fast),color var(--fast),box-shadow var(--fast)}
+.seg button:hover{box-shadow:inset 0 0 0 1px var(--line-strong);color:var(--text-primary)}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--surface-1);box-shadow:none}
+.seg button:disabled{opacity:.4;cursor:default}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* where a picture is dropped or chosen */
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s3);padding:var(--s4);border-radius:var(--r-surface);box-shadow:inset 0 0 0 1px var(--line);text-align:center;transition:box-shadow var(--base),background-color var(--base)}
+.drop p{margin:0}
+.drop .title{font-size:var(--t-lg);line-height:var(--lh-lg)}
+.drop .btn{min-width:200px}
+body.dragging .drop{box-shadow:inset 0 0 0 1px var(--accent)}
+
+/* a card's title with a small, quiet action beside it */
+.heading{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);min-height:var(--s4)}
+.heading h2{margin:0;font-size:var(--t-sm);line-height:var(--lh-sm);text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted)}
+.mini{all:unset;box-sizing:border-box;cursor:pointer;height:var(--s6);margin:-4px 0;line-height:var(--s6);padding:0 10px;border-radius:var(--r-pill);box-shadow:inset 0 0 0 1px var(--line);color:var(--text-muted);transition:background-color var(--fast),color var(--fast)}
+.mini:hover{background:var(--line);color:var(--text-primary)}
+.mini:disabled{opacity:.4;cursor:default;background:transparent;color:var(--text-muted)}
+.mini:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mini.quiet{box-shadow:none;padding:0 var(--s1)}
+.mini.quiet:hover{background:transparent;text-decoration:underline;text-underline-offset:3px}
+
+/* on/off */
+.switch{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);min-height:var(--s6);cursor:pointer}
+.switch input{-webkit-appearance:none;appearance:none;flex:none;margin:0;width:28px;height:16px;border-radius:var(--r-pill);background:var(--line);position:relative;cursor:pointer;transition:background-color var(--base) var(--ease)}
+.switch input::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--surface-1);transition:translate var(--base) var(--ease)}
+.switch input:checked{background:var(--accent)}
+.switch input:checked::after{translate:12px 0}
+.switch input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.switch:has(input:disabled){opacity:.4;cursor:default}
+
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:var(--s2);height:var(--ctl-lg);padding:0 var(--s4);border-radius:var(--r-pill);box-shadow:inset 0 0 0 1px var(--line);color:var(--text-primary);white-space:nowrap;transition:background-color var(--fast),color var(--fast),box-shadow var(--fast),opacity var(--fast)}
+.btn:hover{box-shadow:inset 0 0 0 1px var(--line-strong)}
+.btn.primary{background:var(--accent);color:var(--surface-1);box-shadow:none}
+.btn.primary:hover{opacity:.85}
+.btn.center{justify-content:center}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn small{font-size:inherit;opacity:.6}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+
+.text{width:100%;height:var(--ctl);padding:0 var(--s3);border-radius:var(--r-pill);border:none;box-shadow:inset 0 0 0 1px var(--line);background:transparent;outline:none}
+.text:focus{box-shadow:inset 0 0 0 1px var(--accent)}
+.text:disabled{opacity:.4}
+
+.toast{position:fixed;z-index:9;left:calc(var(--edge) + (100% - var(--panel-w) - 2*var(--edge) - var(--gutter))/2);bottom:var(--s6);translate:-50% 8px;padding:var(--s2) var(--s4);border-radius:var(--r-pill);background:var(--accent);color:var(--surface-1);opacity:0;pointer-events:none;transition:opacity var(--base),translate var(--base) var(--ease);white-space:nowrap}
+.toast.show{opacity:1;translate:-50% 0}
+
+@media (max-width:800px){   /* controls become a sheet along the bottom */
+  :root{--panel-w:calc(100vw - 2*var(--edge))}
+  .top{right:var(--edge)}
+  .panel{top:auto;height:52dvh}
+  .stage{right:var(--edge);bottom:52dvh}   /* the panel's own padding is the gutter */
+  .card.dock{position:static}
+  .card.dock::after{display:none}
+  .toast{left:50%;bottom:calc(52dvh + var(--s2))}
+}
+@media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
