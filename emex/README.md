@@ -20,7 +20,7 @@ current one into a new folder there.
   the next axis (W) can be shown as thumbnail size or opacity.
 - **2D** — drag pans · vertical scroll rotates Y into the next axis, horizontal/Shift+scroll rotates X ·
   pinch / Ctrl+scroll zooms at the cursor (thumbnails grow as you zoom in).
-- **UMAP** — UMAP of the first k PCs; scroll changes k and the layouts morph (Procrustes-aligned) · drag / zoom as in 2D.
+- **UMAP** — UMAP of the first k PCs; scroll changes k and the layouts morph (Procrustes-aligned; a k chosen here, by scroll, keys or chart, applies to UMAP only) · drag / zoom as in 2D.
 - **Parallel** — parallel coordinates over the first k axes.
 - **Axes** — each axis with its projects at both ends and its best word-list matches.
 
@@ -62,7 +62,13 @@ the project page the full one), a CRF 20 re-encode of a film whose bit rate is f
 Vimeo's own still (oEmbed; cached in `mine/vimeo.json`), and a content-hashed address (`?v=`). On the page, things load a screen
 and a half before they are scrolled to, are decoded off-screen, and come into focus only if they arrive in view; Vimeo players
 load one at a time, never while the map, the card or the page is moving, and fade in over their still once they play. Pointing
-at a project on the map fetches the first pictures of its card. On Vercel, `web/next.config.ts` lets browsers and the CDN keep
+at a project on the map fetches the first pictures of its card.
+
+A card plays a film from an 880 px copy at 30 frames a second at most (`*.card.mp4`; used only when it is 20 %+ smaller, else a
+`.card.skip` marks it as tried), a fraction of the bytes and of the decoding. The films of every card are fetched ahead of the click,
+whole and into memory: the one pointed at at once, the rest (with every card's cover and still) one at a time once the page is idle,
+small ones first; not on a slow or data-saving connection. In a card a film starts once the card has arrived (its still is there
+from the first frame), and nothing comes into focus with a blur while the card is still moving. On Vercel, `web/next.config.ts` lets browsers and the CDN keep
 every versioned file for a year (`immutable`). Try a slow connection locally with
 `THROTTLE_KBPS=400 LATENCY_MS=150 python3 emex/scripts/serve.py 8770`.
 
@@ -80,6 +86,25 @@ edit `mine/projects.json` (images in `web/public/emex/img/<slug>.avif`), then `p
 once, a few minutes on a CPU), `lexicon.bin`.
 If a title, text or image changes, `mine/embeddings.json` has to be computed again (see the notes at the top of
 `scripts/build_mine.py`). Running `build_data.py` would put the Modem data back on the page.
+
+### Films as covers
+`thumbVideo` makes a project's film its thumbnail on the map and the cover of its card and page; its poster is then the still.
+`images/<slug>.avif` is shown as one more picture under it, unless `hideStill` is set (it only repeats the film).
+
+### Search words
+The words the search box lists (in this order) are in `mine/vocab.txt`; after changing them run `python3 scripts/build_vocab.py`,
+then the build. The examples that rotate in the empty box are `HINTS` in `template.html`, taken from the same list.
+
+### Keywords
+Two or three per project (`keywords` in `mine/projects.json`), shown as pills under the summary. They come from
+`mine/vocab.txt` (the build checks), so each is also a word the map can be searched by.
+
+### Body text
+`summary` (under 420 characters) is what a card and a page open with. `body` is the longer text: a list of paragraphs, where a
+line starting `## ` is a subheading. The card shows its first part under the picture; the page reads the first part under the
+summary and spreads the others between the pictures. Embeddings read the summary and the whole body, so more real text gives
+better neighbours. The owner’s own writing is carried over as it is; other authors’ texts (case studies, press) are rewritten
+from their facts, not copied.
 
 ### Credits
 Written the way [Modem](https://modemworks.com/projects/digital-doubles/) writes them: one `Role: Names` line per role in

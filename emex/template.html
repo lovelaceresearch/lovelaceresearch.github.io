@@ -411,6 +411,20 @@ aside .pill{border-radius:var(--r1)}
 .pj-cover:hover img{opacity:.92}
 .pj-cover:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .pj-gal{display:flex;flex-direction:column;gap:var(--s2);margin-top:var(--s2)}
+/* the longer text of a project: body size under the 20 px summary, small quiet headings, no bold */
+/* a project’s keywords, right under its introduction: small outlined pills, words from the search list */
+.kw{display:flex;flex-wrap:wrap;gap:var(--s1);margin:var(--s4) 0 0;padding:0;list-style:none}
+.kw li{display:flex}
+.kw button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;height:var(--s6);padding:0 var(--s3);border-radius:var(--r-pill);box-shadow:inset 0 0 0 1px var(--line);font-size:var(--t-sm);line-height:var(--lh-sm);color:var(--text-secondary);white-space:nowrap;transition:background-color var(--fast),color var(--fast)}
+.kw button:hover{background:var(--accent);color:var(--surface-1);box-shadow:none}
+.kw button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.prose{font-size:var(--t-md);line-height:var(--lh-md)}
+.prose p{margin:0;text-wrap:pretty}
+.prose p+p{margin-top:var(--s4)}
+.prose h3{margin:var(--s8) 0 var(--s2);font-size:var(--t-md);line-height:var(--lh-md);text-transform:none;letter-spacing:0;color:var(--text-muted)}
+.prose h3:first-child{margin-top:0}
+.pj-body>.prose{padding:var(--s8) 0}
+.pj-body>.prose:last-child{padding-bottom:var(--s2)}
 /* fact sheet: plain rows of what, who, and where to go */
 .facts{padding:0 var(--card-pad) var(--s2)}
 .facts h3{margin:0;height:var(--s12);display:flex;align-items:center}
@@ -543,10 +557,12 @@ aside.ghost,aside.ghost *{pointer-events:none!important}
 .pg-lead{padding-block:var(--g-space);font-size:var(--t-lg);line-height:var(--lh-lg)}
 .pg-lead h1{margin:0 0 var(--s4);font-size:inherit;line-height:inherit;color:var(--text-muted)}
 .pg-lead p{margin:0;text-wrap:pretty}
+.pg-lead .prose{margin-top:var(--s8)}
 .pg-story{display:flex;flex-direction:column;gap:var(--g-gut)}
 .pg-row{row-gap:var(--g-gut)}
 .pg-row.in-wide,.pg-row.in-text{margin-block:calc(var(--g-space)/2)}   /* a picture set narrower gets air around it */
 .pg-row.in-pair{align-items:center}
+.pg-row.in-prose{margin-block:calc(var(--g-space)/2)}
 .pg-row.in-pair img{height:100%;aspect-ratio:4/5;object-fit:cover}
 .pg-video{display:block;width:100%;height:auto;border:0;border-radius:var(--r2);background:var(--line)}
 .card .pg-video{border-radius:var(--r1);--film-r:var(--r1)}
@@ -742,8 +758,7 @@ function neighbors(space, i, k, n){
 function seg(id,key,cb){ document.querySelectorAll(`#${id} button`).forEach(b=>b.onclick=()=>{
   document.querySelectorAll(`#${id} button`).forEach(x=>x.setAttribute('aria-pressed',x===b)); S[key]=b.dataset.v; cb&&cb(); moveInd(); render(); }); }
 seg('viewSeg','view',()=>onView());
-function setK(k){ k=Math.min(KMAX,Math.max(3,Math.round(k))); if(S.view==='umap') S.kSaved=k;   // chosen on the chart / reset: keep it when leaving UMAP (only scrolling there is temporary)
-  if(k===S.k) return; S.k=k; render(); }
+function setK(k){ k=Math.min(KMAX,Math.max(3,Math.round(k))); if(k===S.k) return; S.k=k; render(); }   // in UMAP it lasts only while UMAP is open (onView)
 (()=>{ const g=$('#scree'); let down=false;
   const at=e=>{ const r=g.getBoundingClientRect(); setK(Math.ceil((e.clientX-r.left)/(r.width/KMAX))); };
   g.addEventListener('pointerdown',e=>{ down=true; g.setPointerCapture(e.pointerId); at(e); });
@@ -2105,7 +2120,7 @@ function moveInd(){ const b=document.querySelector('#viewSeg button[aria-pressed
   ind.style.opacity=1; ind.style.width=m.w+'px'; ind.style.transform=`translateX(${m.l}px)`; }
 // everything a change of view resets
 function onView(){ const was=S.viewWas||'3d'; S.viewWas=S.view;
-  if(S.view==='umap' && was!=='umap') S.kSaved=S.k;                                     // UMAP may change k while you scroll there …
+  if(S.view==='umap' && was!=='umap') S.kSaved=S.k;                                     // a k chosen in UMAP (scroll, keys, chart, reset) is UMAP’s only …
   if(was==='umap' && S.view!=='umap' && S.kSaved!=null){ S.k=S.kSaved; S.kSaved=null; }  // … leaving it puts back the k you came with
   if(T.intro&&S.view!=='3d') endIntro();   // the opening only runs on the 3D canvas
   if(S.view==='about') S.aboutFresh=true;   // render() brings the first card in
@@ -2211,8 +2226,9 @@ const qMode=()=>$('#qIn').value.trim() ? 'add' : S.drafts.length&&!draftBusy&&S.
 const qGoState=()=>{ const b=$('#qGo'), m=qMode(), t=m==='pin'?'Pin this axis':m==='try'?'Apply this example':'Add keyword'; b.dataset.mode=m; b.setAttribute('aria-label',t); b.setAttribute('aria-disabled',m==='idle'); b.title=t+' (Enter)'; };
 function qEnter(){ const m=qMode(); if(m==='add') addWords($('#qIn').value); else if(m==='pin') pinDraft(); else if(m==='try') applyHint(); }
 // ---- examples: one word, a pair of opposite ends, or an X and a Y. All from the word list, so they need no model.
-const HINTS=[['pair','playful','serious'],['one','nature'],['xy','craft','data'],['pair','physical','digital'],['one','intimacy'],['xy','body','space'],
-  ['pair','past','future'],['one','memory'],['xy','nature','machine'],['pair','human','non-human']].map(([kind,...words])=>({kind,words,qs:null}));
+// They are also the first thing the site says about itself: what we make and what we care about, plain words next to open ones.
+const HINTS=[['one','human agency'],['pair','software','hardware'],['xy','AI','craft'],['one','tools for thought'],['pair','automation','reflection'],['one','DIY'],
+  ['xy','design','research'],['one','speculative'],['xy','senses','ritual'],['pair','technology','culture'],['one','critical'],['pair','past','future'],['one','experimental']].map(([kind,...words])=>({kind,words,qs:null}));
 const HINT_MS=4600;   // how long a set stays
 let hintI=0, hintAge=0, hintWas=false;
 // a pair reads left → right, so its right-hand word is the + end of the axis
@@ -2355,6 +2371,19 @@ function factSheet(p){
 }
 // the nearest projects, on the card itself: the way on from here
 const simHTML=i=>`<h3>Similar</h3><div class="pj-sim">${neighbors('combined',i,S.k,3).map(([j])=>`<div data-i="${j}"><img src="${P[j].thumb}" alt=""><b>${esc(P[j].title)}</b></div>`).join('')}</div>`;
+const keywords=p=>p.keywords?.length?`<ul class="kw" aria-label="Keywords">${p.keywords.map(k=>`<li><button type="button" data-w="${esc(k)}" title="Show “${esc(k)}” on the map">${esc(k)}</button></li>`).join('')}</ul>`:'';
+// a keyword pressed on a card or a page: the map, with that word as the axis (like an example: Enter pins it)
+async function showKeyword(word){
+  S.sel=null; lastInput=performance.now();
+  if(pageAt!==null){ if(location.protocol!=='file:') history.pushState(null,'','/'); showPage(-1); }   // Back returns to the page
+  if(S.view!=='3d'&&S.view!=='2d') setView('3d'); else render();
+  stopTour(); $('#qIn').focus({preventScroll:true});
+  await setDraft([word]);
+}
+addEventListener('click',e=>{ const b=e.target.closest?.('.kw button'); if(b) showKeyword(b.dataset.w); });
+// the longer text: a line starting '## ' opens a new part with its own small heading
+const textParts=p=>(p.body||[]).reduce((a,t)=>{ if(t.startsWith('## ')||!a.length) a.push([]); a[a.length-1].push(t); return a; },[]);
+const prose=parts=>parts.length?`<div class="prose">${parts.flat().map(t=>t.startsWith('## ')?`<h3>${esc(t.slice(3))}</h3>`:`<p>${esc(t)}</p>`).join('')}</div>`:'';
 // a project’s film: our own file runs silently on a loop (controls instead when motion is reduced); a Vimeo one gets its player
 // ---- media. Every picture and film is known before it loads (build_mine.py): its size, so its space is held and nothing jumps;
 // a 16 px preview, shown blurred from the first frame; smaller copies (srcset) for a card; and a content-hashed address, cached for
@@ -2363,15 +2392,26 @@ const MI=src=>D.media?.[String(src).split('#')[0]];
 const U=src=>MI(src)?.u||src;   // the cached address of a file
 const holdStyle=(m,size)=>{ const r=m?.w?[m.w,m.h]:size; return (r?`aspect-ratio:${r[0]}/${r[1]};`:'')+(m?.lq?`background-image:url(${m.lq});background-size:cover;background-position:center;`:''); };
 const CARD_SIZES='(max-width: 560px) 92vw, 440px';
+const inCard=cls=>cls.startsWith('pj-img');   // a card plays a film's 880 px copy (build_mine.py); the page its full one
+// ---- films ahead of the click. A film that is fetched only once its card is open starts late however small it is, and its
+// download and first decoding land on the card's entrance. So the films a card shows are fetched whole beforehand, into memory
+// (a blob: there whatever the cache says, and a loop never asks the network again): the one pointed at at once, the rest one at a
+// time while the page is idle. A card that opens before its film has arrived stops that fetch and lets the film stream instead
+const FILM=new Map();
+function fetchFilm(u,priority='low'){ let f=FILM.get(u); if(f) return f;
+  const ac=new AbortController(); f={stop(){ if(!f.url){ ac.abort(); FILM.delete(u); } }};
+  f.p=fetch(u,{priority,signal:ac.signal}).then(r=>{ if(!r.ok) throw 0; return r.blob(); }).then(b=>{ f.url=URL.createObjectURL(b); },()=>{ FILM.delete(u); });
+  FILM.set(u,f); return f; }
+const filmSrc=u=>{ const f=FILM.get(u); if(f?.url) return f.url; f?.stop(); return u; };
 function film(p,cls){ const v=p.video; if(!v) return ''; const m=MI(v.vimeo?'vimeo:'+v.vimeo:v.src), hold=holdStyle(m,v.ratio);
   const box=`class="${cls} pg-video lz" style="aspect-ratio:${v.ratio[0]}/${v.ratio[1]};${hold.replace(/^aspect-ratio:[^;]*;/,'')}" title="${esc(p.title)}, video"`;
   return v.vimeo ? `<div ${box} data-vsrc="https://player.vimeo.com/video/${encodeURIComponent(v.vimeo)}?dnt=1" data-allow="fullscreen; picture-in-picture"${m?.thumb?` data-thumb="${m.thumb}"`:''}></div>`
-    : `<video ${box} data-src="${U(v.src)}"${m?.poster||v.poster?` data-poster="${m?.poster||v.poster}"`:''} muted playsinline preload="none" ${RM?'controls':'autoplay loop'}></video>`; }
+    : `<video ${box} data-src="${inCard(cls)&&m?.card||U(v.src)}"${m?.poster||v.poster?` data-poster="${inCard(cls)&&m?.posterCard||m?.poster||v.poster}"`:''} muted playsinline preload="none" ${RM?'controls':'autoplay loop'}></video>`; }
 // a gallery entry is a picture, a short film of ours (.mp4#WxH) or a Vimeo one (vimeo:ID#WxH); films run silently on a loop
 const sizeOf=src=>{ const m=src.match(/#(\d+)x(\d+)$/); return m ? [+m[1],+m[2]] : null; };
 function media(src,cls,sizes=CARD_SIZES){ const size=sizeOf(src), m=MI(src), hold=holdStyle(m,size);
   const v=src.match(/^vimeo:(\d+)/); if(v) return `<div class="${cls} pg-video lz" style="${holdStyle(m,size)}" data-vsrc="https://player.vimeo.com/video/${v[1]}?background=1&autoplay=${RM?0:1}&muted=1&loop=1&dnt=1" data-title="Video" data-allow="autoplay; fullscreen"${m?.thumb?` data-thumb="${m.thumb}"`:''}></div>`;
-  if(/[.]mp4(#|$)/.test(src)) return `<video class="${cls} pg-video lz" style="${hold}" data-src="${U(src)}" muted playsinline preload="none" ${RM?'controls':'autoplay loop'}></video>`;
+  if(/[.]mp4(#|$)/.test(src)) return `<video class="${cls} pg-video lz" style="${hold}" data-src="${inCard(cls)&&m?.card||U(src)}" muted playsinline preload="none" ${RM?'controls':'autoplay loop'}></video>`;
   return `<img class="${cls} lz" style="${hold}" data-src="${U(src)}"${m?.set?` data-srcset="${m.set}" sizes="${sizes}"`:''} alt="" decoding="async">`; }
 // a column can hold a dozen films: the ones scrolled out of sight wait
 const seenFilms=new WeakMap();
@@ -2389,14 +2429,20 @@ function quietOffscreen(root){
 // stands empty, as it did while its player loaded anyway — and is a plain box until then (even an empty iframe is a document:
 // twelve of them made the card take 20 ms to build)
 function loadFilms(root,quiet){
-  const io=window.IntersectionObserver && new IntersectionObserver(list=>list.forEach(x=>{ if(x.isIntersecting){ io.unobserve(x.target); queue.push(x.target); next(); } }),{root:root.scrollHeight>root.clientHeight?root:null,rootMargin:'300px 0px'});
-  const queue=[]; let busy=false;
+  const io=window.IntersectionObserver && new IntersectionObserver(list=>list.forEach(x=>{ if(x.isIntersecting){ io.unobserve(x.target); queue.push(x.target); next(); } }),{root:root.scrollHeight>root.clientHeight?root:null,rootMargin:'100% 0px'});   // a screen ahead: each takes ≈ 0.4 s to load
+  const queue=[]; let busy=0, waiting=false;
   let scrolled=0; root.addEventListener('scroll',()=>{ scrolled=performance.now(); },{passive:true});   // nor while it is being scrolled
-  const moving=()=>!!(performance.now()-scrolled<300||T.fly||T.tween||T.selMoving||T.ringMoving||T.blend||document.querySelector('#panel .cstack')?.getAnimations().some(a=>a.playState==='running'));
-  const next=()=>{ if(busy||!queue.length) return; if(moving()) return setTimeout(next,120);   // never while the camera or the card is on its way
-    busy=true; idle(()=>{ busy=false; go(); }); };
-  const go=()=>{ if(busy||!queue.length) return; if(moving()) return setTimeout(next,120); const box=queue.shift(); if(!box.isConnected||!box.dataset.vsrc) return next();
-    busy=true; const done=()=>{ if(!busy) return; busy=false; setTimeout(next,120); };
+  // the map's own motion counts only while the click's camera flight lasts: the 3D view may keep turning (tour, spin) and the
+  // selection keeps easing with it for as long as it does, which would hold the players back forever
+  const t0=performance.now();
+  const moving=()=>{ const now=performance.now(); if(now-t0>8000) return now-scrolled<300;   // past this, only a hand on the scroll waits
+    return !!(now-scrolled<300||(now-t0<1600&&(T.fly||T.tween||T.selMoving||T.ringMoving||T.blend))||document.querySelector('#panel .cstack')?.getAnimations().some(a=>a.playState==='running')); };
+  // two at a time (one alone fell behind a reader scrolling on), and of those waiting, the one nearest the middle of the view first
+  const nearest=()=>{ const mid=innerHeight/2; let b=0, d=1e9; queue.forEach((el,k)=>{ const r=el.getBoundingClientRect(), e=Math.abs((r.top+r.bottom)/2-mid); if(e<d){ d=e; b=k; } }); return queue.splice(b,1)[0]; };
+  const next=()=>{ if(waiting||busy>=2||!queue.length) return; if(moving()) return void setTimeout(next,120);   // never while the camera or the card is on its way
+    waiting=true; idle(()=>{ waiting=false; go(); }); };
+  const go=()=>{ if(busy>=2||!queue.length) return; if(moving()) return void setTimeout(next,120); const box=nearest(); if(!box.isConnected||!box.dataset.vsrc) return next();
+    busy++; let over=false; const done=()=>{ if(over) return; over=true; busy--; setTimeout(next,60); }; next();
     // the player goes inside the box, unseen, over the still; it fades in once it is actually playing (see the message listener)
     const f=document.createElement('iframe'); f.className=box.className.replace(/\blz\w*/g,''); f.style.cssText='position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s var(--ease)';
     f.allow=box.dataset.allow; if(box.dataset.title) f.title=box.dataset.title; else f.allowFullscreen=true;
@@ -2416,25 +2462,55 @@ addEventListener('message',e=>{ if(e.origin!=='https://player.vimeo.com') return
 // load what is about to be seen; decode it before it is shown; bring it into focus only if it arrives in view
 function lazyMedia(root){
   const els=[...root.querySelectorAll('.lz:not(.lzs)')]; if(!els.length) return;
-  const show=el=>{ const r=el.getBoundingClientRect(); if(!RM&&r.bottom>0&&r.top<innerHeight&&r.width) el.classList.add('lzin'); el.classList.add('lzd');
+  // (not while its card is still arriving: the card is fading in as a whole then, and an animated blur under a moving card, over a
+  // turning map, cost the entrance a frame or three)
+  const show=el=>{ const r=el.getBoundingClientRect(), arriving=root.id==='panel'&&performance.now()<enterAt+680; if(!RM&&!arriving&&r.bottom>0&&r.top<innerHeight&&r.width) el.classList.add('lzin'); el.classList.add('lzd');
     if(el.tagName!=='DIV') el.style.backgroundImage='';   // the preview has done its job: where the picture does not fill its box (contain), the box is as before
   };
   const start=el=>{ el.classList.add('lzs');
     if(el.tagName==='IMG'){ const t=new Image(); t.decoding='async'; if(el.dataset.srcset){ t.sizes=el.sizes; t.srcset=el.dataset.srcset; } t.src=el.dataset.src;
       (t.decode?t.decode():new Promise((ok,no)=>{ t.onload=ok; t.onerror=no; })).catch(()=>{}).then(()=>{ if(el.dataset.srcset) el.srcset=el.dataset.srcset; el.src=el.dataset.src; show(el); }); }
-    else if(el.tagName==='VIDEO'){ if(el.dataset.poster) el.poster=el.dataset.poster; el.preload='auto'; el.src=el.dataset.src; el.addEventListener('loadeddata',()=>show(el),{once:true}); }
+    else if(el.tagName==='VIDEO'){
+      // a film in a card starts once the card has arrived: its still is already there, and a decoder starting up and a first
+      // frame going to the GPU in the middle of the entrance cost it a frame or two
+      const wait=root.id==='panel'&&!RM ? enterAt+680-performance.now() : 0, play=()=>{ if(!el.isConnected) return; el.preload='auto'; el.src=filmSrc(el.dataset.src); if(seenFilms.get(el)===false) el.pause(); };   // (a new source would start a film that had been stopped out of sight)
+      if(wait>0) setTimeout(play,wait); else play();
+      // with a poster (its first frame), the poster's arrival is the one entrance: the film then takes over unseen. Brought into
+      // focus a second time when the film's data came, it blurred and jumped just after it had shown sharp
+      if(el.dataset.poster){ const t=new Image(); t.src=el.dataset.poster; let once=false; const go=()=>{ if(once) return; once=true; el.poster=el.dataset.poster; show(el); };
+        (t.decode?t.decode():Promise.reject()).then(go,()=>{}); el.addEventListener('loadeddata',go,{once:true}); }
+      else el.addEventListener('loadeddata',()=>show(el),{once:true}); }
     else if(el.dataset.thumb){ const t=new Image(); t.src=el.dataset.thumb; (t.decode?t.decode():Promise.resolve()).catch(()=>{}).then(()=>{ el.style.backgroundImage=`url("${el.dataset.thumb}"),`+el.style.backgroundImage; show(el); }); } };
   if(!window.IntersectionObserver){ els.forEach(start); return; }
   const io=new IntersectionObserver(list=>list.forEach(x=>{ if(x.isIntersecting){ io.unobserve(x.target); start(x.target); } }),{root:root.scrollHeight>root.clientHeight?root:null,rootMargin:'150% 0px'});
   els.forEach(el=>io.observe(el));
 }
 // pointing at a project on the map is a good sign it is next: fetch the first pictures of its card (and warm up Vimeo) meanwhile
-const warmed=new Set(); let warmT=0;
+const warmed=new Set(), kept=[]; let warmT=0;
+const mediaOf=p=>[p.video&&MI(p.video.vimeo?'vimeo:'+p.video.vimeo:p.video.src),...gallery(p).map(MI)].filter(Boolean);   // the card's film first
+const warmPic=(u,set)=>{ const im=new Image(); im.fetchPriority='low'; im.decoding='async'; if(set){ im.sizes=CARD_SIZES; im.srcset=set; } im.src=u; kept.push(im); return im; };   // kept: a picture nobody holds may be dropped again
 function warmProject(i){ clearTimeout(warmT); if(i===null||warmed.has(i)) return;
-  warmT=setTimeout(()=>{ warmed.add(i); const pics=gallery(P[i]).slice(0,4);
-    for(const src of pics){ const m=MI(src); if(!m) continue;
-      if(m.thumb){ new Image().src=m.thumb; if(!warmed.has('vimeo')){ warmed.add('vimeo'); for(const h of ['https://player.vimeo.com','https://f.vimeocdn.com']) document.head.append(Object.assign(document.createElement('link'),{rel:'preconnect',href:h})); } }
-      else if(m.set||/[.](avif|jpe?g|png|webp)/.test(m.u)){ const im=new Image(); im.fetchPriority='low'; if(m.set){ im.sizes=CARD_SIZES; im.srcset=m.set; } im.src=m.u; } } },140); }
+  warmT=setTimeout(()=>{ warmed.add(i);
+    for(const m of mediaOf(P[i]).slice(0,5)){
+      if(m.poster) warmPic(m.posterCard||m.poster);
+      if(m.thumb){ warmPic(m.thumb); if(!warmed.has('vimeo')){ warmed.add('vimeo'); for(const h of ['https://player.vimeo.com','https://f.vimeocdn.com']) document.head.append(Object.assign(document.createElement('link'),{rel:'preconnect',href:h})); } }
+      else if(/[.]mp4/.test(m.u)) fetchFilm(m.card||m.u,'high');
+      else if(m.set||/[.](avif|jpe?g|png|webp)/.test(m.u)) warmPic(m.u,m.set); } },140); }
+// … and without any pointing (a touch screen, a quick click): once the page is up and idle, every card's cover and films come in,
+// one at a time at the lowest priority, the small ones first. Not on a connection that is slow or asked to be spared; a film
+// over 2 MB only where the connection is known to be fast or is not described at all (Safari, Firefox)
+function warmAll(){ const c=navigator.connection; if(c&&(c.saveData||/2g/.test(c.effectiveType||''))) return;
+  const pics=[], films=[];
+  for(const p of P){ const ms=mediaOf(p), cover=MI(gallery(p)[0]);
+    if(!(p.thumbVideo&&!RM)&&cover?.u) pics.push([cover.u,cover.set]);
+    for(const m of ms){ if(m.poster) pics.push([m.posterCard||m.poster]); if(m.thumb&&m===ms[0]&&p.video?.vimeo) pics.push([m.thumb]);
+      if(!m.thumb&&/[.]mp4/.test(m.u)&&(m.kb<=2000||!c||c.downlink>=8)) films.push(m); } }
+  films.sort((a,b)=>a.kb-b.kb);
+  const step=()=>{ if(document.hidden) return void addEventListener('visibilitychange',step,{once:true});
+    const pic=pics.shift(); if(pic){ const im=warmPic(...pic), next=()=>idle(step); im.addEventListener('load',next,{once:true}); im.addEventListener('error',next,{once:true}); return; }
+    const m=films.shift(); if(m) fetchFilm(m.card||m.u).p.then(()=>idle(step)); };
+  idle(step); }
+if(location.protocol!=='file:'){ const go=()=>setTimeout(warmAll,2500); if(document.readyState==='complete') go(); else addEventListener('load',go,{once:true}); }
 function bindProjectLinks(root){ root.querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>select(+x.dataset.i)); }
 // open or close the folded card. One clock drives its height and the scroll, so they cannot fight
 function setFold(n,open){
@@ -2457,7 +2533,7 @@ function setFold(n,open){
 }
 // scrolling by hand while it opens takes the scroll back
 for(const t of ['wheel','touchstart']) $('#panel').addEventListener(t,()=>{ foldFollow=false; },{passive:true});
-let enterT=0;
+let enterT=0, enterAt=-1e9;   // enterAt: when the card now in the column began to arrive
 // A card that is leaving moves into a stand-in column, so the real one is free at once (moved, not copied: its pictures stay painted).
 // Closed, it fades away quickly. Replaced, it steps back underneath while the next card comes up over it.
 function cardLeaves(a,top,replaced){
@@ -2500,14 +2576,15 @@ function renderPanel(){
   const replaced=wasShown && !!a.dataset.card;
   if(replaced) cardLeaves(a,top,true);
   // opening: the card rises into place. Another project: a new card is dealt over the old one (the close button stays put)
-  clearTimeout(enterT); a.classList.toggle('enter',!replaced); a.classList.toggle('deal',replaced); enterT=setTimeout(()=>a.classList.remove('enter','deal'),950);
+  clearTimeout(enterT); enterAt=performance.now(); a.classList.toggle('enter',!replaced); a.classList.toggle('deal',replaced); enterT=setTimeout(()=>a.classList.remove('enter','deal'),950);
   const p=P[S.sel], pics=gallery(p), cls='pj-body';
   const img=(src,extra='')=>{ const m=MI(src); return `<img class="pj-img${extra}" src="${U(src)}"${m?.set?` srcset="${m.set}" sizes="${CARD_SIZES}"`:''} style="${holdStyle(m)}" alt="" onload="this.style.backgroundImage=''"${extra?' decoding="sync" fetchpriority="high"':''}>`; };   // the first picture is there from the first frame
-  const lead=p.thumbVideo&&!RM, cover=pics[0]||p.thumb, rest=lead?pics:pics.slice(1);   // a film cover is not shown twice
+  const lead=p.thumbVideo&&!RM, cover=pics[0]||p.thumb, rest=pics.slice(picStart(p));   // a film cover is not shown twice
   const flow=(!lead&&p.video?film(p,'pj-img'):'')+rest.map(g=>media(g,'pj-img')).join('');
-  // title and words, the picture inside the card’s padding, then everything else in one run; the facts have their own card
-  const main=`<header class="pj-lead"><h2>${esc(p.title)}</h2><p>${esc(p.summary)}</p></header>
-  <a class="pj-cover" href="/${p.slug}" aria-label="Open the page for ${esc(p.title)}">${lead?film(p,'pj-img'):img(cover,' pj-first')}</a>${flow?`<div class="pj-gal">${flow}</div>`:''}`;
+  // title and words, the picture inside the card’s padding, the first part of the longer text, then everything else in one run
+  // (the rest of the text is on the page); the facts have their own card
+  const main=`<header class="pj-lead"><h2>${esc(p.title)}</h2><p>${esc(p.summary)}</p>${keywords(p)}</header>
+  <a class="pj-cover" href="/${p.slug}" aria-label="Open the page for ${esc(p.title)}">${lead?film(p,'pj-img'):img(cover,' pj-first')}</a>${prose(textParts(p).slice(0,1))}${flow?`<div class="pj-gal">${flow}</div>`:''}`;
   const sheet=factSheet(p);
   a.dataset.card=card;
   a.innerHTML=`<div class="cstack"><div class="chalo" aria-hidden="true"><i></i><i></i><i></i><i></i></div><section class="card"><div class="${cls}">${main}</div></section>`+
@@ -2526,31 +2603,37 @@ function renderPanel(){
 const pathName=()=>decodeURIComponent(location.pathname.replace(/^\/+|\/+$/g,''));
 const slugAt=()=>{ const s=pathName(); return P.findIndex(p=>p.slug===s); };
 function pageHTML(i){
-  const p=P[i], first=gallery(p)[0]||p.thumb, n=(i+1)%N, next=P[n];
+  const p=P[i], first=gallery(p)[0]||p.thumb, n=(i+1)%N, next=P[n], parts=textParts(p);
   return `<article class="pg">
     <figure class="pg-hero lgrid" style="margin:0">${p.thumbVideo&&!RM?film(p,'g-full'):(m=>`<img class="g-full${m?.h>m?.w?' upright':''}" src="${U(first)}"${m?.set?` srcset="${m.set}" sizes="100vw"`:''} style="${m?.lq?`background-image:url(${m.lq});background-size:cover;`:''}" alt="" fetchpriority="high" onload="this.style.backgroundImage='';${m?'':`this.classList.toggle('upright',this.naturalHeight>this.naturalWidth)`}">`)(MI(first))}</figure>
-    <header class="pg-lead lgrid"><div class="g-text"><h1>${esc(p.title)}</h1><p>${esc(p.summary)}</p></div></header>
+    <header class="pg-lead lgrid"><div class="g-text"><h1>${esc(p.title)}</h1><p>${esc(p.summary)}</p>${keywords(p)}${prose(storyRows(p)?parts.slice(0,1):parts)}</div></header>
     <div class="pg-story"></div>
     <footer class="pg-credits lgrid pg-in"><div class="g-text"><dl>${creditList(p)}</dl></div></footer>
     <a class="pg-next lgrid pg-in" href="/${next.slug}" data-i="${n}">${gallery(next)[0]?media(gallery(next)[0],'g-full','100vw'):`<img class="g-full" src="${next.thumb}" alt="">`}<span class="g-text"><small>Next</small>${esc(next.title)}</span></a>
   </article><div class="pg-foot"><button id="pgX" aria-label="Back to the map" title="Back to the map">${ICON('M4 4l8 8M12 4l-8 8',16)}</button></div>`;
 }
+// the first picture is the still of the cover; under a film cover it is shown as one more picture, unless it only repeats the film (hideStill)
+const picStart=p=>p.thumbVideo&&!RM&&!p.hideStill?0:1;
+const storyRows=p=>gallery(p).slice(picStart(p)).length+(p.video&&!(p.thumbVideo&&!RM)?1:0);   // films and pictures under the text
 // The story: the remaining pictures, set on the grid by their shape. Two upright ones share a row; a single upright one takes the
 // text columns; landscapes alternate between the full width and the wide span
 async function pageStory(i){
-  const lead=P[i].thumbVideo&&!RM, pics=gallery(P[i]).slice(lead?0:1);
+  const lead=P[i].thumbVideo&&!RM, pics=gallery(P[i]).slice(picStart(P[i]));
   const shape=await Promise.all(pics.map(src=>new Promise(done=>{ const m=MI(src), size=sizeOf(src); if(m?.w) return done(m.w/m.h); if(size) return done(size[0]/size[1]);   // known from the build: nothing to download first
     const im=new Image(); im.onload=()=>done(im.naturalWidth/im.naturalHeight); im.onerror=()=>done(1.5); im.src=src; })));
   const box=$('#pageView .pg-story'); if(pageAt!==i||!box) return;
   const upright=k=>shape[k]<1.1, img=(k,span)=>media(pics[k],span,span==='g-full'?'100vw':'(max-width: 800px) 100vw, 66vw');
   const v=P[i].video, kind=v && v.ratio[0]/v.ratio[1]>1.4 ? 'wide' : 'text';   // an upright film takes the text columns
-  let html=v&&!lead ? `<div class="pg-row lgrid pg-in in-${kind}">${film(P[i],'g-'+kind)}</div>` : '', wides=0;
+  const rows=v&&!lead ? [`<div class="pg-row lgrid pg-in in-${kind}">${film(P[i],'g-'+kind)}</div>`] : []; let wides=0;
   for(let k=0;k<pics.length;k++){
     const [kind,inner]=upright(k)&&k+1<pics.length&&upright(k+1) ? ['pair',img(k,'g-left')+img(++k,'g-right')]
       : upright(k) ? ['text',img(k,'g-text')] : wides++%2 ? ['wide',img(k,'g-wide')] : ['full',img(k,'g-full')];
-    html+=`<div class="pg-row lgrid pg-in in-${kind}">${inner}</div>`;
+    rows.push(`<div class="pg-row lgrid pg-in in-${kind}">${inner}</div>`);
   }
-  box.innerHTML=html; pageReveal(); quietOffscreen($('#pageView'));
+  // the later parts of the text, spread evenly between the rows
+  const later=rows.length?textParts(P[i]).slice(1):[], at=rows.map(()=>[]);
+  later.forEach((part,j)=>at[Math.max(0,Math.ceil((j+1)*rows.length/(later.length+1))-1)].push(part));
+  box.innerHTML=rows.map((row,r)=>row+(at[r].length?`<div class="pg-row lgrid pg-in in-prose"><div class="g-text">${prose(at[r])}</div></div>`:'')).join(''); pageReveal(); quietOffscreen($('#pageView'));
 }
 let pageSeen=null;
 function pageReveal(){

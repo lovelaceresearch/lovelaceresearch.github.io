@@ -8,14 +8,34 @@
   "initiative": "",
   "client": "",
   "by": "Chanwoo Lee",
-  "summary": "Reflection journal for researchers. A software prototype about mental models, systems thinking and human-computer interaction.",
+  "summary": "A tool for cognitive inclusion: an app and framework in which a Socratic AI guides people through reflection on their own notes and messages, helping them put their values into words and build a personal AI that they own.",
+  "keywords": [
+   "reflection",
+   "human agency",
+   "personal AI"
+  ],
   "credits": [
-   "Partner: Imperial College London & Royal College of Art"
+   "Partner: Imperial College London & Royal College of Art",
+   "Mentors: Prof. Andrew Brand & Prof. Murray Shanahan"
   ],
   "funding": "",
   "link": "",
-  "images": [],
-  "placeholder": false
+  "images": [
+   "/emex/img/synapse-01.avif"
+  ],
+  "placeholder": false,
+  "body": [
+   "## Why",
+   "A few companies control the data, algorithms and computing behind today’s AI, and tools designed for passive use leave less room to think. Synapse starts with students and researchers, whose work depends on deep thinking and who are increasingly handed tools that discourage it.",
+   "## How it works",
+   "People connect their own sources, such as email, notes and files, to a private knowledge base kept on their own device. A Socratic AI reads across them and asks questions, for instance which principle sits behind a theme that keeps returning. The answers are organised into a visual map and a pocket guide of values and mental models, which in turn becomes the starting prompt for a personal AI running on a local model.",
+   "Reflection is often unstructured and its lessons get lost. Here it builds into an anchor of self-understanding that protects human agency, and uses AI to deepen thinking instead of taking it over.",
+   "Two features carry it: an in-line Socratic AI asks questions in context to guide the thinking, and an insights module turns a reflection into clear takeaways and new directions. The next breakthrough starts with reflection.",
+   "## Process",
+   "The project began with interviews with ten researchers in fields from anthropology and design research to human-computer interaction, semiconductor engineering and foundational AI, based in the UK, Korea, the US and Canada. Paper prototypes and drawing workshops let them shape the reflection without having to think about the technology, and a workshop with designers at Map Project Office refined the interaction framework.",
+   "Seven prototypes followed: the look and feel of the reflection app, a working Socratic AI pipeline, a reflection worksheet, an editable graph database, a personal AI builder on local language models, the Information Gardening framework and a benchmark for personalised AI.",
+   "Synapse was developed as a master’s project in Innovation Design Engineering at Imperial College London and the Royal College of Art."
+  ]
  },
  {
   "slug": "tact-ring",
@@ -27,6 +47,11 @@
   "client": "",
   "by": "Lovelace",
   "summary": "Ring interface for everyday augmented reality. A hardware prototype using subtle mmWave finger interactions for calm AI-AR experiences.",
+  "keywords": [
+   "wearable",
+   "gesture",
+   "augmented reality"
+  ],
   "credits": [
    "Partner: London Design Festival 2025"
   ],
@@ -44,7 +69,12 @@
     2266,
     1986
    ]
-  }
+  },
+  "body": [
+   "Tact Ring is a hardware prototype of a ring for everyday augmented reality. It looks to small movements of the fingers rather than large gestures in the air, so that working with AI through AR can stay calm and discreet as people move through a city.",
+   "The development rig carries a nine-axis motion sensor and a time-of-flight sensor on a 3D-printed ring frame, driven by a microcontroller and custom software.",
+   "Shown at London Design Festival 2025."
+  ]
  },
  {
   "slug": "cog-bloom",
@@ -56,6 +86,11 @@
   "client": "",
   "by": "Lovelace",
   "summary": "A personal AI device for the home that makes self-reflection a daily ritual. Two connected objects, Pond and Garden, show mental wellbeing as a living garden on an ambient display: leaves yellow where care is needed and new buds mark growth. Made with Map Project Office.",
+  "keywords": [
+   "reflection",
+   "personal AI",
+   "garden"
+  ],
   "credits": [
    "Research: Lovelace (Chanwoo Lee)",
    "Design: Map Project Office",
@@ -88,7 +123,18 @@
    ]
   },
   "thumbVideo": true,
-  "linkLabel": "Map Project Office"
+  "linkLabel": "Map Project Office",
+  "body": [
+   "## Question",
+   "What if technology were cultivated like a garden, with care, patience and presence? AI is mostly built for speed and instant answers, and people hand more of their thinking and choices to chatbots. Cognitive Bloom proposes a device for reflection instead of automation: a daily ritual that helps people reconnect with what matters, think critically and form new mental pathways.",
+   "## Pond and Garden",
+   "The Pond is held in the hand. Tilting it chooses one of four areas of growth (critical thinking, emotional support, self-understanding and decision making), and pressing the bezel starts a Wordstream: reflections shown word by word, drawing on speed reading, until the person has gone deep enough to end the session.",
+   "The Garden is the hub. Each area has its own kind of plant that flourishes or wilts with the care it receives, turning complex data about mental wellbeing into something read at a glance.",
+   "## Interaction",
+   "The questions are written in the first person, “why did I” rather than “why did you”, so that they read as an inner voice and not as another AI talking. A silhouette greets the person like a reflection in water, sensed by a time-of-flight sensor instead of a camera for privacy. To choose an area, an air bubble is steered with a gyroscope and a single button.",
+   "## Background",
+   "The project grew out of the information gardening framework Chanwoo Lee was developing at Imperial College London and the Royal College of Art, and out of Synapse, a reflection journal guided by a Socratic AI. Designed with Map Project Office, it imagines a personal computer for the home where intimate data and the AI that learns from it stay outside big technology platforms."
+  ]
  },
  {
   "slug": "digital-doubles",
@@ -100,6 +146,11 @@
   "client": "",
   "by": "Chanwoo Lee",
   "summary": "Research on what happens to identity when personal AI, trained on our most intimate data, starts to speak for us. Scenarios follow digital doubles as agents that extend us, unsettle what feels real and help rehearse what comes next. A collaboration between Modem and Chanwoo Lee at the Royal College of Art.",
+  "keywords": [
+   "identity",
+   "personal AI",
+   "speculative"
+  ],
   "credits": [
    "Research: Modem & Chanwoo Lee (Royal College of Art)",
    "Visuals: Karborn",
@@ -120,18 +171,35 @@
     1
    ]
   },
-  "linkLabel": "Modem"
+  "linkLabel": "Modem",
+  "body": [
+   "## The question",
+   "On-device AI trained on our messages, behaviour and taste is becoming more personal. Today platforms already keep a rough data twin of each of us and advertise to it. The research asks what happens when that twin grows into a lifelike double that manages daily tasks, appears convincingly in our place and anticipates what we will do.",
+   "## The augmented self",
+   "Doubles take meetings, answer messages and screen dates so that people can attend to other things. Will we automate work to make room for life, or automate life to make room for work? Managing doubles may become labour of its own, and skills such as small talk, writing, decision making and critical reading may fade once delegated.",
+   "## The perceived self",
+   "As doubles become hard to tell apart from people, online contact opens to doubt. Some may carry on after death as memorials, or be misused by others, which makes informed consent and protection of identity central. Whether a double is conscious matters less than the fact that people treat it as if it were.",
+   "## The predictive self",
+   "A double can be a place to rehearse a difficult conversation, and a mirror that shows blind spots, biases and motives. It also risks turning relationships into transactions to be won. A model built on an archive of past behaviour cannot fully know someone who can still surprise themselves.",
+   "## Discussion",
+   "The research has been presented at the University of Cambridge, the Royal College of Art, Seoul National University and Sookmyung Women’s University, opening discussion among policymakers, designers, developers and researchers about the social and cognitive effects of AI."
+  ]
  },
  {
   "slug": "levels-of-digital-doubles",
   "thumbnail": "levels-of-digital-doubles.avif",
   "title": "Levels of Digital Doubles",
   "year": 2025,
-  "category": "Paradigm",
+  "category": "Research",
   "initiative": "External",
   "client": "",
   "by": "Chanwoo Lee",
   "summary": "A talk on the digital double, a representation of a person that can act on their behalf. It sets out five levels of capability, from 0 to 4, and three kinds of impact on the self (augmented, perceived and predictive), then uses speculative design to weigh the benefits and risks. Presented at the CHIA Early Career Conference at the University of Cambridge.",
+  "keywords": [
+   "framework",
+   "AI agent",
+   "speculative"
+  ],
   "credits": [
    "Partner: Modem",
    "Host: Centre for Human-Inspired AI, University of Cambridge",
@@ -143,7 +211,21 @@
   "link": "https://doi.org/10.13140/RG.2.2.19577.79209",
   "images": [],
   "placeholder": false,
-  "linkLabel": "Paper"
+  "linkLabel": "Paper",
+  "body": [
+   "## Why",
+   "The race in AI is shifting from intelligence scores towards personalisation, agents and systems. A digital double, a digital representation of a person with the capability to interact with the world on their behalf, has had no shared definition or mental model, which makes its impact on people and society hard to discuss. Existing frameworks for recommender systems, stages of AI and levels of AGI do not capture it.",
+   "## Research questions",
+   "How can different levels of technical sophistication in digital doubles be defined and categorised? Which human-centred perspectives help to understand their impact on individuals and their interactions? How do technical capabilities relate to, enable and constrain those perspectives?",
+   "## Method",
+   "Led by speculative design, the work moves from research on weak signals (academic papers, artistic and cultural practice, product releases, expert interviews and news) to future scenarios, to the factors they reveal, and to two frameworks. Ten scenarios give researchers, designers and policymakers common ground: ChronoPresence, Human as a Sensor, Digital Afterlife, Universal Basic Compute and Human Labour, Cognitive Atrophy, Sustainable Digital Being, Me-Simulator, Authentication and Ownership, Superintelligence Society and Synthetic Contact. A design probe published with Modem condensed them into three stories.",
+   "## Capability framework",
+   "Five levels are described by representation, agency, action capability, data sources and cognitive ability. Level 0, the user model, holds basic preferences and patterns, as recommendation systems do. Level 1, the personalised assistant, understands natural language and carries out simple tasks with the user’s approval. Level 2, the personal agent, mimics the user’s decisions in specific domains with a rudimentary understanding of others’ mental states. Level 3, the cognitive proxy, manages the user’s online presence autonomously with near-perfect emulation of behaviour and social interaction. Level 4, the superself, transcends human cognitive limits while keeping core traits, with new forms of problem solving and communication.",
+   "## Impact framework",
+   "The augmented self: the double extends the user’s capabilities, with risks of over-reliance, cognitive offloading and blurred work-life boundaries. The perceived self: others form impressions through the double, with risks of misrepresentation, deception and lost trust, calling for transparency and accountability. The predictive self: the double anticipates behaviour and decisions, with risks of manipulation, lost privacy, reinforced bias and less spontaneity, calling for informed consent and algorithmic transparency.",
+   "## Discussion",
+   "The aim is to move past the binary of tool or threat towards an ethically grounded conversation about personal agentic AI, inviting researchers, designers and policymakers to engage early so that digital doubles amplify, rather than erode, what it means to be human."
+  ]
  },
  {
   "slug": "techno-mythicism",
@@ -154,7 +236,12 @@
   "initiative": "",
   "client": "",
   "by": "Lovelace",
-  "summary": "An exhibition work about technology and mythology.",
+  "summary": "An augmented reality media artwork that treats the algorithm as a modern oracle. A new totem draws on ritual objects and symbols from East and West, and its augmented layer can only be seen by kneeling beneath it.",
+  "keywords": [
+   "myth",
+   "ritual",
+   "augmented reality"
+  ],
   "credits": [
    "Partner: Saatchi Gallery, British Art Fair 2025 & TaskTask"
   ],
@@ -163,7 +250,12 @@
   "images": [
    "/emex/img/techno-mythicism-2.avif"
   ],
-  "placeholder": true
+  "placeholder": false,
+  "body": [
+   "People have long reached for myth to explain what they could not, from lightning to the fortunes of a harvest. The work sees something similar in the way artificial intelligence, a technology most people do not understand, is sold and made persuasive: through a new system of belief between people and machines.",
+   "The totem brings together ritual implements and symbols from Eastern and Western traditions. Visitors have to kneel beneath it to see its augmented reality, so that the posture of belief is physically re-enacted in the exhibition space.",
+   "Shown at Saatchi Gallery, London, during British Art Fair 2025."
+  ]
  },
  {
   "slug": "aura",
@@ -175,6 +267,11 @@
   "client": "",
   "by": "Chanwoo Lee",
   "summary": "A neural interface project built on brain signals (EEG) and silent speech. It set out to design and engineer a future neural interface, with its own operating system and interaction system, as one vertically integrated whole. A master’s project at Imperial College London.",
+  "keywords": [
+   "neural interface",
+   "brain",
+   "voice"
+  ],
   "credits": [
    "Team: Chanwoo Lee, Khalil Ismail, Hugh Zhou & Adonis Christodoulou",
    "Affiliation: Imperial College London"
@@ -188,27 +285,40 @@
   "slug": "sphere",
   "thumbnail": "sphere.avif",
   "title": "Sphere",
-  "year": "",
+  "year": 2024,
   "category": "Research",
   "initiative": "",
   "client": "",
   "by": "Chanwoo Lee",
-  "summary": "A handheld spherical device used alongside a laptop. Winner of the HMI Hackathon held by Huawei and the Dyson School of Design Engineering at Imperial College London.",
+  "summary": "An interactive object that shows what an AI is going through without words, to help people understand it: while a demanding request is being processed, for instance, the sphere breathes heavily. Made at a Huawei and Imperial College London hackathon.",
+  "keywords": [
+   "empathy",
+   "interaction",
+   "AI"
+  ],
   "credits": [
    "Team: Chanwoo Lee, Khalil Ismail, Hugh Zhou, Adonis Christodoulou & Haoxuan Zhang",
-   "Award: Winner, Huawei × Imperial Dyson School of Design Engineering HMI Hackathon"
+   "Award: 2nd Winner, Huawei × Imperial Dyson School of Design Engineering HMI Hackathon"
   ],
   "funding": "",
   "link": "",
-  "images": [],
-  "placeholder": true,
+  "images": [
+   "/emex/video/sphere-01.mp4#618x494",
+   "/emex/img/sphere-02.avif"
+  ],
+  "placeholder": false,
   "video": {
    "vimeo": "937779402",
    "ratio": [
     5,
     4
    ]
-  }
+  },
+  "body": [
+   "People often miscommunicate with AI because they do not deeply understand the technology. Instead of asking them to learn how it works, the project asks how people and AI might come to understand and empathise with each other.",
+   "The sphere gives AI a physical, expressive body that communicates its internal state through non-verbal cues. Heavy breathing during a long computation gives an intuitive sense of effort, drawing on social signals people already read, for a more natural and less frustrating exchange.",
+   "Developed for the Huawei and Imperial College London hackathon on human-machine interaction, with the Dyson School of Design Engineering."
+  ]
  },
  {
   "slug": "as008",
@@ -219,7 +329,12 @@
   "initiative": "",
   "client": "",
   "by": "Lovelace",
-  "summary": "A custom electronics circuit board. Hardware research prototype.",
+  "summary": "A custom circuit board built around an Espressif ESP32-WROVER-E wireless module, with a USB-C port and an audio jack. Hardware research prototype.",
+  "keywords": [
+   "hardware",
+   "circuit board",
+   "prototype"
+  ],
   "credits": [],
   "funding": "",
   "link": "",
@@ -235,7 +350,12 @@
   "initiative": "",
   "client": "",
   "by": "Lovelace",
-  "summary": "A ruler designed by Lovelace, made as a printed circuit board. Goods you can own.",
+  "summary": "A ruler designed by Lovelace and made as a printed circuit board, with gold markings along its edges, electronic components and the Lovelace mark. Goods you can own.",
+  "keywords": [
+   "product",
+   "object",
+   "circuit board"
+  ],
   "credits": [],
   "funding": "",
   "link": "",
@@ -246,20 +366,37 @@
   "slug": "lllounge",
   "thumbnail": "lllounge.avif",
   "title": "LLLounge Seoul: Human in the Making",
-  "year": "",
+  "year": 2026,
   "category": "Paradigm",
   "initiative": "Self-initiated",
   "client": "",
   "by": "Lovelace",
-  "summary": "Human in the Making was an exhibition and workshop event hosted by Lovelace, in collaboration with the Seoul National University Institute for Culture and Arts and Seoul AI Hub. It is part of LLLounge, the Lovelace community brand for events, talks and gatherings.",
+  "summary": "A three-day show and making workshop on process-oriented design, asking how people make themselves through creative work in the age of AI. Hosted by Lovelace at the Power Plant, Seoul National University, 6–8 November 2026.",
+  "keywords": [
+   "exhibition",
+   "workshop",
+   "community"
+  ],
   "credits": [
    "Partner: Seoul National University Institute for Culture and Arts & Seoul AI Hub",
-   "Host: Lovelace"
+   "Host: Lovelace",
+   "Participants: Jaeyeop Kim (AFFRD), Dorocy, Butground, Sanggyo Seo, New Order, AG Lab, Yeji Lee, KAIST Visual Instruments Lab & 010910",
+   "Venue: Power Plant (Building 68), Seoul National University",
+   "Dates: 6–8 November 2026"
   ],
   "funding": "",
   "link": "",
   "images": [],
-  "placeholder": false
+  "placeholder": false,
+  "body": [
+   "Human in the Making looked past productivity and automation to the creative process itself. Designers, writers, artists and other makers shared how objects and ideas come into being, and through the show, workshops and conversation visitors reconnected with their own agency.",
+   "The “making” in the title is a loop that runs from body, action, tool and material through surprise, judgement and adjustment to a new action.",
+   "## Show",
+   "The show put creative process and collaboration between people and AI on view, with research, experiments and prototypes by practising creators next to work by students and emerging makers. In Dorocy’s piece on the trajectory of the senses, a voice guide invites visitors to move in their own way while a sensor records each movement as a wave, building an archive of the bodies that passed through the space, with the voice acting as a prompt for movement.",
+   "## Workshops and gathering",
+   "Workshops across writing, reading, design, publishing and food invited people to think by making, to reflect and to develop their own point of view, and a gathering brought creators, organisers and guests together to share interests and ideas.",
+   "Human in the Making is part of LLLounge, the Lovelace community brand for events, talks and gatherings."
+  ]
  },
  {
   "slug": "sen-mis",
@@ -271,14 +408,23 @@
   "client": "",
   "by": "Chanwoo Lee",
   "summary": "A research project and interactive experience that questions reality through the senses. Deliberate mismatches between what people expect and what they sense interrupt automatic perception, which tends towards repetition and dullness. Made in the RCA x Snap Augmented UnRealities programme.",
+  "keywords": [
+   "senses",
+   "perception",
+   "augmented reality"
+  ],
   "credits": [
    "Partner: Snap Inc.",
    "Team: Chanwoo Lee, Chun Guo, Yuebin Zhang & Jake Buckley",
-   "Programme: RCA x Snap Augmented UnRealities, Royal College of Art"
+   "Programme: RCA x Snap Augmented UnRealities, Royal College of Art",
+   "Supervisors: Prof. Jack Hardiker (RCA) & Dr Stacey Long-Genovese (Snap)"
   ],
   "funding": "",
   "link": "https://www.rca.ac.uk/business/case-studies/rca-x-snap-augmented-unrealities/",
-  "images": [],
+  "images": [
+   "/emex/img/sen-mis-01.avif",
+   "/emex/img/sen-mis-02.avif"
+  ],
   "placeholder": false,
   "video": {
    "vimeo": "1079153272",
@@ -287,23 +433,47 @@
     9
    ]
   },
-  "linkLabel": "RCA"
+  "linkLabel": "RCA",
+  "body": [
+   "## Question",
+   "All the reality we sense is an electrical signal processed by the brain, so what counts as real, and what as augmented? AR glasses such as Snap’s already play with the senses through sight. This project asks how sight, sound, touch and smell might be set slightly out of line rather than matched, so that people linger over what they sense and think about it.",
+   "## Why",
+   "City life increasingly asks us to perceive through categories and efficiency. A supermarket lays out its products so that choosing takes almost no critical thought. Taking in large amounts of information this way brings repetition and sensory dullness. To see and experience the world again, we need to break from automatic perception, so the work creates sensory mismatches that challenge expectations.",
+   "## The apple",
+   "An apple was chosen because it is processed so automatically. It is portrayed as if seen for the first time: taken apart into its layers, each presented as an unfamiliar 3D model. Someone picking an apple might see the texture of a pineapple and hear an egg cracking.",
+   "The parts can be viewed one by one, handled with hand gestures or worn as body decoration, so that the apple is experienced both from outside and as an extension of oneself. Put together, they form a many-layered apple.",
+   "## Making",
+   "Built in Lens Studio with Snap’s machine learning and computer vision, which track hand posture and position so that the physical and digital worlds can act on each other. Developed in RCA x Snap Augmented UnRealities, a programme that brings postgraduate researchers from the Royal College of Art together with Snap to question and shape the role of augmented reality."
+  ]
  },
  {
   "slug": "creative-rnd",
   "thumbnail": "creative-rnd.avif",
   "title": "Creative R&D",
-  "year": "",
+  "year": 2026,
   "category": "Paradigm",
-  "initiative": "",
+  "initiative": "External",
   "client": "",
-  "by": "Lovelace",
-  "summary": "A talk and event programme about creative research and development.",
-  "credits": [],
+  "by": "Chanwoo Lee",
+  "summary": "A talk at Intempestivi. On Being Present, a day of open conversations about the contemporary creative process, held at Rebelot Studio during Milan Design Week on 24 April 2026.",
+  "keywords": [
+   "talk",
+   "process"
+  ],
+  "credits": [
+   "Curator: Ugo Carrara",
+   "Support: Gres Art 671",
+   "Venue: Rebelot Studio, Milan",
+   "Dates: 24 April 2026"
+  ],
   "funding": "",
   "link": "",
   "images": [],
-  "placeholder": true
+  "placeholder": false,
+  "body": [
+   "Against a culture of constant production and acceleration, Intempestivi proposed a pause: a place where stopping becomes a cultural act, and where dialogue was both the subject and the work on show.",
+   "The day ran as seven sessions, each a talk followed by open discussion with the audience, with speakers from photography, architecture, visual art and hybrid practices. To be untimely meant living in the present without quite coinciding with it, keeping enough critical distance to observe and question it."
+  ]
  },
  {
   "slug": "seoul",
@@ -315,6 +485,11 @@
   "client": "",
   "by": "Chanwoo Lee",
   "summary": "An essay on where Seoul’s design goes next, written after a first semester teaching in Korea. It looks at how global forces such as the climate crisis, geopolitics and AI meet local ones, above all Korea’s soft power, and how AI is reshaping design education, arguing for diversity, new processes and design convergence.",
+  "keywords": [
+   "essay",
+   "design education",
+   "Seoul"
+  ],
   "credits": [
    "Text: Chanwoo Lee",
    "Publication: Slanted",
@@ -324,7 +499,37 @@
   "link": "https://www.slanted.de/whats-next-in-seoul-design/",
   "images": [],
   "placeholder": false,
-  "linkLabel": "Slanted"
+  "linkLabel": "Slanted",
+  "body": [
+   "Coming back to Seoul marked the end of my first semester teaching in Korea. Designing designers was not an easy task. It’s a chaotic mixture of deciding which traits and values to prioritise and reinforce, considering each student’s growth and pathway, and ultimately asking how we equip a designer.",
+   "This is fundamentally a discussion of what Seoul’s contemporary design should be, as design is always tangled up with its context of culture, industry, and era. For Seoul design now, I see global forces such as the climate crisis, geopolitics, and AI interacting with local ones, chiefly hallyu and the rise of Korea’s soft power in culture and technology. What interests me is what happens where these forces meet. AI, in particular, seems to be hitting Seoul design in a very specific way because of its local context.",
+   "## Born to Export",
+   "I didn’t go through what we call the art uni admissions process (“mi-dae-ipsi”). I was interested in design and active in the iOS jailbreak community, but studied the equivalent of AP Physics and Chemistry in high school, aiming for a CSE major. Choosing a transdisciplinary program called Art & Technology, it wasn’t the “authentic,” traditional design track in Korea. My friends and I always wondered what “authentic” design education even looked like.",
+   "Korea’s art school entrance exam system prepares students from a young age, teaching sketching, composition, and colour. Having come through a generalist education myself, I felt a bit outclassed by it. Now I don’t feel that way, as I see there’s no single answer to design education. But I can’t deny that this is a defining trait of Korean art schools. Plenty of senior educators here have told me their students are excellent at producing highly polished work. And it’s by design.",
+   "Korea developed in a uniquely compressed socio-cultural and industrial context, and I think that got written directly into our design. We went through colonization, war, dictatorship, and late industrialization in a few generations. Philosopher Tak Seok-san describes the Korean character partly through Life-ism, the pursuit of sensory pleasure, and Practicalism, an orientation toward what actually works.",
+   "I see Korean design in a similar condition. The Korea Institute of Design Promotion, originally founded as the Korea Design and Packaging Center, marks a moment when design was mobilized by the military dictatorship as an instrument of economic policy, built to serve the explicit national goal of becoming an “export powerhouse.” What Korean design developed was the ability to respond to what the era needed, which was speed and quality.",
+   "This leads to Korean design education prioritizing technique over inquiry, execution over concept. Design was handed a specific job from the beginning.",
+   "And it worked. Now Korea is an export economy anchored by semiconductors, Samsung, LG, and Hyundai, alongside fast-expanding cultural soft power in K-pop, gaming, and film. It shows up in manufacturing, and just as much in the graphic design and art direction behind Korean culture. Regardless of discipline, Korean design is having a moment. At the RCA, tutors keep asking me, half compliment, half genuine curiosity, how Korean designers are so good, and why there are suddenly so many of them. I am proud to see this momentum for Korean design to expand from that original specific job to something more.",
+   "## What AI Changes for (Korean) Design",
+   "We’ve always been quick to adapt to new technology, and AI adoption is happening fast here. It has already hit the design classroom: students are actively using AI for research, concept development, visual making, prototyping, and even as a kind of emotional consultant.",
+   "Whenever someone said that their students are good at polishing, the thing they’d add right after was that some students struggle to find their own topic. When a ‘good project’ is too easily defined by portfolio value and employability, another kind of work can become lower priority. Work that is less visually resolved but asks a fundamental question has less room to survive. In that condition, design education risks becoming training for approval rather than training for judgement.",
+   "AI collapses many parts of the design process and it makes certain definitions of design insufficient. If AI can help produce a fast, highly finished output, the thing Korean design has historically been very good at, the qualities of a good designer, hard or soft, need to be redefined. Or at least, discussed.",
+   "I see technology as an external force acting on me. What’s truly important is where to go, and how to use that force, and it’s up to each designer. What we need is enough diversity to make room for those different directions. Korea has been an ecosystem of low diversity, and we might need more design diversity for a resilient ecosystem.",
+   "## Innovation starts from alternative",
+   "We need species diversity.",
+   "At Innovation Design Engineering, where I studied and teach, the first few weeks were the opposite experience I’d had in Korea. They didn’t let us fixate on ideas too early, they made us sit with them and let them develop. Rather than opening up the laptop, searching right away, or reaching for references, we talked, walked and made a lot of things out of cardboard.",
+   "This kind of micro-making, exploring, and hand stimulus connects to psychomotor learning. It helps us dodge the problem of tackling the wrong question. The whole world knows about ppalli-ppalli (빨리빨리, “hurry, hurry”), but there’s also a saying in Korea: the more you’re in a hurry, take the roundabout way.",
+   "When I helped to run workshops with Korean visiting students as teaching associate at RCA Executive Education, they weren’t comfortable closing their laptops and talking about values. But once you ask them to, they enjoy it and adapt fast, usually within a few days. It’s not that they can’t, they just didn’t know this kind of option existed. I see this as a hopeful sign.",
+   "It’s not that process is more important than outcome. The question is whether designers are given enough options to choose their own methodology and values within the environment they’re in. What we need is some room where alternatives can exist, and that would let the Seoul design ecosystem become richer.",
+   "Then, What could those alternatives actually be? I see the designer who starts from themselves as one of them. What remains distinctly human is a designer’s vision, values, history, and lived experience. No matter how well AI can write, it can’t write your diary for you. And as Norman Potter said, design as an act can’t be separated from the person doing it.",
+   "I think “design convergence” could be one of those alternatives. By this, I want to move past stacking skillsets from different disciplines for the sake of it. That kind of generalist has often been seen as someone without enough expertise within a conventional division of labour.",
+   "I see the generalist instead as a vertically integrated person. Someone with a clear view and goal of their own, who develops whatever capabilities are necessary to pursue it. Their expertise doesn’t sit neatly within a traditional discipline. It runs vertically through different disciplines, held together by a particular direction, value, or way of seeing the world. They are specialised on a different axis. They need a new playbook, and perhaps a new title.",
+   "This is what I mean by design convergence: the convergence of different capabilities within a person, through design, towards a direction of their own. The point isn’t to know how to do everything. It’s to know what needs to be done, why, and to move across disciplines to make it happen. Maybe with the help of AI.",
+   "I ran this semester’s class this way, through process orientation, a designer’s ability to plan and choose their own methodology, manifesto, and ultimately vertical integration. There’s still a lot to figure out, including how to even evaluate this kind of work. (I’m putting together a short booklet on all this, so I’d love it if you kept an eye out for it.)",
+   "Of course, changes in design education alone aren’t enough. If the industry, society, and culture around it cannot support these alternatives, they can easily be pushed to the margins rather than becoming viable paths of their own. Beyond the in-house-heavy structure, the freelance market can be more active, and we need more vertically integrated designer-entrepreneurs as pioneers.",
+   "Just like a film ecosystem lasts longer and stays healthier when commercial and independent films exist side by side, this kind of diversity will help Seoul design, and Seoul itself, thrive and respond from multiple angles, not just to AI but to whatever questions come next. Korean design is doing well right now, so let’s prepare and invest while we’re strong.",
+   "The next Seoul Design may not be defined by a visual language, a company, or a national brand. It may be defined by the ability to design new questions, new processes, and new conditions for designers to decide what’s worth making."
+  ]
  },
  {
   "slug": "soft-gradient",
@@ -335,13 +540,66 @@
   "initiative": "",
   "client": "",
   "by": "Lovelace",
-  "summary": "A web tool that turns an image into an ambient gradient, with controls for scan, motion and export.",
+  "summary": "A web tool that turns an image into an ambient gradient: it reads the picture’s colours along a scan, sets them in motion and exports stills, vectors, code or video, all in the browser.",
+  "keywords": [
+   "tool",
+   "color",
+   "web"
+  ],
   "credits": [],
   "funding": "",
   "link": "/tools/gradient",
   "images": [],
-  "placeholder": true,
-  "linkLabel": "Try it"
+  "placeholder": false,
+  "linkLabel": "Try it",
+  "body": [
+   "## Reading a picture",
+   "An image is reduced to a single column of colour, one value for each row, read along a scan of adjustable width. Scan Stripes keeps the colours in their proportions, Soft Scan softens the passage between them while holding on to edges, Accent Scan lets a vivid second colour through, Zen Field spreads them into broad fields, and Time Axis, a prototype, reads the whole picture.",
+   "## Motion and export",
+   "The colours can drift and shimmer, take the shape of lines, rings or a sweep, and be mirrored or joined at the ends. Results export as PNG, JPEG, WebP, AVIF or SVG, as CSS, as a single HTML file that keeps moving or as a seamless video loop, with Display P3 colour kept where the format allows. Everything stays on the device."
+  ]
+ },
+ {
+  "slug": "chanwoolee-com",
+  "thumbnail": "chanwoolee-com.avif",
+  "title": "chanwoolee.com",
+  "year": 2026,
+  "category": "Product",
+  "initiative": "",
+  "client": "",
+  "by": "Chanwoo Lee",
+  "summary": "Design of a personal website. A single narrow column opens on one sentence that keeps rewriting its ending, from building personal computing tools to helping people to be themselves. Events, essays and a gallery of fragments open in place from small clusters of dots.",
+  "keywords": [
+   "web",
+   "interface",
+   "typography"
+  ],
+  "credits": [
+   "Design: Chanwoo Lee"
+  ],
+  "funding": "",
+  "link": "https://chanwoolee.com",
+  "images": [],
+  "placeholder": false,
+  "video": {
+   "src": "/emex/video/chanwoolee-com.mp4",
+   "poster": "/emex/video/chanwoolee-com.jpg",
+   "ratio": [
+    3,
+    4
+   ]
+  },
+  "linkLabel": "Visit",
+  "body": [
+   "## One column",
+   "Everything sits on one pale blue sheet, set in a semi-monospaced type: the opening sentence, a few roles, a short list of events and a short list of thoughts. The sentence types itself out and comes into focus, then starts again with another ending.",
+   "## Opening in place",
+   "Each part is marked by a cluster of dots. Pressing it turns the plus into a cross and unfolds that part where it is, as the biography, the full list of events or all the essays, while the rest fades away.",
+   "## Reading and looking",
+   "An essay slides in from the side as its own sheet, with its title staying at the top. Further down is a gallery, a loose collection of links, images, texts and papers, shown in one or two columns, where a chosen picture comes forward over a blurred background."
+  ],
+  "thumbVideo": true,
+  "hideStill": true
  },
  {
   "slug": "twelvelabs",
@@ -353,6 +611,11 @@
   "client": "",
   "by": "Chanwoo Lee, at Pentagram",
   "summary": "Visual identity and website for TwelveLabs, whose models help machines understand video the way people do. The identity starts from video as a volume rather than a timeline: threads of information run through layouts, and diagrams show video flowing across dimensions. Made at Pentagram.",
+  "keywords": [
+   "brand identity",
+   "motion",
+   "AI"
+  ],
   "credits": [
    "Partner: TwelveLabs",
    "Design: Pentagram, London",
@@ -383,7 +646,19 @@
    "/emex/img/twelvelabs-30.avif"
   ],
   "placeholder": false,
-  "linkLabel": "Pentagram"
+  "linkLabel": "Pentagram",
+  "body": [
+   "## Brief",
+   "TwelveLabs, based between Seoul and San Francisco, builds foundation models that understand video: what is seen and heard, the rhythm of a scene, and the link between a line of dialogue and a gesture minutes later. Most systems still lean on labels, tags and transcripts. As its products, research and reach grew, the company needed an identity to express both what the technology does and what it means for the future of video.",
+   "## Video as volume",
+   "The idea at the centre of the technology is that video is not a timeline but a volume: a block of many dimensions in which audio, text, movement, image and context can be searched and navigated. The identity takes the same view. Threads of information pulse through layouts, diagrams show video flowing across dimensions, and colour, movement and layout work as one system in constant motion.",
+   "## Explaining the models",
+   "A diagram system makes the platform legible. Marengo, the encoder, turns video into multimodal embeddings; Pegasus, the reasoning model, moves through them to find events, context and intent. Thread diagrams scale from a single frame to a whole library across product and communications, and search results appear as threads of video blocks that show how moments relate.",
+   "## Motion",
+   "The symbol, a galloping horse, nods to Muybridge’s motion studies. Reworked as a modular, dimensional form, it animates through layouts, informs the names of the model architectures and gives the brand its rhythm. Motion behaves like the platform, fluid and continuous, with no idle loops or decorative transitions.",
+   "## Voice and system",
+   "The voice is confident without inflation and fluent without being obscure, speaking to developers, researchers, enterprise partners and creative teams alike. A grid of threads and timelines, a lozenge-shaped interface, a typeface that balances mechanical structure with softness and a logical but expressive colour system give an infrastructure company depth and a point of view."
+  ]
  },
  {
   "slug": "openstudio",
@@ -394,7 +669,12 @@
   "initiative": "",
   "client": "",
   "by": "Lovelace",
-  "summary": "Open studio on prototyping, a two-day event hosted by Lovelace and Layer/Ply with Studio Edul at the Lovelace office in Seoul.",
+  "summary": "A two-day open studio and work-in-progress show at the Lovelace office in Seoul, hosted by Lovelace and Layer/Ply with Studio Edul, where guests saw recent work and talked about how it was made.",
+  "keywords": [
+   "studio",
+   "prototype",
+   "community"
+  ],
   "credits": [
    "Partner: Studio Edul",
    "Host: Lovelace & Layer/Ply",
@@ -404,7 +684,11 @@
   "funding": "",
   "link": "",
   "images": [],
-  "placeholder": true
+  "placeholder": false,
+  "body": [
+   "Shortly after moving into a new office that is also a home, Lovelace opened its doors together with a graphic designer and a media artist for a work-in-progress show and office party.",
+   "In a time when finished-looking results can be generated endlessly, few things are as valuable and as human as inviting people in, sharing process and talking. Around thirty friends and friends of friends came over three sessions to see recent work and discuss it."
+  ]
  },
  {
   "slug": "information-gardening",
@@ -414,12 +698,393 @@
   "category": "Research",
   "initiative": "",
   "client": "",
-  "by": "Lovelace",
-  "summary": "Ongoing research on information gardening: tending what we collect so that ideas can grow over time, written up as a paper.",
-  "credits": [],
+  "by": "Chanwoo Lee",
+  "summary": "A framework and mental model for tending a personal knowledge garden, so that people remain the builders of their own understanding while algorithms and AI agents push information at them. Written up as a paper.",
+  "keywords": [
+   "framework",
+   "knowledge",
+   "human agency"
+  ],
+  "credits": [
+   "Author: Chanwoo Lee",
+   "Affiliation: Imperial College London & Royal College of Art"
+  ],
   "funding": "",
   "link": "",
+  "images": [
+   "/emex/img/information-gardening-01.avif"
+  ],
+  "placeholder": false,
+  "body": [
+   "## Abstract",
+   "The contemporary information landscape, dominated by algorithmic “push” dynamics and emerging agentic AI, increasingly challenges human agency and knowledge construction processes described by Information Foraging Theory. This paper introduces Information Gardening (IG), a framework and mental model centered on the proactive cultivation of personal “knowledge gardens.” Through four iterative stages (Collecting, Seeding, Growing, Harvesting), grounded in DIKW, sensemaking, and Bloom’s Taxonomy, IG promotes active user engagement over passive consumption. This enhances critical thinking and deepens understanding by positioning the user as the primary knowledge builder. Furthermore, the curated knowledge garden provides crucial, personalized context for AI alignment, enabling effective, human-led collaboration with agentic AI via meaningful Human-in-the-Loop participation. IG offers a vital approach to maintaining cognitive engagement and user agency amidst increasing automation. Furthermore, the potential for interconnected knowledge gardens opens avenues for exploring novel internet architectures and alternative economic models of data over attention capture.",
+   "## Four stages",
+   "Collecting gathers relevant information and identifies gaps in knowledge. Seeding adds one’s own perspective, insights, questions and tacit knowledge. Growing connects the two into structure and meaning, forming a knowledge graph. These three are led by the person, with AI assisting. Harvesting then puts the garden to use in reports, visualisations and answers made in human-led collaboration with AI, with the garden as context."
+  ]
+ },
+ {
+  "slug": "responsible-ai",
+  "thumbnail": "responsible-ai.avif",
+  "title": "Design Framework for Responsible AI",
+  "year": 2024,
+  "category": "Research",
+  "initiative": "Self-initiated",
+  "client": "",
+  "by": "Chanwoo Lee",
+  "summary": "Responsible AI is handled mostly in research and academia, which leaves a gap with product development. This work sets out a framework that builds it into the product design process. Presented at the ICML 2024 meetup in London.",
+  "keywords": [
+   "framework",
+   "AI",
+   "design"
+  ],
+  "credits": [
+   "Research: Chanwoo Lee",
+   "Affiliation: Dyson School of Design Engineering, Imperial College London"
+  ],
+  "funding": "",
+  "link": "",
+  "images": [
+   "/emex/img/responsible-ai-01.avif"
+  ],
+  "placeholder": false,
+  "body": [
+   "## The gap",
+   "Responsible AI is dealt with more on the research and academic side than on the industry side. A framework that can embed it in the product design process is needed to bridge the two.",
+   "## Requirements",
+   "Exchange of knowledge, to understand both human behaviour and technology.",
+   "Space to think creatively about the impact and specifics of AI and people.",
+   "Intermittent evaluation of impact during responsible ideation and prototyping.",
+   "The framework runs from connecting an interdisciplinary team, exploring and directing a shared vision, to prototyping and evaluating, with future scenarios and impact estimation between direction and prototype."
+  ]
+ },
+ {
+  "slug": "oppo-centre",
+  "thumbnail": "oppo-centre.avif",
+  "title": "OPPO Centre",
+  "year": 2024,
+  "category": "Research",
+  "initiative": "External",
+  "client": "",
+  "by": "Chanwoo Lee",
+  "summary": "A concept for a personal cloud that gives people back the ownership of their data in the age of AI, with privacy, by putting their old phones to use again. A project between OPPO and the Royal College of Art.",
+  "keywords": [
+   "privacy",
+   "personal AI",
+   "device"
+  ],
+  "credits": [
+   "Partner: OPPO",
+   "Design engineering: Chanwoo Lee",
+   "Affiliation: Royal College of Art"
+  ],
+  "funding": "",
+  "link": "https://londondesignfestival.com/activities/design-products-and-oppo-x-rca",
   "images": [],
-  "placeholder": true
+  "placeholder": false,
+  "linkLabel": "London Design Festival",
+  "body": [
+   "OPPO Centre is a concept design of a personal cloud for privacy, data ownership and AI that re-uses the phones a customer already has."
+  ]
+ },
+ {
+  "slug": "lg-intelligent-system",
+  "thumbnail": "lg-intelligent-system.avif",
+  "title": "LG Intelligent System",
+  "year": 2023,
+  "category": "Research",
+  "initiative": "External",
+  "client": "",
+  "by": "Chanwoo Lee",
+  "summary": "A three-part AI and connectivity research project with LG Electronics: multi-device connectivity, a super-app strategy and a long-term roadmap for human–AI interaction. A proposed AI feature for organising content was accepted and launched on the 2024 LG gram Pro laptops.",
+  "keywords": [
+   "AI",
+   "interface",
+   "software"
+  ],
+  "credits": [
+   "Partner: LG Electronics",
+   "Team: Chanwoo Lee, Soyeon Kang, Jiyoung Kim & Nakyeong Yu",
+   "Supervisors: Jinhwa Hong (LG Electronics) & Prof. Jeung-uk Ha (Sogang University)"
+  ],
+  "funding": "",
+  "link": "https://www.theverge.com/2023/12/28/24018312/lg-gram-pro-laptops-2024-ces",
+  "images": [
+   "/emex/img/lg-intelligent-system-01.avif"
+  ],
+  "placeholder": false,
+  "video": {
+   "vimeo": "935242486",
+   "ratio": [
+    16,
+    9
+   ]
+  },
+  "linkLabel": "The Verge",
+  "body": [
+   "## Research and development",
+   "The project was divided into three core areas: researching seamless multi-device connectivity, proposing a unified super-app strategy for LG’s ecosystem, and developing a two to three year roadmap for human–AI interaction systems.",
+   "## Design and impact",
+   "I structured the design principles and objectives for human–AI interaction, focusing on a hybrid interface that blends user control with AI assistance. Using an interaction-centric AI approach, I helped streamline the data learning system and developed an AI architecture blueprint to guide LG’s future AI roadmap."
+  ]
+ },
+ {
+  "slug": "sunny-day",
+  "thumbnail": "sunny-day.avif",
+  "title": "Sunny Day",
+  "year": 2022,
+  "category": "Research",
+  "initiative": "",
+  "client": "",
+  "by": "Chanwoo Lee",
+  "summary": "An interactive mixed-reality system for immersive storytelling, and the solarpunk media artwork made with it: a future in which pixels approach the realm of atoms and the climate crisis has been overcome. Published at IEEE VR 2024.",
+  "keywords": [
+   "media art",
+   "wearable",
+   "future"
+  ],
+  "credits": [
+   "Research lead: Chanwoo Lee",
+   "Team: Chanwoo Lee, Gwonu Ryu, Sanggyo Seo, Kyubeom Shim & Taehyun Kim",
+   "Supervisors: Prof. Yongsoon Choi, Prof. Sangwook Lee & Prof. Jeanho Chu",
+   "Affiliation: Lifestyle Media Group, Sogang University"
+  ],
+  "funding": "National Research Foundation of Korea, Ministry of Education & Brian Impact Foundation",
+  "link": "https://ieeexplore.ieee.org/document/10536387",
+  "images": [
+   "/emex/img/sunny-day-09.avif",
+   "/emex/img/sunny-day-02.avif",
+   "/emex/img/sunny-day-03.avif",
+   "/emex/img/sunny-day-04.avif",
+   "/emex/img/sunny-day-05.avif",
+   "/emex/img/sunny-day-06.avif",
+   "/emex/img/sunny-day-07.avif",
+   "/emex/img/sunny-day-08.avif"
+  ],
+  "placeholder": false,
+  "video": {
+   "vimeo": "776993562",
+   "ratio": [
+    16,
+    9
+   ]
+  },
+  "linkLabel": "Paper",
+  "body": [
+   "## Why",
+   "Immersive media art with huge screens and projection often lacks interaction or any new experience, and artworks about climate change tend to depict dystopia and leave us feeling lethargic and hopeless. Sunny Day offers an immersive experience of a hopeful future that invites viewers to take an active part.",
+   "## System",
+   "Ultra-wideband sensors for precise location tracking, Azure Kinect for depth sensing and body tracking, HTC Vive and an ESP32 interface worn on the hand come together in one mixed-reality system with a high degree of freedom for creative expression.",
+   "## Making it",
+   "As research team lead I directed the research, design and engineering of the system and developed the wearable input device. As a co-artist I contributed research on future scenarios and today’s climate technologies that shaped the artwork’s narrative."
+  ]
+ },
+ {
+  "slug": "illogical-love",
+  "thumbnail": "illogical-love.avif",
+  "title": "Illogical Love",
+  "year": 2022,
+  "category": "Research",
+  "initiative": "External",
+  "client": "",
+  "by": "Chanwoo Lee",
+  "summary": "Artistic research on sustainability and symbiosis that imagines a coastal, personal data centre where data, people and non-humans can live together, up to a working prototype of a local underwater data centre. A creative commission for Gathering Moss, a British Council climate programme.",
+  "keywords": [
+   "media art",
+   "future",
+   "prototype"
+  ],
+  "credits": [
+   "Partner: British Council & Korea Foundation",
+   "Host: Watershed & Art Center Nabi",
+   "Artists: Chanwoo Lee & Sooah Kwak",
+   "Technology & design research: Chanwoo Lee",
+   "Collaboration: Pervasive Media Lab at Watershed"
+  ],
+  "funding": "",
+  "link": "https://gatheringmoss.art/artworks/illogical-love/",
+  "images": [
+   "/emex/img/illogical-love-01.avif",
+   "/emex/img/illogical-love-02.avif",
+   "/emex/img/illogical-love-03.avif",
+   "/emex/img/illogical-love-04.avif",
+   "/emex/img/illogical-love-05.avif",
+   "/emex/img/illogical-love-06.avif",
+   "/emex/img/illogical-love-07.avif"
+  ],
+  "placeholder": false,
+  "video": {
+   "vimeo": "774093365",
+   "ratio": [
+    4,
+    3
+   ]
+  },
+  "linkLabel": "Gathering Moss",
+  "body": [
+   "## Context",
+   "As a cultural programme for the UN climate conference COP26 in Glasgow and the P4G Seoul Summit 2021, Gathering Moss invited audiences around the world to explore artistic ideas on climate change.",
+   "## Two parts",
+   "Illogical Love I ran fictional experiments that blur the line between natural and unnatural, human and non-human. Illogical Love II expands on them and brings the fiction into reality.",
+   "## P1",
+   "P1 is a working prototype of a local underwater data centre, designed and engineered after research into the technology. It has its own solar panel, a small lithium-ion store that can connect to external power, a computing unit, a sensor for temperature, humidity and air pressure, and a display. The sea cools it, and placed within a microgrid it can help make local renewable energy more stable.",
+   "## Exhibitions",
+   "Shown in Gathering Moss at Art Center Nabi and Watershed in 2022 and 2023, and in the Hopeful Futures exhibition at the Watershed 40 gallery."
+  ]
+ },
+ {
+  "slug": "etnah",
+  "thumbnail": "etnah.avif",
+  "title": "ETNAH",
+  "year": 2022,
+  "category": "Product",
+  "initiative": "External",
+  "client": "",
+  "by": "Chanwoo Lee, at Superbloom",
+  "summary": "A curated platform for trading NFT art by Gallery Hyundai and ALTAVA. The work covered information architecture, short-term service tactics, user flows and a mid-fidelity prototype of more than 20 pages, from purchasing to artist profiles and the marketplace.",
+  "keywords": [
+   "web",
+   "interface",
+   "product"
+  ],
+  "credits": [
+   "Partner: Gallery Hyundai & ALTAVA Group",
+   "Design: Chanwoo Lee & Saetbyeol Leeyouk"
+  ],
+  "funding": "",
+  "link": "https://etnah.com/en",
+  "images": [
+   "/emex/img/etnah-01.avif",
+   "/emex/img/etnah-02.avif",
+   "/emex/img/etnah-03.avif"
+  ],
+  "placeholder": false,
+  "linkLabel": "ETNAH",
+  "body": [
+   "Changing the way people buy and collect artworks with NFTs: information architecture, service tactics, user flows and prototypes were produced together with business development, back-end and blockchain engineers.",
+   "More than 20 pages and their flows include the purchasing pipeline, profile pages, artist pages and the marketplace."
+  ]
+ },
+ {
+  "slug": "nft-layer",
+  "thumbnail": "nft-layer.avif",
+  "title": "Layer-based NFT Authentication",
+  "year": 2022,
+  "category": "Research",
+  "initiative": "",
+  "client": "",
+  "by": "Chanwoo Lee",
+  "summary": "A mechanism that checks the layers of a project file to verify who really made a digital artwork, and records the proof on a blockchain to protect the copyright of image NFTs. Published at the Korea Computer Congress 2022.",
+  "keywords": [
+   "research",
+   "framework",
+   "digital"
+  ],
+  "credits": [
+   "Authors: Jina Kim, Chanwoo Lee, Jungwon Seo & Sooyong Park",
+   "Affiliation: BaSE Lab, Sogang University"
+  ],
+  "funding": "Ministry of Science and ICT & IITP, University ICT Research Center programme (IITP-2022-2017-01628)",
+  "link": "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE11113898",
+  "images": [
+   "/emex/img/nft-layer-01.avif",
+   "/emex/img/nft-layer-02.avif"
+  ],
+  "placeholder": false,
+  "linkLabel": "Paper",
+  "body": [
+   "## Problem",
+   "It is not known whether an NFT transaction can be judged a valid copyright transaction, or whether a published NFT is a stolen work, and there is no institutional protection in copyright disputes.",
+   "## Approach",
+   "The creator provides the image layers, a description of how they were exported, the finished image and a signature. The system merges the layers, compares the result with the image and records its hash and the signature on the blockchain, certifying that whoever issues the NFT made the work."
+  ]
+ },
+ {
+  "slug": "human-intheloop",
+  "thumbnail": "human-intheloop.avif",
+  "title": "human.intheloop",
+  "year": 2020,
+  "category": "Research",
+  "initiative": "External",
+  "client": "",
+  "by": "Chanwoo Lee",
+  "summary": "New media art and research on how AI changes the way people work and the shape of society. Visitors perform human intelligence tasks such as data labelling as a game, and see what they earn for it. Made in the AI Open Lab at Art Center Nabi and shown in Play on AI.",
+  "keywords": [
+   "media art",
+   "AI",
+   "human"
+  ],
+  "credits": [
+   "Partner: Art Center Nabi",
+   "Team: INTHELOOP (Chanwoo Lee, Hyunchul Kim, Michael Park & Soomin Park)",
+   "Venue: Play on AI, Art Center Nabi",
+   "Dates: 17 December 2020 – 29 January 2021"
+  ],
+  "funding": "",
+  "link": "https://www.nabi.or.kr/en/page/board_view.php?brd_idx=1091&brd_id=project",
+  "images": [
+   "/emex/img/human-intheloop-01.avif",
+   "/emex/img/human-intheloop-02.avif",
+   "/emex/img/human-intheloop-03.avif",
+   "/emex/img/human-intheloop-04.avif",
+   "/emex/img/human-intheloop-05.avif",
+   "/emex/img/human-intheloop-06.avif"
+  ],
+  "placeholder": false,
+  "linkLabel": "Art Center Nabi",
+  "body": [
+   "## Context",
+   "A new workforce performing human intelligence tasks, such as data labelling and annotation, has emerged in the fourth industrial revolution. Their efforts help refine artificial intelligence models designed to replace human labour.",
+   "## The work",
+   "An interactive, gamified experience lets the audience perform such labour first hand and visualises the compensation in return. The mundane yet incessant tasks recall the occupations that disappeared in earlier industrial revolutions, such as assembly line workers, telephone operators and human computers.",
+   "Visitors scan a code to start working on their own phone, against a time limit, while a feed inspired by a conveyor belt scrolls without end."
+  ]
+ },
+ {
+  "slug": "dwlp",
+  "thumbnail": "dwlp.avif",
+  "title": "Dept. of Web & Land Property",
+  "year": 2019,
+  "category": "Research",
+  "initiative": "",
+  "client": "",
+  "by": "Chanwoo Lee",
+  "summary": "A fictional ministry that governs the web as a limited resource, like land. Interactive media art, data visualisation and live audiovisual performance explore the physical properties of the web and how our lives, government and data relate.",
+  "keywords": [
+   "media art",
+   "speculative",
+   "web"
+  ],
+  "credits": [
+   "Team: placeholders (Chanwoo Lee, Dongmin Kim, Gong Jay & Sooah Kwak)",
+   "Venue: Platform-L Contemporary Art Center, Seoul",
+   "Dates: 1–13 October 2019"
+  ],
+  "funding": "Ministry of Science and ICT",
+  "link": "",
+  "images": [
+   "/emex/img/dwlp-01.avif",
+   "/emex/img/dwlp-02.avif",
+   "/emex/img/dwlp-03.avif",
+   "/emex/img/dwlp-04.avif",
+   "/emex/img/dwlp-05.avif",
+   "/emex/img/dwlp-06.avif",
+   "/emex/img/dwlp-07.avif"
+  ],
+  "placeholder": false,
+  "video": {
+   "vimeo": "681196718",
+   "ratio": [
+    16,
+    9
+   ]
+  },
+  "body": [
+   "## Premise",
+   "The web is highly physical, just like land. What if the government took control of it? The work is set in a near future in which the public begins to recognise that web resources are running out, and a department manages them, seeking market stability and balanced development between land, the physical home of citizens, and the web, their practical home.",
+   "## Works",
+   "A series of five pieces named after web status codes: 200 OK, 203 Non-authoritative Information, 402 Payment Required, 403 Forbidden and 507 Insufficient Storage.",
+   "## Making",
+   "Interface design, digital fabrication, Raspberry Pi and Arduino went into the pieces, among them a kiosk with an LED display and its own website, dwlp.or.kr."
+  ]
  }
 ]

@@ -5,7 +5,8 @@ web/public/emex/index.html and web/emex-slugs.json.      Run from anywhere:  pyt
 Needs numpy and Pillow only. The UMAP layouts are a small numpy version of UMAP (fine for a few dozen projects);
 build_data.py, the original pipeline, uses umap-learn.
 Embeddings come from onnx-community/embeddinggemma-2-ONNX (q4, text + vision), run in the browser:
-text "title: T | text: S", image = the thumbnail at 768 px, combined = that text followed by the image.
+text "title: T | text: S", image = the thumbnail at 768 px, combined = that text followed by the image. S is the summary
+followed by the body (subheadings kept as short sentences); the model reads long texts whole (the essay is about 1 900 tokens).
 
 Besides the page it writes two files the page fetches when it is idle (both depend on the projects, so rebuild them together):
   web/public/emex/basis.bin    each space's PCA axes (768-d) and mean, float32: places a model-embedded phrase, draws a vector
@@ -30,9 +31,8 @@ def thumb(p, w=220):
     # a project whose thumbnail is its film shows a frame of it wherever the picture has to stand still
     still = WEB / 'public' / p['video']['poster'].lstrip('/') if p.get('thumbVideo') else WEB / f"public/emex/img/{p['slug']}.avif"
     im = Image.open(still).convert('RGB')
-    if p.get('thumbVideo'):
-        cw = min(im.width, im.height * 3 // 4)
-        im = im.crop(((im.width - cw) // 2, 0, (im.width + cw) // 2, im.height))
+    cw = min(im.width, im.height * 3 // 4)   # the map's tile is 3 : 4: a wider picture or film keeps its middle
+    im = im.crop(((im.width - cw) // 2, 0, (im.width + cw) // 2, im.height))
     im.thumbnail((w, w * 2), Image.LANCZOS)
     buf = io.BytesIO()
     im.save(buf, 'JPEG', quality=80, optimize=True)
@@ -153,8 +153,25 @@ def media_video(src, poster=None):
             if small.stat().st_size >= f.stat().st_size * .7: small.unlink(); skip.write_text('')
         if fresh(small): use = small
     e = dict(u=url(use))
+    if shutil.which('ffmpeg'):
+        # a card shows a film 440 px wide: an 880 px copy at 30 frames a second at most is sharp there on a 2× screen, a fraction of
+        # the bytes (so it can be fetched ahead of the click) and a quarter of the decoding while the card and the map are moving
+        # (a film of thousands of moving dots only grows when encoded again, and falls apart under a bit-rate cap: it keeps its own file)
+        card, cskip = f.with_suffix('.card.mp4'), f.with_suffix('.card.skip')
+        fresh = lambda x: x.exists() and x.stat().st_mtime >= f.stat().st_mtime
+        if not fresh(card) and not fresh(cskip):
+            ff('-i', f, '-an', '-vf', "scale='min(880,iw)':-2:flags=lanczos,format=yuv420p", '-fpsmax', '30', '-c:v', 'libx264', '-profile:v', 'high',
+               '-preset', 'veryslow', '-crf', '23', '-movflags', '+faststart', card)
+            if card.stat().st_size >= use.stat().st_size * .8: card.unlink(); cskip.write_text('')
+        if fresh(card): e['card'] = url(card)
+    e['kb'] = round((card if e.get('card') else use).stat().st_size / 1024)   # what a card downloads: the page fetches the small ones ahead
     if poster:
         pf = PUB / poster.lstrip('/'); im = Image.open(pf); e.update(w=im.width, h=im.height, lq=lqip(im), poster=url(pf))
+        if im.width > 1000:   # the card's own still, as small as its film
+            pc = pf.with_name(pf.stem + '.card.avif')
+            if not (pc.exists() and pc.stat().st_mtime >= pf.stat().st_mtime):
+                im.convert('RGB').resize((880, round(im.height * 880 / im.width)), Image.LANCZOS).save(pc, 'AVIF', quality=70, speed=4)
+            e['posterCard'] = url(pc)
     elif shutil.which('ffmpeg'):   # no poster file of its own: its first frame gives the size and the preview (the film loads early anyway)
         tmp = EMEX / 'mine/.frame.png'; ff('-i', f, '-frames:v', '1', tmp); im = Image.open(tmp); e.update(w=im.width, h=im.height, lq=lqip(im)); tmp.unlink()
     MEDIA[src] = e
@@ -195,15 +212,18 @@ lex = []       # per space: (n × (ncomp + 1)) → lexicon.bin
 for p in P:
     assert p['category'] in CATEGORY_ORDER, (p['slug'], p['category'])
     media_of(p)
+    assert set(p.get('keywords', [])) <= set((EMEX / 'mine/vocab.txt').read_text().splitlines()), (p['slug'], 'keywords come from mine/vocab.txt')
     out['projects'].append(dict(
         slug=p['slug'], title=p['title'], client=p['client'], discipline=p['category'], year=p['year'] or '',
         initiative=p.get('initiative', ''), by=p.get('by', ''), url=p.get('link', ''), linkLabel=p.get('linkLabel', ''), summary=p['summary'],
-        placeholder=bool(p.get('placeholder')), chars=len(p['summary']), thumb=thumb(p), thumbVideo=map_video(p['video']['src']) if p.get('thumbVideo') else None,
+        body=p.get('body', []), keywords=p.get('keywords', []),
+        placeholder=bool(p.get('placeholder')), chars=len(p['summary']) + sum(map(len, p.get('body', []))), thumb=thumb(p), thumbVideo=map_video(p['video']['src']) if p.get('thumbVideo') else None,
         gallery=[f"/emex/img/{p['slug']}.avif"] + p.get('images', []),
-        credits=p.get('credits', []), funding=p.get('funding', ''), video=p.get('video')))
+        credits=p.get('credits', []), funding=p.get('funding', ''), video=p.get('video'), hideStill=bool(p.get('hideStill'))))
 
 KS = list(range(2, N))                     # k can go up to N − 1: the number of axes N projects can span
-VQ = np.load(EMEX / 'vocab.npz')
+VQ = np.load(EMEX / 'mine/vocab.npz')   # our own search words (mine/vocab.txt, scripts/build_vocab.py)
+assert [str(t) for t in VQ['terms']] == [l.strip() for l in (EMEX / 'mine/vocab.txt').read_text().splitlines() if l.strip()], 'mine/vocab.txt changed: run scripts/build_vocab.py'
 VE = VQ['emb'].astype(np.float64)
 for name in ['text', 'image', 'combined']:
     X = np.array(E[name], dtype=np.float64)
