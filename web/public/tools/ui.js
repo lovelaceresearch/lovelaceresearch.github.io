@@ -15,8 +15,10 @@
 
   // ---- the top bar
   const MARK = '<svg width="16" height="16" viewBox="0 0 800 800" fill="currentColor" aria-hidden="true"><path d="M392.767 534.35L512.975 414.142L640.254 541.421L509.439 672.236C473.169 708.506 455.034 726.642 434.449 734.236C412.111 742.477 387.565 742.477 365.226 734.236C344.641 726.642 326.506 708.506 290.236 672.236L18 400L138.208 279.792L392.767 534.35ZM290.236 127.764C326.506 91.4937 344.642 73.359 365.227 65.765C387.565 57.5238 412.111 57.5238 434.45 65.765C455.034 73.3591 473.169 91.494 509.439 127.764L781.675 400L661.467 520.208L406.909 265.65L286.701 385.858L159.421 258.579L290.236 127.764Z"/></svg>';
-  const TOOLS = [['avif', 'AVIF'], ['gradient', 'Gradient'], ['frame', 'Frame']];
+  const TOOLS = [['avif', 'AVIF'], ['gradient', 'Gradient'], ['frame', 'Frame'], ['opening', 'Opening']];
   function topBar(current) {
+    // inside the main page's frame the bar is the page's own: this one stays out
+    if (new URLSearchParams(location.search).has('embed')) { document.documentElement.classList.add('embedded'); return; }
     const bar = document.createElement('header');
     bar.className = 'top';
     bar.innerHTML = `<div class="blk"><a class="mark" href="/" aria-label="Lovelace" title="Lovelace">${MARK}</a></div>

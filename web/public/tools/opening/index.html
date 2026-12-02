@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opening — Lovelace</title>
+<meta name="description" content="Make the opening of your video: title, one-liner, maker and your agent saying hello, in one shared design with motion. 1920 × 1080 MP4. Nothing is uploaded.">
+<link rel="icon" href="/favicon-32x32.png" sizes="32x32">
+<link rel="stylesheet" href="/tools/ui.css">
+<style>
+/* the screen sits in the stage (shared, ui.css), the transport floats along its foot; the controls are the shared panel */
+.stage{transition:box-shadow var(--base),background-color var(--base)}
+body.dragging .stage{box-shadow:inset 0 0 0 1px var(--accent);background:var(--surface-1)}
+input[type=file]{display:none}
+
+.board{position:absolute;outline:1px solid var(--line)}
+.board-label{position:absolute;bottom:100%;left:0;padding-bottom:var(--s1);color:var(--text-muted);white-space:nowrap}
+#view{display:block;width:100%;height:100%}
+/* the grid lies over the picture while switched on, and while a box is being moved; it is never part of the video */
+#grid{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
+#grid rect{fill:color-mix(in srgb,var(--warn) 7%,transparent);stroke:color-mix(in srgb,var(--warn) 65%,transparent);stroke-width:1;vector-effect:non-scaling-stroke}
+.grid-on #grid,.moving #grid{opacity:1}
+/* a box: a line on hover, its handles while selected; drag it to move, drag a handle to resize */
+.box{position:absolute;cursor:move;touch-action:none;outline:none}
+.box:hover,.box.on{outline:1px solid var(--warn)}
+.box:focus-visible{outline:2px solid var(--warn)}
+.playing .box:not(:hover),.locked .box{outline:none}
+.locked .box{pointer-events:none}
+.box.on{z-index:1}
+.handle{display:none;position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;background:#fff;box-shadow:0 0 0 1px var(--warn)}
+.handle::after{content:"";position:absolute;inset:-6px}   /* a bigger target than it looks */
+.box.on .handle{display:block}
+.handle[data-h=nw]{left:0;top:0;cursor:nwse-resize}
+.handle[data-h=n]{left:50%;top:0;cursor:ns-resize}
+.handle[data-h=ne]{left:100%;top:0;cursor:nesw-resize}
+.handle[data-h=e]{left:100%;top:50%;cursor:ew-resize}
+.handle[data-h=se]{left:100%;top:100%;cursor:nwse-resize}
+.handle[data-h=s]{left:50%;top:100%;cursor:ns-resize}
+.handle[data-h=sw]{left:0;top:100%;cursor:nesw-resize}
+.handle[data-h=w]{left:0;top:50%;cursor:ew-resize}
+
+.transport{width:min(640px,calc(100% - 2*var(--inset)));align-items:center;gap:var(--s2)}
+.transport button{flex:none;min-width:var(--s6);justify-content:center;padding:0 var(--s1)}
+.transport button[aria-pressed]{padding:0 var(--s2)}
+.transport button[aria-pressed=true]{background:transparent;color:var(--text-primary)}
+.transport input[type=range]{flex:1;min-width:0;height:100%}
+.transport output{flex:none;padding-right:var(--s2);color:var(--text-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+textarea.text{display:block;height:auto;resize:none;padding:var(--s2) var(--s3);border-radius:var(--r2);font:inherit;color:inherit}
+.note.warn{color:var(--warn)}
+.file-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drop{padding:var(--s4);cursor:pointer}
+
+@media (max-width:800px){
+  .stage{right:var(--edge);bottom:calc(52dvh + var(--s2))}
+  .board-label,#mute{display:none}
+}
+</style>
+</head>
+<body>
+<main class="stage surface" id="stage">
+  <div class="board" id="board">
+    <span class="board-label" id="boardLabel"></span>
+    <canvas id="view" aria-label="Preview of the opening"></canvas>
+    <svg id="grid" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="box" data-box="agent" tabindex="0" role="group" aria-label="Agent video box"></div>
+    <div class="box" data-box="title" tabindex="0" role="group" aria-label="Title box"></div>
+    <div class="box" data-box="line" tabindex="0" role="group" aria-label="One-liner box"></div>
+    <div class="box" data-box="by" tabindex="0" role="group" aria-label="Maker box"></div>
+  </div>
+  <div class="blk transport float" id="transport">
+    <button type="button" id="play" aria-label="Play" title="Play / pause (Space)">▶</button>
+    <button type="button" id="replay" aria-label="Play from the start" title="Play from the start">↺</button>
+    <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Position in the opening">
+    <output id="time"></output>
+    <button type="button" id="mute" aria-pressed="true">Sound on</button>
+  </div>
+</main>
+
+<aside class="panel" aria-label="Opening settings">
+  <section class="card">
+    <h2>Words</h2>
+    <label class="field"><span>Title</span><textarea class="text" id="title" rows="2" maxlength="60" placeholder="Project title"></textarea></label>
+    <label class="field"><span>One-liner</span><textarea class="text" id="line" rows="3" maxlength="120" placeholder="One line about what your agent does."></textarea></label>
+    <label class="field"><span>Made by</span><input type="text" class="text" id="by" maxlength="50" placeholder="Your name" autocomplete="off"></label>
+    <p class="note">Text is sized to fit its box. Press Enter in the title to choose where it breaks.</p>
+  </section>
+
+  <section class="card">
+    <div class="heading"><h2>Layout</h2><button class="mini" id="reset" title="Back to the starting layout">Reset</button></div>
+    <label class="switch"><span>Show grid · 12 columns (G)</span><input type="checkbox" id="gridOn"></label>
+    <p class="note">Drag a box on the screen to move it, its handles to resize it; both snap to the grid. Arrow keys move the selected box, Shift + arrows resize it.</p>
+  </section>
+
+  <section class="card">
+    <div class="heading"><h2>Agent video · 1:1</h2><button class="mini quiet" id="clear" hidden>Clear</button></div>
+    <div class="drop" id="invite">
+      <p>Drop your agent saying hello</p>
+      <p class="note">MP4, MOV or WebM. Everything stays on this device.</p>
+    </div>
+    <button class="btn primary" id="pick">Add video <span aria-hidden="true">↗</span></button>
+    <input type="file" id="file" accept="video/*,.mov,.m4v">
+    <p class="note file-name" id="fileName" hidden></p>
+    <p class="note" id="clipInfo"></p>
+  </section>
+
+  <section class="card dock" aria-label="Export">
+    <dl class="stats"><dt>Output</dt><dd id="output">—</dd></dl>
+    <p class="note" id="missing"></p>
+    <div class="progress" id="progress" hidden><i id="bar"></i></div>
+    <p class="note" id="status" hidden></p>
+    <button class="btn primary" id="export" disabled><span id="exportText">Export MP4</span></button>
+    <button class="btn center" id="again" disabled>Download again</button>
+  </section>
+</aside>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="/tools/ui.js"></script>
+<script src="/tools/frame/mp4-muxer.js"></script>
+<script src="/tools/frame/mp4-source.js"></script>
+<script src="/tools/frame/yuv-gl.js"></script>
+<script src="/tools/opening/scene.js"></script>
+<script src="/tools/opening/app.js"></script>
+</body>
+</html>

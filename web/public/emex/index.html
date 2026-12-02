@@ -86,29 +86,38 @@ main.noaside aside{display:none}
 
 /* ---- toolbar (top centre) ---- */
 #viewSeg .ind{position:absolute;left:0;top:var(--s1);bottom:var(--s1);width:0;border-radius:var(--s-half);background:var(--accent);transition:transform var(--base) cubic-bezier(.3,.8,.2,1),width var(--base) cubic-bezier(.3,.8,.2,1),opacity var(--base) ease}
-#viewSeg button,#logoBlk button{position:relative;background:transparent!important}
-#viewSeg,#kBlk{width:var(--w,auto);transition:width var(--slow) var(--ease),opacity var(--slow) var(--ease),margin var(--slow) var(--ease),padding var(--slow) var(--ease)}
+#viewSeg button,#logoBlk button,#toolsBlk button,#toolSeg button{position:relative;background:transparent!important}
+#toolsBtn{padding:0 var(--s2)}   /* a word, not a segment: no wider than it needs */
+#toolSeg{display:none;position:relative}
+.tools-on #toolSeg{display:flex}
+#toolSeg .ind{position:absolute;left:0;top:var(--s1);bottom:var(--s1);width:0;border-radius:var(--s-half);background:var(--accent);transition:transform var(--base) cubic-bezier(.3,.8,.2,1),width var(--base) cubic-bezier(.3,.8,.2,1)}
+#toolsView{position:absolute;inset:0;display:none;opacity:0;transition:opacity var(--slow) var(--ease)}
+#toolsView.on{opacity:1}
+#toolsView iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--surface-0)}
+
+#viewSeg,#kBlk,#toolsBlk{width:var(--w,auto);transition:width var(--slow) var(--ease),opacity var(--slow) var(--ease),margin var(--slow) var(--ease),padding var(--slow) var(--ease)}
 #umapInfo:empty{display:none}   /* an empty item would push the logo off centre */
-.about-on #viewSeg,.about-on #kBlk,.tour-idle #viewSeg,.tour-idle #kBlk{width:0;opacity:0;padding-left:0;padding-right:0;margin-left:calc(-1*var(--s2));overflow:hidden;pointer-events:none}
-#logoBlk .ind{position:absolute;left:var(--s1);right:var(--s1);top:var(--s1);bottom:var(--s1);border-radius:var(--s-half);background:var(--accent);opacity:0;transition:opacity var(--slow) var(--ease)}
-#logoBlk .ind.on{opacity:1}
-#logoBlk button{transition:color var(--slow) var(--ease)}
+.about-on #viewSeg,.about-on #kBlk,.about-on #toolsBlk,.tools-on #viewSeg,.tools-on #kBlk,.tour-idle #viewSeg,.tour-idle #kBlk,.tour-idle #toolsBlk{width:0;opacity:0;padding-left:0;padding-right:0;margin-left:calc(-1*var(--s2));overflow:hidden;pointer-events:none}
+#logoBlk .ind,#toolsBlk .ind{position:absolute;left:var(--s1);right:var(--s1);top:var(--s1);bottom:var(--s1);border-radius:var(--s-half);background:var(--accent);opacity:0;transition:opacity var(--slow) var(--ease)}
+#logoBlk .ind.on,#toolsBlk .ind.on{opacity:1}
+#logoBlk button,#toolsBlk button{transition:color var(--slow) var(--ease)}
 #logoBlk button[aria-pressed=false]{color:var(--text-primary)}   /* the mark is always at full strength */
 #hud3{position:absolute;left:var(--edge);right:var(--edge);top:var(--edge);pointer-events:none;z-index:6}
 .h3row{display:flex;gap:var(--s2);align-items:center;justify-content:center;flex-wrap:wrap}
 .h3row>*{pointer-events:auto}
 #hudBtns .blk{height:var(--ctl)}
 #scree{display:block;cursor:ew-resize;touch-action:none;outline:none}
+#scree rect{transform-box:fill-box;transform-origin:50% 100%}
 #kReset{width:var(--s6);padding:0!important;justify-content:center;overflow:hidden;color:var(--text-secondary)!important;transition:width var(--base) var(--ease),margin var(--base) var(--ease),opacity var(--fast) ease}
 #kReset:hover{color:var(--text-primary)!important}
 #kReset.off{width:0;margin-left:calc(-1*var(--s1));opacity:0;pointer-events:none}   /* folded away, gap included, while k is at its default */
 #kBlk{transition:width var(--base) var(--ease),opacity var(--slow) var(--ease),margin var(--slow) var(--ease),padding var(--slow) var(--ease)}
 .about-on #kBlk{transition:width var(--slow) var(--ease),opacity var(--slow) var(--ease),margin var(--slow) var(--ease),padding var(--slow) var(--ease)}
 /* in play mode only the logo block stays, centred; moving unfolds the bar out of it, and stillness folds it back */
-.viz-root #viewSeg,.viz-root #kBlk{overflow:clip;transition:width .55s var(--ease),opacity .4s ease .1s,margin .55s var(--ease),padding .55s var(--ease)}
-.viz-root.tour-idle #viewSeg,.viz-root.tour-idle #kBlk{transition:width .75s var(--ease),opacity .3s ease,margin .75s var(--ease),padding .75s var(--ease)}
-.viz-root.measuring #viewSeg{width:auto!important;padding-left:var(--s1)!important;padding-right:var(--s1)!important;margin-left:0!important}
-.viz-root.measuring #viewSeg,.viz-root.measured #viewSeg{transition:none!important}
+.viz-root #viewSeg,.viz-root #kBlk,.viz-root #toolsBlk{overflow:clip;transition:width .55s var(--ease),opacity .4s ease .1s,margin .55s var(--ease),padding .55s var(--ease)}
+.viz-root.tour-idle #viewSeg,.viz-root.tour-idle #kBlk,.viz-root.tour-idle #toolsBlk{transition:width .75s var(--ease),opacity .3s ease,margin .75s var(--ease),padding .75s var(--ease)}
+.viz-root.measuring #viewSeg,.viz-root.measuring #toolsBlk{width:auto!important;padding-left:var(--s1)!important;padding-right:var(--s1)!important;margin-left:0!important}
+.viz-root.measuring #viewSeg,.viz-root.measured #viewSeg,.viz-root.measuring #toolsBlk,.viz-root.measured #toolsBlk{transition:none!important}
 .chk{display:flex;align-items:center;gap:var(--s1);color:var(--text-secondary)}
 
 /* ---- PC chips (left edge) ---- */
@@ -133,12 +142,20 @@ main.noaside aside{display:none}
 #chips.off,#chips.gone,#qBar.off{opacity:0;pointer-events:none}
 
 /* ---- zoom (right edge, flat views) ---- */
-#zoomUI{position:absolute;right:var(--edge);top:50%;transform:translateY(-50%);z-index:5;width:var(--ctl);height:160px;cursor:ns-resize;touch-action:none;outline:none;transition:opacity var(--base) var(--ease)}
-#zoomUI .zt{position:relative;flex:1}
-#zoomUI .zt b{position:absolute;left:50%;width:var(--s2);height:1px;margin-left:-4px;background:var(--line-strong)}   /* tick every 8 px, 4 px in from each end */
+#zoomUI,#pcSlider{position:absolute;right:var(--edge);top:50%;transform:translateY(-50%);z-index:5;width:var(--ctl);height:160px;cursor:ns-resize;touch-action:none;outline:none;transition:opacity var(--base) var(--ease)}
+#zoomUI .zt,#pcSlider .zt{position:relative;flex:1}
+#zoomUI .zt b,#pcSlider .zt b{position:absolute;left:50%;width:var(--s2);height:1px;margin-left:-4px;background:var(--line-strong)}   /* tick every 8 px, 4 px in from each end */
 #zoomUI .zt b.mid{left:0;width:100%;margin-left:0;background:var(--text-secondary)}                                 /* 1× */
-#zoomUI .zth{position:absolute;left:0;right:0;height:var(--s1);margin-top:-1.5px;border-radius:var(--s-half);background:var(--accent)}
+#zoomUI .zth,#pcSlider .zth{position:absolute;left:0;right:0;height:var(--s1);margin-top:-1.5px;border-radius:var(--s-half);background:var(--accent)}
 #zoomUI.off{opacity:0;pointer-events:none}
+/* ---- a phone: the 3D map only, with the search at the bottom. One slider walks the third axis through the principal components;
+   there are no view buttons, dimension bars, axis chips, zoom dial or tools, and no tour. The logo still opens About ---- */
+#pcSlider{display:none}
+@media (max-width:760px){
+  #viewSeg,#kBlk,#toolsBlk,#toolSeg,#chips,#zoomUI,#umapInfo{display:none!important}
+  #pcSlider{display:block}
+  .viz-root.about-on #pcSlider{opacity:0;pointer-events:none}
+}
 /* ---- search (bottom centre): the main feature. One fixed width; opening only changes the height, so nothing wobbles ---- */
 #qBar{position:absolute;left:50%;bottom:var(--s6);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;z-index:6;width:480px;max-width:calc(100% - 2*var(--edge))}
 #qBar.inflow{position:relative;left:auto;bottom:auto;transform:none;margin:var(--s8) auto 0;max-width:100%}
@@ -326,8 +343,8 @@ main.noaside aside{display:none}
 #introMark .wm{animation:markName 1.15s var(--ease-out) .1s backwards}   /* no half letter peeking out of the small block */
 @keyframes markName{0%,30%{opacity:0}70%,100%{opacity:1}}
 #introMark.leaving,#introMark.leaving svg,#introMark.leaving .wm{animation:none}
-.viz-root.settle #viewSeg,.viz-root.settle #kBlk{transition:none!important}
-.intro #hud3,.intro #qBar,.intro #chips,.intro #zoomUI{opacity:0!important;visibility:hidden;transition:none!important}
+.viz-root.settle #viewSeg,.viz-root.settle #kBlk,.viz-root.settle #toolsBlk{transition:none!important}
+.intro #hud3,.intro #qBar,.intro #chips,.intro #zoomUI,.intro #pcSlider{opacity:0!important;visibility:hidden;transition:none!important}
 
 /* ---- About view: each section is a small deck of cue cards, with the rest of the deck waiting underneath; a faint index on the left ---- */
 #aboutView{position:absolute;inset:0;display:none;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent 40px,#000 120px,#000 calc(100% - 96px),transparent);mask-image:linear-gradient(transparent 40px,#000 120px,#000 calc(100% - 96px),transparent)}   /* cards dissolve towards the logo and the foot */
@@ -391,6 +408,7 @@ aside .pill{border-radius:var(--r1)}
 .card-go{position:sticky;bottom:calc(var(--ctl) + var(--s2));height:0;z-index:3;display:flex;justify-content:center;align-items:flex-start;gap:var(--s2)}   /* zero-height rail after the cards: waits along the bottom of the window, comes to rest under the last card */
 #cardGo,#cardLink,#cardX,#pgX{all:unset;pointer-events:auto;box-sizing:border-box;height:var(--ctl);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color var(--fast),color var(--fast),box-shadow var(--fast)}
 #cardGo,#cardLink{flex:none;margin-top:var(--s2);border-radius:var(--r1);background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:inset 0 0 0 1px var(--line),var(--shadow-soft);color:var(--text-primary)}
+#cardGo,#cardLink{height:40px;margin-top:0;font-size:16px;line-height:24px}   /* taller than the toolbar's controls: the two things to press on a card */
 #cardGo{width:var(--s12)}
 #cardLink{padding:0 var(--s4);white-space:nowrap}   /* beside it: out to the thing itself, where there is one */
 #cardGo:hover,#cardLink:hover{background:var(--accent);color:var(--surface-1);box-shadow:var(--shadow-soft)}
@@ -547,8 +565,8 @@ aside.ghost,aside.ghost *{pointer-events:none!important}
 #pageView[hidden]{display:none}
 #pageView.leaving{pointer-events:none;opacity:0;transition:opacity .22s ease}
 .paged #hud3{z-index:9;right:var(--edge)!important}
-.viz-root.paged #viewSeg,.viz-root.paged #kBlk{width:0;opacity:0;padding-left:0;padding-right:0;margin-left:calc(-1*var(--s2));pointer-events:none;visibility:hidden}
-.paged #qBar,.paged #chips,.paged #zoomUI,.paged #tip{visibility:hidden}
+.viz-root.paged #viewSeg,.viz-root.paged #kBlk,.viz-root.paged #toolsBlk{width:0;opacity:0;padding-left:0;padding-right:0;margin-left:calc(-1*var(--s2));pointer-events:none;visibility:hidden}
+.paged #qBar,.paged #chips,.paged #zoomUI,.paged #pcSlider,.paged #tip{visibility:hidden}
 .pg img{display:block;width:100%;height:auto;border-radius:var(--r2);background:var(--line)}
 .pg-hero{padding-top:var(--g-mar)}
 .pg-hero img{height:calc(100vh - 2*var(--g-mar));object-fit:cover}   /* the first picture has the whole window */
@@ -607,12 +625,15 @@ iframe.pg-video[src*="background=1"]{transform:scale(1.01);clip-path:inset(.495%
           <button data-v="parallel" aria-pressed="false">Parallel</button>
           <button data-v="axes" aria-pressed="false">Axes</button>
         </div>
-        <div class="blk" id="kBlk"><svg id="scree" width="150" height="24" role="slider" tabindex="0" aria-label="Dimensions used (k) — explained variance per axis" aria-valuemin="3" aria-valuemax="30"></svg><button id="kReset" class="off" title="Reset to 8 dimensions" aria-label="Reset to 8 dimensions"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button></div>
+        <div class="blk" id="kBlk"><svg id="scree" width="80" height="24" role="slider" tabindex="0" aria-label="Dimensions used (k) — explained variance per axis" aria-valuemin="3" aria-valuemax="30"></svg><button id="kReset" class="off" title="Reset to 8 dimensions" aria-label="Reset to 8 dimensions"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button></div>
+        <div class="blk" id="toolSeg"><i class="ind"></i></div>
+        <div class="blk" id="toolsBlk"><i class="ind"></i><button id="toolsBtn" aria-pressed="false">Tools</button></div>
         <span id="umapInfo" class="chk"></span>
       </div>
       <div id="comp" style="display:none"></div>
     </div>
     <div id="chips"></div>
+    <div class="blk" id="pcSlider" role="slider" tabindex="0" aria-label="Axis" aria-orientation="vertical" title="Drag up or down to walk the third axis through the components"><div class="zt"><i class="zth"></i></div></div>
     <div class="blk off" id="zoomUI" role="slider" tabindex="0" aria-label="Zoom" aria-orientation="vertical" title="Drag up or down to zoom · double-click to reset"><div class="zt"><i class="zth"></i></div></div>
     <div id="qBar">
       <div id="qStatus"></div>
@@ -630,6 +651,7 @@ iframe.pg-video[src*="background=1"]{transform:scale(1.01);clip-path:inset(.495%
     </div>
     <div id="axesView"></div>
     <div class="tip" id="tip"></div>
+    <div id="toolsView"></div>
     <div id="aboutView">
       <nav class="about-nav" aria-label="About sections"></nav>
       <div class="ab-flow"><div class="about-deck"><div class="ab-track"></div></div></div>
@@ -759,18 +781,38 @@ function seg(id,key,cb){ document.querySelectorAll(`#${id} button`).forEach(b=>b
   document.querySelectorAll(`#${id} button`).forEach(x=>x.setAttribute('aria-pressed',x===b)); S[key]=b.dataset.v; cb&&cb(); moveInd(); render(); }); }
 seg('viewSeg','view',()=>onView());
 function setK(k){ k=Math.min(KMAX,Math.max(3,Math.round(k))); if(k===S.k) return; S.k=k; render(); }   // in UMAP it lasts only while UMAP is open (onView)
+// The dimension bars twitch as k moves (after bencho.dev's wake slider): every bar the value sweeps past takes some energy from the
+// speed of the drag, and all of it decays at the same rate, so the tallest are at the hand and the run tails off behind it.
+// k is never below 3, so the three tallest bars are never swept: the rest have room to rise and are held to the chart's own height.
+const SC={energy:new Float32Array(KMAX), els:[], hs:[], k:null, speed:0, raf:0, lastX:0, lastT:0};
+const scY=i=>Math.min(1+SC.energy[i]*10/SC.hs[i],22/SC.hs[i]).toFixed(3);   // rises by up to 10 px whatever the bar's own height (a scale would barely move the small ones), never above the full 22 px
+function scWake(){
+  if(SC.raf||RM) return; let prev=performance.now();
+  const run=now=>{ const dt=Math.min(.05,(now-prev)/1000); prev=now; let live=false; const fall=Math.exp(-dt*6.5);
+    for(let i=0;i<SC.energy.length;i++){ SC.energy[i]*=fall; if(SC.energy[i]<.004) SC.energy[i]=0; else live=true;
+      const b=SC.els[i]; if(b) b.style.transform=SC.energy[i]?`scaleY(${scY(i)})`:''; }
+    SC.raf=live?requestAnimationFrame(run):0; };
+  SC.raf=requestAnimationFrame(run); }
 (()=>{ const g=$('#scree'); let down=false;
   const at=e=>{ const r=g.getBoundingClientRect(); setK(Math.ceil((e.clientX-r.left)/(r.width/KMAX))); };
-  g.addEventListener('pointerdown',e=>{ down=true; g.setPointerCapture(e.pointerId); at(e); });
-  g.addEventListener('pointermove',e=>{ if(down) at(e); });
+  const track=e=>{ const now=performance.now(), dt=Math.max(.008,(now-SC.lastT)/1000), v=Math.abs(e.clientX-SC.lastX)/dt;   // px per second, smoothed
+    SC.speed=SC.speed*.5+v*.5; SC.lastX=e.clientX; SC.lastT=now; };
+  g.addEventListener('pointerdown',e=>{ down=true; g.setPointerCapture(e.pointerId); SC.lastX=e.clientX; SC.lastT=performance.now(); SC.speed=0; at(e); });
+  g.addEventListener('pointermove',e=>{ if(down){ track(e); at(e); } });
   g.addEventListener('pointerup',()=>down=false); g.addEventListener('pointercancel',()=>down=false);
-  g.addEventListener('keydown',e=>{ const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key]; if(!d) return; e.preventDefault(); e.stopPropagation(); setK(S.k+d); });
+  g.addEventListener('keydown',e=>{ const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key]; if(!d) return; e.preventDefault(); e.stopPropagation(); SC.speed=600*3/7; setK(S.k+d); });
 })();
 function scree(){
-  const e=es().evr.slice(0,KMAX), g=$('#scree'); g.innerHTML=''; const w=Math.max(5,Math.floor(150/KMAX)), SW=KMAX*w, SH=24, mx=Math.max(...e); $('#kReset').classList.toggle('off',S.k===8); $('#kBlk').style.setProperty('--w',(SW+8+(S.k===8?0:28))+'px');   // chart + padding (+ gap and reset button)
+  const e=es().evr.slice(0,KMAX), g=$('#scree'); g.innerHTML=''; const w=3, BW=2, SW=KMAX*w-(w-BW), SH=24, mx=Math.max(...e);   // a bar 2 px wide, 1 px between: whole pixels, so the edges stay sharp
+  $('#kReset').classList.toggle('off',S.k===8); $('#kBlk').style.setProperty('--w',(SW+8+(S.k===8?0:28))+'px');   // chart + padding (+ gap and reset button)
   g.setAttribute('width',SW); g.setAttribute('aria-valuemax',KMAX);   // the markup carries the same values for first paint
-  e.forEach((v,c)=>{ el('rect',{x:c*w+.5,y:SH-(SH-2)*v/mx,width:Math.max(1,w-1.5),height:(SH-2)*v/mx,rx:1,fill:c<es().m?'var(--series-2)':c<S.k?'var(--accent)':'var(--line-strong)'},g); });
-  
+  SC.hs=e.map(v=>Math.max(2,(SH-2)*v/mx));
+  SC.els=e.map((v,c)=>el('rect',{x:c*w,y:SH-SC.hs[c],width:BW,height:SC.hs[c],rx:1,fill:c<es().m?'var(--series-2)':c<S.k?'var(--accent)':'var(--line-strong)'},g));
+  // the bars k has swept past take energy: harder the faster the drag, and always a little, so a single step still answers
+  if(SC.k!==null&&SC.k!==S.k&&!RM){ const push=Math.max(.25,(1-Math.exp(-SC.speed*(7/3)/900))*1.08), lo=Math.min(SC.k,S.k), hi=Math.max(SC.k,S.k);
+    for(let i=lo;i<hi;i++) SC.energy[i]=Math.max(SC.energy[i],push); scWake(); }
+  SC.k=S.k; SC.speed=0;
+  SC.els.forEach((b,i)=>{ if(SC.energy[i]) b.style.transform=`scaleY(${scY(i)})`; });   // a rebuilt row carries on from where the last one was
   g.setAttribute('aria-valuenow',S.k);
 }
 const tip=$('#tip');
@@ -1569,6 +1611,7 @@ if(new URLSearchParams(location.search).has('perf')){
 function compText(r,E){ const t=r.map((v,c)=>[Math.abs(v),v,c]).sort((a,b)=>b[0]-a[0]).filter(x=>x[0]>.12).slice(0,3);
   return t.map(([_,v,c],n)=>`${n?(v<0?' − ':' + '):(v<0?'−':'')}${Math.abs(v).toFixed(2)}·${esc(axName(c,E))}`).join(''); }
 function hud(w){
+  syncPcSlider();
   const R3=T.rows; if(!R3 || S.view==='umap' || !CH.length) return;
   const nAx=S.view==='2d'?2:3;
   for(const ch of CH){ let mx=0;
@@ -1596,7 +1639,7 @@ function zoomAt(f,mx,my){ const z0=T.zoom2, z1=Math.min(12,Math.max(.35,z0*f));
     T.pan2=[T.pan2[0]+(mx-cx)*(1-z1/z0), T.pan2[1]+(my-cy)*(1-z1/z0)]; }
   else if(z1<z0){ const r=z0>1?Math.max(0,z1-1)/(z0-1):0; T.pan2=[T.pan2[0]*r,T.pan2[1]*r]; }   // zoom out: back towards the centre
   T.zoom2=z1; clampPan(); cv.classList.toggle('pan',S.view!=='3d'&&z1>1); kick(); }
-function resetView(){ startTween(); T.fly=null; T.cam=CAM0(); T.zoom3=1; T.pan3=[0,0]; T.vel=[0,0]; T.zoom2=1; T.pan2=[0,0]; stopTour(); resetAxes(); kick(); }
+function resetView(){ startTween(); T.fly=null; T.cam=CAM0(); T.zoom3=1; T.pan3=[0,0]; T.vel=[0,0]; T.zoom2=1; T.pan2=[0,0]; stopTour(); resetAxes(); if(S.view!=='umap') setK(8); kick(); }   // the dimensions in use go back to the default with the axes (in UMAP k is its own)
 const TILT=3*Math.PI/180;   // at the edge of the stage; proportional in between
 function tiltView(){ return S.view==='3d'||S.view==='2d'||S.view==='umap'; }   // a declaration: frame() above uses it too
 cv.addEventListener('pointermove',e=>{ if(!tiltView()) return; const r=cv.getBoundingClientRect(), A=S.view==='3d'?TILT:.5*TILT;   // flat views lean at 50 %
@@ -1636,6 +1679,26 @@ function zoomThumb(){ T.zThumb=T.zoom2; document.querySelector('#zoomUI .zth').s
   ui.addEventListener('dblclick',()=>zoomStep(1/T.zoom2));
   ui.addEventListener('keydown',e=>{ const d={ArrowUp:1.25,ArrowDown:.8}[e.key]; if(!d) return; e.preventDefault(); e.stopPropagation(); zoomStep(d); });
 })();
+// the phone's slider: the third axis walks through the components, as the wheel does on a computer. Its position is where the axis
+// is (b + f), so it also follows a change made some other way. The first free component is the third (the first two stay put).
+const isMobile=()=>matchMedia('(max-width:760px)').matches;
+const PCT0=4, PCTR=144;   // as the zoom dial: first tick 4 px from the top, 144 px of travel
+let pcDown=false, pcTicks=0;
+const pcSpan=()=>Math.max(1,KK()-3);
+function syncPcSlider(){
+  if(!isMobile()) return; const ui=$('#pcSlider'), tr=ui.querySelector('.zt'), n=pcSpan()+1;
+  if(n!==pcTicks){ pcTicks=n; tr.querySelectorAll('b').forEach(b=>b.remove());
+    for(let i=0;i<n;i++){ const t=document.createElement('b'); t.style.top=(PCT0+PCTR*i/(n-1||1))+'px'; tr.insertBefore(t,tr.firstChild); } }
+  if(pcDown) return; const z=T.ax.z, v=Math.min(1,Math.max(0,(z.b+z.f-2)/pcSpan()));
+  ui.querySelector('.zth').style.top=(PCT0+v*PCTR)+'px'; ui.setAttribute('aria-valuenow',(z.b+z.f+1).toFixed(1)); }
+(()=>{ const ui=$('#pcSlider'), tr=ui.querySelector('.zt');
+  const at=e=>{ const r=tr.getBoundingClientRect(), v=Math.max(0,Math.min(1,(e.clientY-r.top-PCT0)/PCTR)), z=T.ax.z;
+    walk('z',2+v*pcSpan()-(z.b+z.f)); ui.querySelector('.zth').style.top=(PCT0+v*PCTR)+'px'; };
+  ui.addEventListener('pointerdown',e=>{ pcDown=true; ui.setPointerCapture(e.pointerId); at(e); });
+  ui.addEventListener('pointermove',e=>{ if(pcDown) at(e); });
+  const up=()=>{ pcDown=false; syncPcSlider(); }; ui.addEventListener('pointerup',up); ui.addEventListener('pointercancel',up);
+  ui.addEventListener('keydown',e=>{ const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key]; if(!d) return; e.preventDefault(); e.stopPropagation(); walk('z',d*.25); });
+})();
 function endPtr(e){ ptrs.delete(e.pointerId); if(ptrs.size<2) pinch=null;
   T.dragging=false; cv.classList.remove('drag');
   if(drag && drag.moved<5){ T.vel=[0,0]; const h=hit(e), lh=h===null?lineHit(e):null;
@@ -1655,7 +1718,7 @@ cv.addEventListener('wheel',e=>{ e.preventDefault();
 cv.addEventListener('dblclick',resetView);
 const IDLE_MS=30000; let lastInput=performance.now();
 const ROOT=document.querySelector('.viz-root'), UI_HIDE_MS=1600;
-function startTour(){ if(T.tour||S.view!=='3d'||pageAt!==null) return; if(S.sel!==null){ S.sel=null; render(); } T.tour=true; T.fly=null; T.tourA=null; T.blend=null; lastInput=Math.min(lastInput,performance.now()-UI_HIDE_MS); uiState(); kick(); }
+function startTour(){ if(T.tour||S.view!=='3d'||pageAt!==null||isMobile()) return; if(S.sel!==null){ S.sel=null; render(); } T.tour=true; T.fly=null; T.tourA=null; T.blend=null; lastInput=Math.min(lastInput,performance.now()-UI_HIDE_MS); uiState(); kick(); }
 // the tour runs by itself: it starts on load and again after 30 s without input (not while a project is open or the search box has focus)
 
 $('#kReset').onclick=e=>{ e.stopPropagation(); setK(8); };
@@ -2133,6 +2196,28 @@ function moveInd(){ const b=document.querySelector('#viewSeg button[aria-pressed
   const m=IND[b.dataset.v]||{l:b.offsetLeft,w:b.offsetWidth};
   if(ind.style.opacity==='0'){ const tr=ind.style.transition; ind.style.transition='none'; ind.style.width=m.w+'px'; ind.style.transform=`translateX(${m.l}px)`; ind.offsetWidth; ind.style.transition=tr; }   // coming back: appear in place, no slide
   ind.style.opacity=1; ind.style.width=m.w+'px'; ind.style.transform=`translateX(${m.l}px)`; }
+// Tools: another view of the same page, like About. The box lights up on the word, the bar swaps the views for the tools, and each
+// tool sits in a frame of its own (kept, so it is as you left it). Every tool still has its own address, /tools/<name>, which
+// also opens it on its own page.
+const TOOLLIST=[['avif','AVIF'],['gradient','Gradient'],['frame','Frame'],['opening','Opening']];
+$('#toolSeg').insertAdjacentHTML('beforeend',TOOLLIST.map(([id,name])=>`<button data-t="${id}" aria-pressed="false">${name}</button>`).join(''));
+let toolPlaced=false;
+function renderTools(){
+  const on=S.view==='tools', v=$('#toolsView'), seg=$('#toolSeg'), ind=seg.querySelector('.ind');
+  $('#toolsBtn').setAttribute('aria-pressed',on); $('#toolsBlk .ind').classList.toggle('on',on); ROOT.classList.toggle('tools-on',on);
+  if(!on){ toolPlaced=false; v.classList.remove('on'); clearTimeout(v._t); v._t=setTimeout(()=>{ if(S.view!=='tools') v.style.display='none'; },RM?0:300); return; }
+  clearTimeout(v._t); v.style.display='block';
+  let f=v.querySelector(`iframe[data-t="${S.tool}"]`);
+  if(!f){ f=document.createElement('iframe'); f.dataset.t=S.tool; f.src=`/tools/${S.tool}?embed`; f.title=TOOLLIST.find(t=>t[0]===S.tool)[1]; v.appendChild(f); }
+  v.querySelectorAll('iframe').forEach(x=>x.hidden=x!==f);
+  requestAnimationFrame(()=>v.classList.add('on'));
+  seg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===S.tool));
+  const b=seg.querySelector('button[aria-pressed=true]');
+  if(!toolPlaced){ const tr=ind.style.transition; ind.style.transition='none'; ind.style.width=b.offsetWidth+'px'; ind.style.transform=`translateX(${b.offsetLeft}px)`; ind.offsetWidth; ind.style.transition=tr; toolPlaced=true; }   // arriving: appear in place
+  else { ind.style.width=b.offsetWidth+'px'; ind.style.transform=`translateX(${b.offsetLeft}px)`; }
+}
+$('#toolsBtn').onclick=()=>{ if(S.view==='tools') return setView('3d'); S.tool=S.tool||'avif'; setView('tools'); };
+$('#toolSeg').addEventListener('click',e=>{ const b=e.target.closest('button[data-t]'); if(!b||b.dataset.t===S.tool) return; S.tool=b.dataset.t; render(); });
 // everything a change of view resets
 function onView(){ const was=S.viewWas||'3d'; S.viewWas=S.view;
   if(S.view==='umap' && was!=='umap') S.kSaved=S.k;                                     // a k chosen in UMAP (scroll, keys, chart, reset) is UMAP’s only …
@@ -2142,8 +2227,8 @@ function onView(){ const was=S.viewWas||'3d'; S.viewWas=S.view;
   if(isCanvas()) startTween(); else { T.lastPts=null; T.lastAxes=null; }
   const flat=v=>v==='2d'||v==='umap';
   T.rows=null; if(!(flat(was)&&flat(S.view))){ T.zoom2=1; T.pan2=[0,0]; cv.classList.remove('pan'); } }   // 2D and UMAP share one zoom
-function setView(v){ if(S.view===v) return; S.view=v; onView(); syncSeg('viewSeg',v); render(); }
-$('#logoBtn').onclick=()=>{ if(pageAt!==null){ S.sel=null; return closePage(); } setView(S.view==='about' ? '3d' : 'about'); };   // from a page: home. Leaving About always lands on 3D
+function setView(v){ if(isMobile()&&v!=='3d'&&v!=='about') v='3d'; if(S.view===v) return; S.view=v; onView(); syncSeg('viewSeg',v); render(); }
+$('#logoBtn').onclick=()=>{ if(pageAt!==null){ S.sel=null; return closePage(); } setView(S.view==='about'||S.view==='tools' ? '3d' : 'about'); };   // from a page: home. Leaving About always lands on 3D
 $('#aboutView').addEventListener('click',e=>{ if(e.target.matches('#aboutView,.ab-flow,.about-deck,.ab-track')) setView('3d'); });   // a click on the empty background
 // About: each section is its own column of cue cards. It is an ordinary scroll (momentum and all) that comes to rest on a
 // card; the card in the middle is full size, and the next one grows into its place as it arrives
@@ -2343,7 +2428,7 @@ let panelLater=false;
 function select(i){ S.sel=S.sel===i?null:i; T.fly=null; hideTip(); panelLater=S.sel!==null; render(); if(S.sel!==null) focusOn(S.sel); }
 const ICON=(d,n)=>`<svg width="${n}" height="${n}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 // under the cards: the way to the project’s own page floats along the bottom of the window; close just sits at the very end
-function cardFoot(p){ return `<div class="card-go">${p.url?`<a id="cardLink" href="${p.url}" target="_blank" rel="noopener">${esc(p.linkLabel||linkOut(p))} ↗</a>`:''}<a id="cardGo" href="/${p.slug}" aria-label="Open project page" title="Open project page">${ICON('M2.5 8h11M9 3.5L13.5 8 9 12.5',16)}</a></div><div class="card-x"><button id="cardX" aria-label="Close" title="Close">${ICON('M4 4l8 8M12 4l-8 8',16)}</button></div>`; }
+function cardFoot(p){ return `<div class="card-go">${p.url?`<a id="cardLink" href="${p.url}" target="_blank" rel="noopener">${esc(p.linkLabel||linkOut(p))} ↗</a>`:''}<a id="cardGo" href="/${p.slug}" aria-label="Open project page" title="Open project page">${ICON('M2.5 8h11M9 3.5L13.5 8 9 12.5',16)}</a></div><div class="card-x"></div>`; }
 // ---- the folded card under the project card: the technical side. Whether it is open lasts as long as the card shows the same project.
 const FOLDS=['Vector embedding'];
 let foldOpen=FOLDS.map(()=>false), foldRaf=0, foldFollow=false, foldEnd=null;
@@ -2571,7 +2656,7 @@ function cardLeaves(a,top,replaced){
 }
 function renderPanel(){
   const a=$('#panel'), top=a.scrollTop;   // read before the column can be hidden
-  const sel = (S.view==='axes'||S.view==='about') ? null : S.sel;   // Axes shows the selection in its rows, not in a card
+  const sel = (S.view==='axes'||S.view==='about'||S.view==='tools') ? null : S.sel;   // Axes shows the selection in its rows, not in a card
   const show = sel!==null;
   const mainEl=document.querySelector('main'), wasShown=!mainEl.classList.contains('noaside');
   if(!wasShown===show){ mainEl.classList.toggle('noaside',!show); requestAnimationFrame(()=>{ if(isCanvas()) draw(); }); }
@@ -2606,7 +2691,6 @@ function renderPanel(){
     (sheet?`<section class="card facts"><div class="${cls}"><h3>Fact sheet</h3>${sheet}</div></section>`:'')+`<section class="card sim">${simHTML(S.sel)}</section>`+
     FOLDS.map((t,n)=>`<section class="card fold" data-fold="${n}"><button class="fold-h" aria-expanded="false">${t}${ICON('M4 6l4 4 4-4',16)}</button><div class="fold-c"><div class="fold-in"><div class="fold-pad ${cls}">${bodies[n]}</div></div></div></section>`).join('')+'</div>'+cardFoot(p);
   a.scrollTop=0;
-  $('#cardX').onclick=()=>{ S.sel=null; render(); };
   for(const go of [$('#cardGo'),a.querySelector('.pj-cover')]) go.onclick=e=>{ if(e.metaKey||e.ctrlKey||e.shiftKey) return; e.preventDefault(); openPage(S.sel); };
   a.querySelectorAll('.fold-h').forEach((b,n)=>b.onclick=()=>setFold(n,!foldOpen[n]));
   bindProjectLinks(a); quietOffscreen(a);
@@ -2665,7 +2749,7 @@ function showPage(i){
     el.classList.add('leaving'); pageT=setTimeout(()=>{ el.hidden=true; el.classList.remove('leaving'); el.replaceChildren(); },RM?0:240);
     lastInput=performance.now(); render(); measureBar(); moveInd(); if(S.sel!==null&&isCanvas()){ focusOn(S.sel); kick(); } return; }
   clearTimeout(pageT); pageAt=i; stopTour(); qOpen(false); hideTip(); $('#qIn').blur();
-  if(S.view==='about') setView('3d');
+  if(S.view==='about'||S.view==='tools') setView('3d');
   S.sel=i; render();   // closing the page leaves you on the map with this project’s card
   ROOT.classList.remove('tour-idle'); ROOT.classList.add('paged');
   el.classList.remove('leaving'); el.hidden=false; el.innerHTML=pageHTML(i); el.scrollTop=0;
@@ -2683,14 +2767,16 @@ function closePage(){ const d=history.state?.depth;
 // the window follows the address (back, forward) …
 addEventListener('popstate',()=>{
   if(pathName()==='about'){ if(S.view!=='about') setView('about'); showPage(-1); return; }
-  const i=slugAt(); showPage(i); if(i<0&&S.view==='about') setView('3d'); });
+  const tp=pathName().match(/^tools(?:\/([\w-]+))?$/);
+  if(tp){ S.tool=TOOLLIST.some(t=>t[0]===tp[1])?tp[1]:'avif'; if(S.view!=='tools') setView('tools'); else render(); showPage(-1); return; }
+  const i=slugAt(); showPage(i); if(i<0&&(S.view==='about'||S.view==='tools')) setView('3d'); });
 // … and the address follows the window: About can be opened and left from several places, so render() keeps it
 let addressed=false;   // not before the first address has been read
 function syncAddress(){
-  if(!addressed||pageAt!==null) return; const about=S.view==='about';
-  document.title=about ? 'About — Lovelace' : 'Lovelace';
+  if(!addressed||pageAt!==null) return; const about=S.view==='about', tools=S.view==='tools', want=about?'/about':tools?'/tools/'+S.tool:'/';
+  document.title=about ? 'About — Lovelace' : tools ? `${TOOLLIST.find(t=>t[0]===S.tool)[1]} — Lovelace` : 'Lovelace';
   if(location.protocol==='file:') return;
-  if(about!==(pathName()==='about')) history.pushState(null,'',about?'/about':'/');
+  if('/'+pathName()!==want) history.pushState(null,'',want);
 }
 addEventListener('keydown',e=>{ if(e.code!=='KeyG'||e.metaKey||e.ctrlKey||e.altKey||e.repeat||e.target.closest?.('input,textarea')) return; ROOT.classList.toggle('grid-on'); });
 addEventListener('keydown',e=>{ if(pageAt!==null&&e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); closePage(); } },true);
@@ -2708,9 +2794,10 @@ function render(){
   $('#zoomUI').classList.toggle('off',!(S.view==='2d'||S.view==='umap') || S.sel!==null);
   cv.style.display=canvas?'block':'none'; if(GL) GL.can.style.display=cv.style.display; cv.classList.toggle('v3d',S.view==='3d');
   $('#aboutView').style.display=S.view==='about'?'block':'none';
+  renderTools();
   if(S.aboutFresh&&S.view==='about'){ S.aboutFresh=false; enterAbout(); }   // reflow first, so it transitions in
   if(S.view!=='axes' && $('#qBar').parentElement!==$('#stage')){ $('#stage').appendChild($('#qBar')); $('#qBar').classList.remove('inflow'); }
-  $('#chips').classList.toggle('gone',!(S.view==='3d'||S.view==='2d')); if(S.view==='3d'||S.view==='2d') $('#chips').classList.toggle('two',S.view==='2d'); $('#chips').classList.toggle('off',S.sel!==null); $('#qBar').classList.toggle('off',(S.sel!==null && S.view!=='axes') || S.view==='about');
+  $('#chips').classList.toggle('gone',!(S.view==='3d'||S.view==='2d')); if(S.view==='3d'||S.view==='2d') $('#chips').classList.toggle('two',S.view==='2d'); $('#chips').classList.toggle('off',S.sel!==null); $('#qBar').classList.toggle('off',(S.sel!==null && S.view!=='axes') || S.view==='about' || S.view==='tools');
   if($('#qBar').classList.contains('off')){ qOpen(false); if(document.activeElement===$('#qIn')) $('#qIn').blur(); }
   qGoState();
   if(canvas){
@@ -2720,9 +2807,10 @@ function render(){
   } else if(S.view==='parallel') renderParallel(); else if(S.view==='axes') renderAxes();
   if(panelLater){ panelLater=false; requestAnimationFrame(()=>requestAnimationFrame(()=>renderPanel())); } else renderPanel();
 }
-addEventListener('resize',()=>{ moveInd(); if(isCanvas()) draw(); else render(); });
+addEventListener('resize',()=>{ if(isMobile()){ if(T.tour) stopTour(); if(S.view!=='3d'&&S.view!=='about') setView('3d'); }   // a window that becomes a phone: no tour, only 3D
+  moveInd(); if(isCanvas()) draw(); else render(); });
 const IND={};   // view button → {l,w}, measured with the bar unfolded
-function measureBar(){ if(S.view==='about') return; ROOT.classList.add('measuring'); for(const id of ['viewSeg']){ const e=$('#'+id); e.style.removeProperty('--w'); e.style.setProperty('--w',e.offsetWidth+'px'); }
+function measureBar(){ if(S.view==='about'||S.view==='tools') return; ROOT.classList.add('measuring'); for(const id of ['viewSeg','toolsBlk']){ const e=$('#'+id); e.style.removeProperty('--w'); e.style.setProperty('--w',e.offsetWidth+'px'); }
   document.querySelectorAll('#viewSeg button').forEach(b=>IND[b.dataset.v]={l:b.offsetLeft,w:b.offsetWidth});
   ROOT.classList.replace('measuring','measured'); $('#viewSeg').offsetWidth; ROOT.classList.remove('measured'); }   // snaps back without animating
 const landing=slugAt(), aboutFirst=pathName()==='about';   // arriving on a page’s address goes straight to it, without the opening
