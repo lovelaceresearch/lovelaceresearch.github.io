@@ -1264,6 +1264,10 @@ function draw(){
       paint(A,A.al*alpha); ctx.restore(); }
     ctx.restore();
   };
+  const lapRect=(p,q)=>{ const w=THUMB.w*p.f, h=THUMB.h*p.f, w2=THUMB.w*q.f, h2=THUMB.h*q.f; return p.x-w/2<q.x+w2/2 && p.x+w/2>q.x-w2/2 && p.y-h/2<q.y+h2/2 && p.y+h/2>q.y-h2/2; };
+  const ringOf=p=>{ const {bx:x,by:y,tw,th,rad}=p, u=T.ring[p.i]; if(!(u>0)) return; const e=u*u*(3-2*u), o=7+5*(1-e);
+    if(G) GL.ring(x-o,y-o,tw+2*o,th+2*o,rad+o,e,col('--accent'));
+    else { ctx.globalAlpha=e; ctx.strokeStyle=col('--accent'); ctx.lineWidth=2; rr(x-o,y-o,tw+2*o,th+2*o,rad+o); ctx.stroke(); } };
   for(let pi=0;pi<pts.length;pi++){ const p=pts[pi];
     const f=p.f;
     const tw=THUMB.w*f, th=THUMB.h*f, x=p.x-tw/2, y=p.y-th/2;
@@ -1277,10 +1281,19 @@ function draw(){
       for(let ia=i0;ia<ib;ia++) passBy(pts[ia],B); }   // farthest first, so a nearer one's reveal ends up on top
     if(mode!=='3d' && T.zoom2>=2.5 && G) GL.title(p.i,x,y+th+14,al,col('--text-primary'),dpr);
     else if(mode!=='3d' && T.zoom2>=2.5){ ctx.globalAlpha=al; ctx.fillStyle=col('--text-primary'); ctx.font=FONT(12); ctx.fillText(P[p.i].title,x,y+th+14); ctx.font=FONT(12); }
-    if(T.ring[p.i]>0&&G){ const u=T.ring[p.i], e=u*u*(3-2*u), o=7+5*(1-e); GL.ring(x-o,y-o,tw+2*o,th+2*o,rad+o,e,col('--accent')); }
-    else if(T.ring[p.i]>0){ const u=T.ring[p.i], e=u*u*(3-2*u), o=7+5*(1-e); ctx.globalAlpha=e; ctx.strokeStyle=col('--accent'); ctx.lineWidth=2; rr(x-o,y-o,tw+2*o,th+2*o,rad+o); ctx.stroke(); }
+    if(!(mode!=='3d'&&p.i!==S.sel&&T.ring[p.i]>0&&pts.some((q,n)=>n>pi&&lapRect(p,q)))) ringOf(p);   // (a raised one gets its outline after the raise)
     T.hits.push({i:p.i,x,y,w:tw,h:th});
   }
+  // a hovered thumbnail that sits behind another one comes forward (not in 3D): across the overlap only (each pixel is drawn once,
+  // so nothing brightens twice), fading in and out with its outline, which then comes forward with it
+  if(mode!=='3d') for(let hi=0;hi<pts.length-1;hi++){ const hp=pts[hi], u=T.ring[hp.i]; if(!(u>0)||hp.i===S.sel) continue;
+    const e=u*u*(3-2*u); let lap=false;
+    for(let n=hi+1;n<pts.length;n++){ const B=pts[n];
+      const x0=Math.max(hp.bx,B.bx)-2, y0=Math.max(hp.by,B.by)-2, x1=Math.min(hp.bx+hp.tw,B.bx+B.tw)+2, y1=Math.min(hp.by+hp.th,B.by+B.th)+2;
+      if(x1<=x0||y1<=y0) continue; lap=true;
+      if(G) GL.reveal(hp,B,hp.al*e,(x0+x1)/2,(y0+y1)/2,0,1,-1e6,1,Math.floor(x0),Math.floor(y0),Math.ceil(x1),Math.ceil(y1));
+      else { ctx.save(); rrOn(ctx,B.bx-2,B.by-2,B.tw+4,B.th+4,B.rad+2); ctx.clip(); ctx.beginPath(); ctx.rect(x0,y0,x1-x0,y1-y0); ctx.clip(); paint(hp,hp.al*e); ctx.restore(); } }
+    if(lap) ringOf(hp); }
   if(mode==='3d'){ for(const k of T.pairs.keys()) if(!pairLive.has(k)) T.pairs.delete(k); } else T.pairs.clear();
   { const bx=G?GL.octx:ctx;   // with the GPU layer the badges go on a layer of their own, above the thumbnails
   if(G&&T.links.length){ const o=GL.ov; if(o.width!==cv.width||o.height!==cv.height){ o.width=cv.width; o.height=cv.height; } bx.setTransform(dpr,0,0,dpr,0,0); bx.clearRect(0,0,W,H); }
@@ -1573,6 +1586,8 @@ function buildChips(){
   CH=[...document.querySelectorAll('#chips .chip')].map(el=>({el, c:+el.dataset.c, inv:null, cells:[...el.querySelectorAll('.cell')].map(ce=>({el:ce, bar:ce.querySelector('i'), q:-1, full:null}))}));
 }
 function hit(ev){ const r=cv.getBoundingClientRect(), x=ev.clientX-r.left, y=ev.clientY-r.top;
+  const cur=S.view!=='3d'&&T.hover!==null&&T.hover!==S.sel?T.hits.find(h=>h.i===T.hover):null;   // a raised thumbnail keeps the pointer while it is over it
+  if(cur&&x>=cur.x-3&&x<=cur.x+cur.w+3&&y>=cur.y-3&&y<=cur.y+cur.h+3) return cur.i;
   for(let n=T.hits.length-1;n>=0;n--){ const h=T.hits[n]; if(x>=h.x-3&&x<=h.x+h.w+3&&y>=h.y-3&&y<=h.y+h.h+3) return h.i; } return null; }
 function panLimit(z){ return Math.max(0,z-1)*Math.min(cv.clientWidth,cv.clientHeight)*.6; }
 function clampPan(){ const L=panLimit(T.zoom2); T.pan2=T.pan2.map(v=>Math.max(-L,Math.min(L,v))); }
