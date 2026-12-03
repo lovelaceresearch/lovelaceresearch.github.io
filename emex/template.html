@@ -2202,7 +2202,7 @@ function scheduleIdleTimers(){
     const rem=Math.max(0,UI_HIDE_MS-elapsed);
     hideT=setTimeout(()=>{ uiState(); if(T.tour&&!ROOT.classList.contains('tour-idle')) scheduleIdleTimers(); }, rem+40);
   }
-  if(!RM && !T.tour && S.view==='3d' && S.sel===null && !searching()){
+  if(!RM && !isMobile() && !T.tour && S.view==='3d' && S.sel===null && !searching()){   // a phone: the tour plays at the start only, it does not come back
     tourT=setTimeout(()=>{ if(!RM&&performance.now()-lastInput>=IDLE_MS&&!T.tour&&S.view==='3d'&&S.sel===null&&!searching()) startTour(); }, Math.max(50,IDLE_MS-elapsed));
   }
 }
