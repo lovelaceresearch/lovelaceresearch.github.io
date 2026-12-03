@@ -2723,7 +2723,7 @@ function moveInd(){
 }
 
 // Tools & views
-const TOOLLIST=[['avif','AVIF'],['gradient','Gradient'],['frame','Frame'],['opening','Opening']];
+const TOOLLIST=[['avif','AVIF'],['gradient','Gradient'],['frame','Frame'],['opening','Opening'],['render','Render']];
 $('#toolSeg').insertAdjacentHTML('beforeend',TOOLLIST.map(([id,name])=>`<button data-t="${id}" aria-pressed="false">${name}</button>`).join(''));
 let toolPlaced=false;
 function renderTools(){

@@ -15,7 +15,7 @@ from pathlib import Path
 
 WEB = Path(__file__).resolve().parents[2] / 'web'
 KBPS = float(os.environ.get('THROTTLE_KBPS') or 0); LATENCY = float(os.environ.get('LATENCY_MS') or 0) / 1000
-TOOLS = ('/tools/avif', '/tools/gradient', '/tools/frame', '/tools/opening')
+TOOLS = ('/tools/avif', '/tools/gradient', '/tools/frame', '/tools/opening', '/tools/render')
 _SLUGS_CACHE = [0, set()]
 
 

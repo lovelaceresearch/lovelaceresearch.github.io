@@ -6,7 +6,7 @@ import slugs from './emex-slugs.json';
 const EMEX = '/emex/index.html';
 
 // Small tools, each a static page in public/tools/<name>/
-const TOOLS = ['avif', 'gradient', 'frame', 'opening'];
+const TOOLS = ['avif', 'gradient', 'frame', 'opening', 'render'];
 // the AVIF encoder (the converter, and the gradient’s AVIF export) may use several cores only on a cross-origin isolated page
 const ISOLATE = [
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },

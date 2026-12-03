@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Render — Lovelace</title>
+<meta name="description" content="A path-traced product render studio for a printed case and its circuit board, on the GPU in your browser. Drop in your own GLB; nothing is uploaded.">
+<link rel="icon" href="/favicon-32x32.png" sizes="32x32">
+<link rel="stylesheet" href="/tools/ui.css">
+<style>
+/* the frame being rendered sits in the middle of the stage, letterboxed to the output aspect */
+#view{display:flex;align-items:center;justify-content:center;transition:box-shadow var(--base),background-color var(--base)}
+#view canvas{display:block;border-radius:var(--r2);box-shadow:0 0 0 1px var(--line),var(--shadow-soft);
+  background:repeating-conic-gradient(var(--surface-1) 0 25%,var(--surface-0) 0 50%) 0 0/16px 16px}
+body.dragging #view{box-shadow:inset 0 0 0 1px var(--accent);background:var(--surface-1)}
+input[type=file]{display:none}
+
+/* samples, time and resolution, top left over the stage */
+.hud{position:absolute;z-index:1;left:var(--inset);top:var(--inset);padding:var(--s2) var(--s3);border-radius:var(--r-bar);background:var(--glass);
+  -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:inset 0 0 0 1px var(--line);color:var(--text-muted);
+  white-space:pre;font-variant-numeric:tabular-nums;pointer-events:none}
+.hud b{color:var(--text-primary)}
+/* progress of the samples, a hairline along the head of the stage */
+.bar{position:absolute;z-index:1;left:0;right:0;top:0;height:2px}
+.bar i{display:block;height:100%;width:0;background:var(--text-primary);transition:width .2s}
+.hint{position:absolute;z-index:1;right:var(--inset);top:var(--inset);height:var(--ctl);line-height:var(--ctl);padding:0 var(--s3);border-radius:var(--r-bar);
+  background:var(--accent);color:var(--surface-1)}
+/* the transport: engine mode, pause, focus pick — along the foot */
+.transport{align-items:center}
+.transport .sep{width:1px;margin:var(--s1) var(--s1);background:var(--line)}
+/* the toast may carry a sentence */
+.toast{white-space:normal;max-width:min(560px,calc(100% - 2*var(--s6)));text-align:center}
+
+/* swatches: case colours and solder masks */
+.swatches{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.sw{all:unset;box-sizing:border-box;cursor:pointer;width:var(--s6);height:var(--s6);border-radius:50%;box-shadow:inset 0 0 0 1px #0000001f;transition:scale var(--fast)}
+.sw:hover{scale:1.1}
+.sw[aria-pressed=true]{outline:1.5px solid var(--text-primary);outline-offset:2px}
+.sw:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg.wrap button{flex:0 1 auto}
+.seg.four{display:grid;grid-template-columns:repeat(4,1fr)}
+.seg.four button,.seg.five button{padding:0 var(--s1)}
+.seg.five{display:grid;grid-template-columns:repeat(5,1fr)}
+.sub{display:flex;flex-direction:column;gap:var(--s3)}
+.toggles{display:grid;grid-template-columns:1fr 1fr;gap:0 var(--s4)}
+select.text{-webkit-appearance:none;appearance:none;cursor:pointer;padding-right:var(--s6);
+  background:linear-gradient(45deg,transparent 50%,var(--text-muted) 50%) right 16px top 50%/5px 5px no-repeat,
+             linear-gradient(-45deg,transparent 50%,var(--text-muted) 50%) right 12px top 50%/5px 5px no-repeat}
+/* one softbox: a row with its switch and remove, its sliders folded under */
+details.light{border-radius:var(--r2);box-shadow:inset 0 0 0 1px var(--line)}
+details.light>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:var(--s2);height:var(--ctl);padding:0 var(--s2) 0 var(--s3)}
+details.light>summary::-webkit-details-marker{display:none}
+details.light>summary .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+details.light>summary .meta{color:var(--text-muted);font-variant-numeric:tabular-nums}
+details.light .switch{min-height:0}
+details.light .body{display:flex;flex-direction:column;gap:var(--s2);padding:0 var(--s3) var(--s3)}
+.lights{display:flex;flex-direction:column;gap:var(--s2)}
+details.more>summary{list-style:none;cursor:pointer;color:var(--text-muted)}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:" +"}
+details.more[open]>summary::after{content:" −"}
+details.more[open]>summary{margin-bottom:var(--s3)}
+details.more .sub{gap:var(--s3)}
+.mono{font-variant-numeric:tabular-nums;white-space:pre-wrap}
+@media (max-width:800px){
+  .hud{display:none}
+}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+    "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+    "three/examples/jsm/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+    "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js",
+    "three-mesh-bvh": "https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.9.18/src/index.js",
+    "three-mesh-bvh/webgpu": "https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.9.18/src/webgpu/index.js",
+    "three-gpu-pathtracer": "https://cdn.jsdelivr.net/npm/three-gpu-pathtracer@0.0.28/src/index.js",
+    "three-gpu-pathtracer/webgpu": "https://cdn.jsdelivr.net/npm/three-gpu-pathtracer@0.0.28/src/webgpu/index.js",
+    "oidn-webgpu": "https://cdn.jsdelivr.net/npm/oidn-webgpu@0.6.0/dist/oidn.js",
+    "@pmndrs/upscaler": "https://cdn.jsdelivr.net/npm/@pmndrs/upscaler@0.3.0/dist/index.js"
+  }
+}
+</script>
+</head>
+<body>
+<main class="stage surface" id="view">
+  <div class="bar" id="bar"><i></i></div>
+  <div class="hud" id="hud"></div>
+  <div class="hint" id="focusHint" hidden>Click where the focus should fall</div>
+  <div class="blk transport float" id="transport">
+    <div class="seg-in" id="modeSeg" role="group" aria-label="Engine mode" style="display:contents">
+      <button type="button" data-v="pt" aria-pressed="true" title="Path traced on the GPU, refining while you watch">Path trace</button>
+      <button type="button" data-v="raster" aria-pressed="false" title="Fast raster preview">Preview</button>
+    </div>
+    <i class="sep" aria-hidden="true"></i>
+    <button type="button" id="stopBtn" title="Pause or resume (Space). Pausing keeps the path-traced picture and frees the GPU; the camera holds still and changes apply on resume">Pause</button>
+    <button type="button" id="focusBtn" aria-pressed="false" title="Click the model to set the focus (F)">Focus</button>
+  </div>
+</main>
+
+<aside class="panel" aria-label="Render controls">
+  <section class="card">
+    <div class="heading"><h2>Model</h2><button class="mini quiet" id="reloadBtn" title="Back to the LOVELACE AS-008 assembly">Reset</button></div>
+    <button class="btn primary" id="upload">Add GLB <span aria-hidden="true">↗</span></button>
+    <input id="file" type="file" accept=".glb,model/gltf-binary">
+    <p class="note">An assembly GLB with meshes named case_top, case_bottom, key_cap, m2_screws and m2_nuts (from the case designer). Drop it anywhere. It stays on this device.</p>
+    <div class="field">
+      <label class="row" for="explode"><span>Explode</span><output></output></label>
+      <input type="range" id="explode" min="0" max="1" step="0.01" value="0">
+    </div>
+    <div class="toggles">
+      <label class="switch"><span>Top</span><input type="checkbox" id="vTop" checked></label>
+      <label class="switch"><span>Bottom</span><input type="checkbox" id="vBottom" checked></label>
+      <label class="switch"><span>Key</span><input type="checkbox" id="vKey" checked></label>
+      <label class="switch"><span>Board</span><input type="checkbox" id="vPcb" checked></label>
+      <label class="switch"><span>Screws</span><input type="checkbox" id="vHw" checked></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Camera</h2>
+    <div class="seg wrap" id="camPresets" role="group" aria-label="Camera presets"></div>
+    <div class="field"><label class="row" for="focal"><span>Lens</span><output></output></label><input type="range" id="focal" min="18" max="200" step="1" value="85"></div>
+    <label class="switch"><span>Depth of field</span><input type="checkbox" id="dof" checked></label>
+    <div class="field"><label class="row" for="fstop"><span>Aperture</span><output></output></label><input type="range" id="fstop" min="0" max="1" step="0.001" value="0.55"></div>
+    <div class="field"><label class="row" for="focusDist"><span>Focus distance</span><output></output></label><input type="range" id="focusDist" min="20" max="800" step="0.5" value="240"></div>
+    <div class="field"><label class="row" for="blades"><span>Aperture blades</span><output></output></label><input type="range" id="blades" min="0" max="9" step="1" value="7"></div>
+    <label class="switch"><span>Turntable</span><input type="checkbox" id="turn"></label>
+  </section>
+
+  <section class="card">
+    <h2>Output</h2>
+    <div class="field"><span class="row">Aspect</span>
+      <div class="seg five" id="aspectSeg" role="group" aria-label="Aspect">
+        <button type="button" data-v="16:9" aria-pressed="true">16:9</button><button type="button" data-v="3:2" aria-pressed="false">3:2</button><button type="button" data-v="4:5" aria-pressed="false">4:5</button><button type="button" data-v="1:1" aria-pressed="false">1:1</button><button type="button" data-v="9:16" aria-pressed="false">9:16</button>
+      </div></div>
+    <div class="field"><span class="row">Size</span>
+      <div class="seg four" id="outRes" role="group" aria-label="Render size">
+        <button type="button" data-v="0.5" aria-pressed="false">Test</button><button type="button" data-v="1" aria-pressed="false">1920</button><button type="button" data-v="2" aria-pressed="true">4K</button><button type="button" data-v="3" aria-pressed="false">5760</button>
+      </div></div>
+    <div class="field"><span class="row">Samples</span>
+      <div class="seg four" id="outSamples" role="group" aria-label="Samples">
+        <button type="button" data-v="256" aria-pressed="false">256</button><button type="button" data-v="1024" aria-pressed="true">1024</button><button type="button" data-v="2048" aria-pressed="false">2048</button><button type="button" data-v="4096" aria-pressed="false">4096</button>
+      </div></div>
+    <label class="switch"><span id="outDenoiseLabel">Denoise the render</span><input type="checkbox" id="outDenoise"></label>
+    <p class="note">The render uses the camera on screen at the size chosen here and saves a PNG (transparent with the Transparent stage).</p>
+  </section>
+
+  <section class="card">
+    <h2>Light</h2>
+    <div class="seg wrap" id="rigPresets" role="group" aria-label="Lighting rigs"></div>
+    <div class="field"><span class="row">Environment</span>
+      <select class="text" id="hdri" aria-label="Environment">
+        <option value="">Softbox rig (procedural)</option>
+        <option value="studio_small_09">Poly Haven · studio_small_09</option>
+        <option value="photo_studio_loft_hall">Poly Haven · photo_studio_loft_hall</option>
+        <option value="brown_photostudio_02">Poly Haven · brown_photostudio_02</option>
+        <option value="studio_small_08">Poly Haven · studio_small_08</option>
+        <option value="empty_warehouse_01">Poly Haven · empty_warehouse_01</option>
+        <option value="venice_sunset">Poly Haven · venice_sunset</option>
+      </select></div>
+    <div class="field"><label class="row" for="envRot"><span>Rotation</span><output></output></label><input type="range" id="envRot" min="-180" max="180" step="1" value="0"></div>
+    <div class="field"><label class="row" for="envInt"><span>Brightness</span><output></output></label><input type="range" id="envInt" min="0" max="3" step="0.01" value="1"></div>
+    <div class="field"><label class="row" for="ambient"><span>Ambient</span><output></output></label><input type="range" id="ambient" min="0" max="0.6" step="0.005" value="0.06"></div>
+    <div class="lights" id="lights"></div>
+    <button class="btn center" id="addLight">Add softbox</button>
+  </section>
+
+  <section class="card">
+    <h2>Case</h2>
+    <div class="seg four" id="partSeg" role="group" aria-label="Part">
+      <button type="button" data-v="all" aria-pressed="true">All</button><button type="button" data-v="top" aria-pressed="false">Top</button><button type="button" data-v="bottom" aria-pressed="false">Bottom</button><button type="button" data-v="key" aria-pressed="false">Key</button>
+    </div>
+    <div class="seg wrap" id="matPresets" role="group" aria-label="Material"></div>
+    <div class="swatches" id="swatches"></div>
+    <div class="field"><span class="row">Colour</span>
+      <label class="color"><input type="color" id="caseColor" value="#e9e4da" aria-label="Case colour"><output class="hex" id="caseColorHex"></output></label></div>
+    <div class="field"><label class="row" for="caseRough"><span>Roughness</span><output></output></label><input type="range" id="caseRough" min="0" max="1" step="0.01"></div>
+    <div class="field"><label class="row" for="caseCoat"><span>Clearcoat</span><output></output></label><input type="range" id="caseCoat" min="0" max="1" step="0.01"></div>
+    <div class="field"><label class="row" for="caseSheen"><span>Sheen</span><output></output></label><input type="range" id="caseSheen" min="0" max="1" step="0.01"></div>
+    <div class="field"><label class="row" for="caseTrans"><span>Transmission</span><output></output></label><input type="range" id="caseTrans" min="0" max="1" step="0.01"></div>
+    <label class="switch"><span>Print layer lines</span><input type="checkbox" id="layers" checked></label>
+    <div class="field"><label class="row" for="layerH"><span>Layer height</span><output></output></label><input type="range" id="layerH" min="0.08" max="0.32" step="0.01" value="0.2"></div>
+    <div class="field"><label class="row" for="layerAmp"><span>Line depth</span><output></output></label><input type="range" id="layerAmp" min="0" max="1" step="0.01" value="0.45"></div>
+    <div class="field"><label class="row" for="smudge"><span>Smudges and prints</span><output></output></label><input type="range" id="smudge" min="0" max="1" step="0.01" value="0.5">
+      <p class="note">Varies the roughness: shinier fingerprints and wipes, finer scratches. 0 is uniform.</p></div>
+  </section>
+
+  <section class="card">
+    <h2>Board and screws</h2>
+    <div class="field"><span class="row">Solder mask</span><div class="swatches" id="maskSw"></div></div>
+    <div class="field"><span class="row">Silkscreen</span>
+      <div class="seg three" id="silkSeg" role="group" aria-label="Silkscreen"><button type="button" data-v="auto" aria-pressed="true">Auto</button><button type="button" data-v="#f2f2ee" aria-pressed="false">White</button><button type="button" data-v="#111111" aria-pressed="false">Black</button></div></div>
+    <div class="field"><span class="row">Finish</span>
+      <div class="seg" id="finishSeg" role="group" aria-label="Pad finish"><button type="button" data-v="enig" aria-pressed="true">ENIG gold</button><button type="button" data-v="hasl" aria-pressed="false">HASL tin</button></div></div>
+    <div class="field"><label class="row" for="pcbRelief"><span>Copper relief</span><output></output></label><input type="range" id="pcbRelief" min="0" max="1" step="0.01" value="0.5"></div>
+    <div class="field"><span class="row">Screws and nuts</span>
+      <div class="seg three" id="screwSeg" role="group" aria-label="Screws and nuts"><button type="button" data-v="steel" aria-pressed="true">Steel</button><button type="button" data-v="black" aria-pressed="false">Black</button><button type="button" data-v="brass" aria-pressed="false">Brass</button></div></div>
+  </section>
+
+  <section class="card">
+    <h2>Stage</h2>
+    <div class="seg" id="bgSeg" role="group" aria-label="Background" style="display:grid;grid-template-columns:1fr 1fr">
+      <button type="button" data-v="sweep" aria-pressed="true">Sweep</button><button type="button" data-v="floor" aria-pressed="false">Floor</button>
+      <button type="button" data-v="env" aria-pressed="false">Environment</button><button type="button" data-v="transparent" aria-pressed="false">Transparent</button>
+    </div>
+    <div class="field"><span class="row">Colour</span>
+      <label class="color"><input type="color" id="stageColor" value="#a9a49c" aria-label="Stage colour"><output class="hex" id="stageColorHex"></output></label></div>
+    <div class="field"><label class="row" for="stageRough"><span>Roughness</span><output></output></label><input type="range" id="stageRough" min="0.02" max="1" step="0.01" value="0.7"></div>
+    <div class="field"><label class="row" for="bgBlur"><span>Background blur</span><output></output></label><input type="range" id="bgBlur" min="0" max="1" step="0.01" value="0.35"></div>
+  </section>
+
+  <section class="card">
+    <h2>Film</h2>
+    <div class="field"><span class="row">Tone mapping</span>
+      <div class="seg three" id="toneSeg" role="group" aria-label="Tone mapping"><button type="button" data-v="agx" aria-pressed="true">AgX</button><button type="button" data-v="neutral" aria-pressed="false">Neutral</button><button type="button" data-v="aces" aria-pressed="false">ACES</button></div></div>
+    <div class="field"><label class="row" for="exposure"><span>Exposure</span><output></output></label><input type="range" id="exposure" min="-3" max="3" step="0.05" value="-0.2"></div>
+    <label class="switch"><span id="denoiseLabel">Denoise on screen</span><input type="checkbox" id="denoise"></label>
+    <details class="more">
+      <summary>Engine</summary>
+      <div class="sub">
+        <div class="field"><span class="row">Backend</span>
+          <div class="seg" id="backendSeg" role="group" aria-label="Backend" title="Changing it reloads the page"><button type="button" data-v="webgpu" aria-pressed="false">WebGPU</button><button type="button" data-v="webgl" aria-pressed="false">WebGL</button></div></div>
+        <div class="field"><span class="row">Screen resolution</span>
+          <div class="seg" id="resSeg" role="group" aria-label="Screen resolution"><button type="button" data-v="css" aria-pressed="true">Fast</button><button type="button" data-v="native" aria-pressed="false">Retina</button></div>
+          <p class="note">Fast traces one sample per CSS pixel and upscales; Retina traces every device pixel (4 × the work).</p></div>
+        <div class="field"><label class="row" for="bounces"><span>Bounces</span><output></output></label><input type="range" id="bounces" min="2" max="16" step="1" value="8"></div>
+        <div class="field"><label class="row" for="tbounces"><span>Transmission bounces</span><output></output></label><input type="range" id="tbounces" min="2" max="20" step="1" value="10"></div>
+        <div class="field"><label class="row" for="scale"><span>Resolution scale</span><output></output></label><input type="range" id="scale" min="0.25" max="1.5" step="0.05" value="1"></div>
+        <div class="field"><label class="row" for="glossy"><span>Glossy filter</span><output></output></label><input type="range" id="glossy" min="0" max="1" step="0.01" value="0.6"></div>
+        <div class="field"><label class="row" for="maxSamples"><span>Preview samples</span><output></output></label><input type="range" id="maxSamples" min="16" max="4096" step="16" value="1024"></div>
+        <div class="field"><label class="row" for="frameMs"><span>GPU frame budget</span><output></output></label><input type="range" id="frameMs" min="8" max="100" step="1" value="16"></div>
+        <button class="btn center" id="benchBtn" title="Samples per second at 1280 × 720 for 8 seconds, with no denoiser or upscaler">Benchmark (8 s)</button>
+        <p class="note mono" id="benchOut"></p>
+        <p class="note" id="gpuInfo"></p>
+      </div>
+    </details>
+  </section>
+
+  <section class="card dock" aria-label="Render">
+    <dl class="stats"><dt>Size</dt><dd id="outInfo">—</dd></dl>
+    <div class="progress" id="outProgress" hidden><i></i></div>
+    <button class="btn primary" id="renderBtn"><span>Render PNG</span><small>same camera</small></button>
+  </section>
+</aside>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="/tools/ui.js"></script>
+<script type="module" src="/tools/render/app.js"></script>
+</body>
+</html>

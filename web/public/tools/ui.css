@@ -166,6 +166,9 @@ body.dragging .drop{box-shadow:inset 0 0 0 1px var(--accent)}
 @media (max-width:800px){   /* controls become a sheet along the bottom */
   :root{--panel-w:calc(100vw - 2*var(--edge))}
   .top{right:var(--edge)}
+  .top nav.blk{min-width:0;overflow-x:auto;scrollbar-width:none}   /* five tools: tighter, and it scrolls rather than spill */
+  .top nav.blk::-webkit-scrollbar{display:none}
+  .top .blk a{padding:0 var(--s2)}
   .panel{top:auto;height:52dvh}
   .stage{right:var(--edge);bottom:52dvh}   /* the panel's own padding is the gutter */
   .card.dock{position:static}
