@@ -847,9 +847,32 @@ function pinBar(){
 // canvas engine: 3D · 2D · UMAP (single thumbnail atlas + native WebGL2)
 // =====================================================================
 const cv=$('#cv'), ctx=cv.getContext('2d');
-const ATLAS = new Image(); ATLAS.decoding='async'; ATLAS.fetchPriority='high'; ATLAS.src=D.atlas.u;
-let atlasReady = false;
-ATLAS.onload = () => { atlasReady=true; GL?.uploadAtlas(); kick(); startMapFilms(); };
+// Thumbnails, in two steps so a tile is never an empty coloured box:
+// 1. a tiny atlas inlined in the page (D.atlas.lq, a few KB of WebP): no request, decoded in a few ms, so the very first frame
+//    already shows every picture, soft;
+// 2. the full atlas (preloaded from <head>), swapped in only once it is decoded AND its pixels are really there. WebKit can fire
+//    onload before an image is decoded, and a copy made then comes out empty: on a phone that left the whole map as flat boxes.
+// AT: the source tiles are drawn from now: {img, tw, th, full}.
+let AT = null, atlasReady = false;
+const ATLAS = new Image(); ATLAS.fetchPriority='high'; ATLAS.src=D.atlas.u;
+const ATLAS_LQ = new Image(); ATLAS_LQ.src=D.atlas.lq;
+const probe = Object.assign(document.createElement('canvas'),{width:2,height:2}).getContext('2d',{willReadFrequently:true});
+function hasPixels(img,tw,th){   // the middle of the first tile, drawn small: an undecoded image draws nothing (alpha 0)
+  try{ probe.clearRect(0,0,2,2); probe.drawImage(img,tw*.25,th*.25,tw*.5,th*.5,0,0,2,2); const d=probe.getImageData(0,0,2,2).data; return d[3]>0||d[7]>0||d[11]>0||d[15]>0; }
+  catch{ return true; }
+}
+function useAtlas(img,tw,th,full,tries=0){
+  if(AT?.full) return;
+  (img.decode?img.decode():Promise.resolve()).catch(()=>{}).then(()=>{
+    if(AT?.full) return;
+    if(!img.naturalWidth||!hasPixels(img,tw,th)){ if(tries<20) setTimeout(()=>useAtlas(img,tw,th,full,tries+1),150); else if(full) startMapFilms(); return; }
+    AT={img,tw,th,full}; atlasReady=true; SPR.length=0; GL?.uploadAtlas(); kick();
+    if(full) startMapFilms();
+  });
+}
+useAtlas(ATLAS_LQ,D.atlas.ltw,D.atlas.lth,false);
+if(ATLAS.complete&&ATLAS.naturalWidth) useAtlas(ATLAS,D.atlas.tw,D.atlas.th,true);
+else { ATLAS.onload=()=>useAtlas(ATLAS,D.atlas.tw,D.atlas.th,true); ATLAS.onerror=()=>startMapFilms(); }
 
 // Single requestVideoFrameCallback per thumbVideo (fixes duplicate callback bug I17)
 const vidDirty = new Uint8Array(N);
@@ -861,7 +884,6 @@ const VID = P.map((p,i)=>{
   return v;
 });
 function startMapFilms(){ for(const v of VID) if(v&&!v.src&&v.dataset.src){ v.src=v.dataset.src; } playVideos(); }
-if(ATLAS.complete&&ATLAS.naturalWidth) setTimeout(startMapFilms);
 const videoOn = i => { const v=VID[i]; return v && v.readyState>=2 ? v : null; };
 function playVideos(){
   const on = isCanvas() && pageAt===null && !document.hidden;
@@ -1178,7 +1200,7 @@ function setupIntro(){
   const rank=IDX.slice(); for(let n=N-1;n>0;n--){ const m=Math.floor(Math.random()*(n+1)); [rank[n],rank[m]]=[rank[m],rank[n]]; }
   T.intro={t:0, speed:1, ready:false, turned:0, rank}; T.iz=.7; T.rows=randFrame(KK());
   const go=()=>{ if(T.intro) T.intro.ready=true; };
-  (ATLAS.decode ? ATLAS.decode().catch(()=>{}) : Promise.resolve()).then(go); setTimeout(go,1500);
+  (function wait(){ if(atlasReady) go(); else setTimeout(wait,30); })(); setTimeout(go,1500);
 }
 function stepIntro(dt){
   const I=T.intro; if(I.ready) I.t+=dt*I.speed;
@@ -1496,7 +1518,7 @@ function draw(){
     if(tw<=80){ const sp=sprite(p.i); if(sp) ctx.drawImage(sp,x,y,tw,th); }
     else { const v=videoOn(p.i); if(v||atlasReady){ ctx.save(); rrOn(ctx,x,y,tw,th,rad); ctx.clip();
       if(v) drawCover(ctx,v,x,y,tw,th);
-      else { const {cols,tw:aw,th:ah}=D.atlas; ctx.drawImage(ATLAS,(p.i%cols)*aw,(p.i/cols|0)*ah,aw,ah,x,y,tw,th); }
+      else { const {cols}=D.atlas, {img,tw:aw,th:ah}=AT; ctx.drawImage(img,(p.i%cols)*aw,(p.i/cols|0)*ah,aw,ah,x,y,tw,th); }
       ctx.restore(); } }
   };
   const PASS_BAND=.16, pairLive=mode==='3d'?new Set():null;
@@ -1592,9 +1614,9 @@ function sprite(i){
     if(c.at!==v.currentTime){ c.at=v.currentTime; drawCover(c.getContext('2d'),v,0,0,SPR_W,SPR_H); } return c;
   }
   if(SPR[i]) return SPR[i]; if(!atlasReady) return null;
-  const c=document.createElement('canvas'); c.width=SPR_W; c.height=SPR_H; const x=c.getContext('2d'), {cols,tw,th}=D.atlas;
+  const c=document.createElement('canvas'); c.width=SPR_W; c.height=SPR_H; const x=c.getContext('2d'), {cols}=D.atlas, {img,tw,th}=AT;
   x.beginPath(); if(x.roundRect) x.roundRect(0,0,SPR_W,SPR_H,SPR_W*.075); else x.rect(0,0,SPR_W,SPR_H); x.clip();
-  x.drawImage(ATLAS,(i%cols)*tw,(i/cols|0)*th,tw,th,0,0,SPR_W,SPR_H);
+  x.drawImage(img,(i%cols)*tw,(i/cols|0)*th,tw,th,0,0,SPR_W,SPR_H);
   return SPR[i]=c;
 }
 
@@ -1740,17 +1762,18 @@ const GL = (()=>{
   gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-  let atlasUp=false;
-  const tmp=Object.assign(document.createElement('canvas'),{width:LW,height:LH}), tctx=tmp.getContext('2d');
+  let atlasUp=0;   // 0 nothing, 1 the inline atlas, 2 the full one
+  // willReadFrequently keeps this canvas in memory, so reading its pixels back for the upload is cheap
+  const tmp=Object.assign(document.createElement('canvas'),{width:LW,height:LH}), tctx=tmp.getContext('2d',{willReadFrequently:true});
   function uploadAtlas(){
-    if(atlasUp||!atlasReady) return; atlasUp=true;
-    const {cols,tw,th}=D.atlas; tctx.imageSmoothingQuality='high';
-    gl.bindTexture(gl.TEXTURE_2D_ARRAY,arr);
+    if(!AT||atlasUp>=(AT.full?2:1)) return; atlasUp=AT.full?2:1;
+    const {cols}=D.atlas, {img,tw,th}=AT; tctx.imageSmoothingQuality='high';
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY,arr); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);   // WebGL 2 refuses a 3D upload of raw pixels with it on (the atlas is opaque anyway)
     for(let i=0;i<N;i++){
-      tctx.clearRect(0,0,LW,LH); tctx.drawImage(ATLAS,(i%cols)*tw,(i/cols|0)*th,tw,th,0,0,LW,LH);
-      gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,i,LW,LH,1,gl.RGBA,gl.UNSIGNED_BYTE,tmp);
+      tctx.clearRect(0,0,LW,LH); tctx.drawImage(img,(i%cols)*tw,(i/cols|0)*th,tw,th,0,0,LW,LH);
+      gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,i,LW,LH,1,gl.RGBA,gl.UNSIGNED_BYTE,tctx.getImageData(0,0,LW,LH).data);   // raw pixels, not the canvas: WebKit can upload a canvas as empty
     }
-    gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
+    gl.generateMipmap(gl.TEXTURE_2D_ARRAY); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
   }
 
   // Video textures (up to 4, texSubImage2D after initial sizing)
@@ -2003,7 +2026,7 @@ const GL = (()=>{
     render(){
       const Wd=Math.round(curW*curDpr), Hd=Math.round(curH*curDpr);
       if(can.width!==Wd||can.height!==Hd){ can.width=Wd; can.height=Hd; glassDirty=true; }
-      if(!atlasUp&&atlasReady) uploadAtlas();
+      if(atlasReady) uploadAtlas();
       for(const s of vids){
         const v=s.v; if((vidDirty[s.i]||!v.requestVideoFrameCallback)&&v.readyState>=2&&v.videoWidth){
           vidDirty[s.i]=0; const vw=v.videoWidth, vh=v.videoHeight;

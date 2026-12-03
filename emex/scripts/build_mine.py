@@ -81,7 +81,11 @@ def build_atlas(tiles):
     raw = buf.getvalue()
     if not dst.exists() or dst.read_bytes() != raw:
         dst.write_bytes(raw)
-    return dict(u=url(dst), cols=cols, rows=rows, tw=TW, th=TH)
+    # the same grid at 30 x 40 per tile, inlined in the page as WebP: the first frame shows every picture without a request
+    LTW, LTH = 30, 40
+    lq = io.BytesIO(); sheet.resize((cols * LTW, rows * LTH), Image.LANCZOS).save(lq, 'WEBP', quality=60, method=6)
+    return dict(u=url(dst), cols=cols, rows=rows, tw=TW, th=TH, ltw=LTW, lth=LTH,
+                lq='data:image/webp;base64,' + base64.b64encode(lq.getvalue()).decode())
 
 
 def build_person_photo(name):
