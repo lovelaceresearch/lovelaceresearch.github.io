@@ -1,5 +1,5 @@
-// Opening: the same short intro for every student's video. They type the words, add their agent's 1:1 greeting,
-// arrange the boxes on the grid, and export a 1920 × 1080 MP4 with the greeting's sound. The design and the motion live in scene.js.
+// Opening: the same short intro for every student's video. They type the words, add their agent's greeting,
+// arrange the boxes on the grid, style the text, and export a 1920 × 1080 MP4 with the greeting's sound. The design and the motion live in scene.js.
 (() => {
 'use strict';
 UI.topBar('opening');
@@ -9,18 +9,29 @@ const FPS = 30, MBPS = 16, RATE = 48000;
 
 /* ---------- state ---------- */
 const FIELDS = ['title', 'line', 'by'];
-const SAMPLE = { title: 'Project title', line: 'One line about what your agent does.', by: 'Your name' };
+const SAMPLE = { title: 'Project title', line: 'One line about what your agent does.', by: 'Made by your name' };
 const KEY = 'opening-tool';
+const bg = { ...Scene.DEFAULT_BG };               // the background, as in Frame
 const boxes = structuredClone(Scene.DEFAULT_BOXES);   // the grid cells each part takes
+const styles = { title: {}, line: {}, by: {} };      // what a student has changed about each text; the rest is as Scene.TYPE has it
+let anim = 'reveal';                                   // how the words come in
+const TEXT_OK = {
+  fit: v => typeof v === 'boolean', size: v => v >= 1 && v <= 1000, weight: v => v >= 1 && v <= 1000, opacity: v => v >= 0 && v <= 100,
+  leading: v => v >= .5 && v <= 4, tracking: v => v >= -.5 && v <= 1,
+  halign: v => ['left', 'center', 'right'].includes(v), valign: v => ['top', 'middle', 'bottom'].includes(v), color: v => /^#[0-9a-f]{6}$/i.test(v)
+};
 const onGrid = (id, b) => b && [b.c, b.r, b.w, b.h].every(Number.isInteger) && b.c >= 0 && b.r >= 0 && b.w >= 1 && b.h >= 1
-  && b.c + b.w <= G.cols && b.r + b.h <= G.rows && (id !== 'agent' || (b.w === b.h && b.w >= 2));
+  && b.c + b.w <= G.cols && b.r + b.h <= G.rows;
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
   for (const k of FIELDS) if (typeof saved[k] === 'string') $(k).value = saved[k];
-  for (const id in boxes) if (onGrid(id, saved.boxes?.[id])) boxes[id] = saved.boxes[id];
+  if (saved.v === 2) for (const id in boxes) if (onGrid(id, saved.boxes?.[id])) boxes[id] = saved.boxes[id];   // v: the grid the boxes were placed on
   $('gridOn').checked = saved.grid === true;
+  if (Scene.ANIMS.includes(saved.anim)) anim = saved.anim;
+  for (const role in styles) for (const [k, v] of Object.entries(saved.styles?.[role] || {})) if (TEXT_OK[k]?.(v)) styles[role][k] = v;
+  if (saved.bg) for (const k in bg) if (typeof saved.bg[k] === typeof bg[k] && (k === 'type' ? ['solid', 'linear', 'radial'].includes(saved.bg[k]) : k === 'angle' || /^#[0-9a-f]{6}$/i.test(saved.bg[k]))) bg[k] = saved.bg[k];
 } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...Object.fromEntries(FIELDS.map(k => [k, $(k).value])), boxes, grid: $('gridOn').checked })); } catch (e) {} };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ v: 2, ...Object.fromEntries(FIELDS.map(k => [k, $(k).value])), boxes, bg, styles, anim, grid: $('gridOn').checked })); } catch (e) {} };
 
 const video = document.createElement('video');
 video.playsInline = true; video.preload = 'auto';
@@ -30,12 +41,12 @@ let exporting = false, cancel = false, result = null, exportInfo = null;
 
 const total = () => Scene.duration(src?.duration);
 // what is shown: in the preview an empty field shows a sample, in the export it is never empty (export waits for all of them)
-const content = (source, rotation = 0) => ({ ...Object.fromEntries(FIELDS.map(k => [k, $(k).value.trim() || SAMPLE[k]])), source, rotation, boxes, duration: total(), fontsAt });
-const REST = 4.5;        // a time at which everything has arrived: shown while nothing plays
+const content = (source, rotation = 0) => ({ ...Object.fromEntries(FIELDS.map(k => [k, $(k).value.trim() || SAMPLE[k]])), source, rotation, boxes, bg, styles, anim, duration: total(), fontsAt });
+const rest = () => Math.max(0, total() - T.exit - 0.3);   // a time at which everything has been typed: shown while nothing plays
 
 /* ---------- preview ---------- */
 const stage = $('stage'), board = $('board'), view = $('view'), vctx = view.getContext('2d', { alpha: false });
-let time = REST, playing = false, last = 0;
+let time = rest(), playing = false, last = 0;
 
 function layout() {
   const r = stage.getBoundingClientRect(), pad = Math.min(48, r.width * .04), foot = 56;
@@ -51,7 +62,7 @@ function draw() {
   const k = view.width / W;
   vctx.setTransform(k, 0, 0, k, 0, 0);
   Scene.draw(vctx, time, content(src && video.readyState >= 2 ? video : null));
-  place();
+  place(); syncText();
   $('scrub').value = time / total() * 1000; UI.fill($('scrub'));
   $('time').textContent = `${time.toFixed(1)} / ${total().toFixed(1)} s`;
 }
@@ -59,7 +70,7 @@ function draw() {
 // the video follows the timeline: it waits until its start, plays along, and holds its last frame
 function follow() {
   if (!src) return;
-  const at = time - T.clip, inside = at >= 0 && at < src.duration - 0.05;
+  const at = time, inside = at >= 0 && at < src.duration - 0.05;
   const target = Math.max(0, Math.min(at, src.duration - 0.05));
   if (playing && inside) {
     if (Math.abs(video.currentTime - target) > 0.2) video.currentTime = target;
@@ -81,7 +92,7 @@ function setPlaying(on) {
   follow();
 }
 function replay() { time = 0; if (src) video.currentTime = 0; setPlaying(true); }
-function togglePlay() { if (playing) setPlaying(false); else { if (time >= total() - 0.05 || time === REST) time = 0; setPlaying(true); } }
+function togglePlay() { if (playing) setPlaying(false); else { if (time >= total() - 0.05 || Math.abs(time - rest()) < 1e-6) time = 0; setPlaying(true); } }
 const showMute = () => { $('mute').textContent = video.muted ? 'Sound off' : 'Sound on'; $('mute').setAttribute('aria-pressed', String(!video.muted)); };
 
 (function tick(now) {
@@ -108,7 +119,6 @@ addEventListener('keydown', e => {
   e.preventDefault();
   const b = boxes[selected];
   if (!e.shiftKey) shape(selected, b, '', d[0], d[1]);
-  else if (selected === 'agent') shape(selected, b, 'se', d[0] || d[1], d[0] || d[1]);
   else shape(selected, b, 'se', d[0], d[1]);
 });
 
@@ -126,12 +136,13 @@ let selected = null;
 const boxEls = Object.fromEntries([...board.querySelectorAll('.box')].map(el => [el.dataset.box, el]));
 function place() {
   for (const [id, el] of Object.entries(boxEls)) {
-    const a = Scene.rect(boxes[id]);
+    const a = Scene.rect(boxes[id], id === 'agent');
     Object.assign(el.style, { left: `${a.x / W * 100}%`, top: `${a.y / H * 100}%`, width: `${a.w / W * 100}%`, height: `${a.h / H * 100}%` });
   }
 }
 function select(id) {
   selected = id;
+  if (id && id !== 'agent' && id !== activeText) { activeText = id; syncText(); }
   for (const [key, el] of Object.entries(boxEls)) el.classList.toggle('on', key === id);
 }
 // moves a box (no handle) or pulls its handle (n, s, e, w or a corner) by whole cells from where it started
@@ -139,15 +150,7 @@ function shape(id, from, handle, dc, dr) {
   const clip = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const b = { ...from };
   if (!handle) { b.c = clip(from.c + dc, 0, G.cols - from.w); b.r = clip(from.r + dr, 0, G.rows - from.h); }
-  else if (id === 'agent') {   // stays square: the opposite corner holds still
-    const east = handle.includes('e'), south = handle.includes('s');
-    const gx = east ? dc : -dc, gy = south ? dr : -dr;
-    const most = Math.min(east ? G.cols - from.c : from.c + from.w, south ? G.rows - from.r : from.r + from.h);
-    const n = clip(from.w + (Math.abs(gx) > Math.abs(gy) ? gx : gy), 2, most);
-    b.w = b.h = n;
-    if (!east) b.c = from.c + from.w - n;
-    if (!south) b.r = from.r + from.h - n;
-  } else {
+  else {
     if (handle.includes('e')) b.w = clip(from.w + dc, 1, G.cols - from.c);
     if (handle.includes('s')) b.h = clip(from.h + dr, 1, G.rows - from.r);
     if (handle.includes('w')) { b.c = clip(from.c + dc, 0, from.c + from.w - 1); b.w = from.c + from.w - b.c; }
@@ -159,7 +162,7 @@ function shape(id, from, handle, dc, dr) {
   edited();
 }
 // a change to the words or the layout: show the settled frame, and forget the last export
-function settle() { setPlaying(false); time = REST; follow(); }
+function settle() { setPlaying(false); time = rest(); follow(); }
 function edited() { save(); result = null; $('again').disabled = true; settle(); refresh(); draw(); }
 
 for (const [id, el] of Object.entries(boxEls)) {
@@ -172,9 +175,9 @@ for (const [id, el] of Object.entries(boxEls)) {
     e.preventDefault(); el.focus({ preventScroll: true }); settle(); select(id); draw();
     el.setPointerCapture(e.pointerId);
     const from = { ...boxes[id] }, handle = e.target.dataset.h || '', x0 = e.clientX, y0 = e.clientY;
-    const cell = G.unit * board.clientWidth / W;   // one grid step, on screen
+    const stepX = G.ux * board.clientWidth / W, stepY = G.uy * board.clientWidth / W;   // one grid step across and down, on screen
     board.classList.add('moving');
-    const move = ev => shape(id, from, handle, Math.round((ev.clientX - x0) / cell), Math.round((ev.clientY - y0) / cell));
+    const move = ev => shape(id, from, handle, Math.round((ev.clientX - x0) / stepX), Math.round((ev.clientY - y0) / stepY));
     const up = () => { board.classList.remove('moving'); for (const type of ['pointermove', 'pointerup', 'pointercancel']) el.removeEventListener(type, type === 'pointermove' ? move : up); };
     el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   });
@@ -186,24 +189,137 @@ $('reset').addEventListener('click', () => { Object.assign(boxes, structuredClon
 /* ---------- words ---------- */
 // Canvas text does not ask for a font by itself, so it is loaded for the characters in use (Latin and Hangul alike)
 async function loadFont() {
-  try { await document.fonts.load(`400 100px "Favorit Book"`, FIELDS.map(k => $(k).value).join(' ') + 'H한'); } catch (e) {}
+  const text = FIELDS.map(k => $(k).value).join(' ') + 'H한';
+  try { await Promise.all(['400', '600'].flatMap(w => [`${w} 100px "Pretendard"`, `${w} 100px "Student Font"`].map(f => document.fonts.load(f, text)))); } catch (e) {}
   fontsAt++; draw();
 }
+// the student's own font: used for all the words, with Pretendard behind it for any letter it does not have
+let ownFace = null;
+async function useFont(file) {
+  if (!file || exporting) return;
+  try {
+    const face = new FontFace('Student Font', await file.arrayBuffer(), { weight: '100 900' });
+    await face.load();
+    if (ownFace) document.fonts.delete(ownFace);
+    document.fonts.add(face); ownFace = face;
+    $('fontName').textContent = file.name; $('fontClear').hidden = false;
+    result = null; $('again').disabled = true;
+    await loadFont();
+  } catch (e) { UI.toast('That is not a font this browser can use'); }
+}
+function clearFont() {
+  if (ownFace) document.fonts.delete(ownFace);
+  ownFace = null; $('fontName').textContent = 'Pretendard'; $('fontClear').hidden = true;
+  result = null; $('again').disabled = true; fontsAt++; draw();
+}
+/* ---------- the text: what a student can change about each (as in Figma) ---------- */
+let activeText = 'title';
+const clampTo = (v, el) => Math.max(+el.min, Math.min(+el.max, v));
+function setStyle(key, value) { if (value == null) delete styles[activeText][key]; else styles[activeText][key] = value; edited(); }
+UI.segment($('textRole'), v => { activeText = v; select(v); settle(); draw(); });
+UI.segment($('halign'), v => setStyle('halign', v));
+UI.segment($('valign'), v => setStyle('valign', v));
+$('tFit').addEventListener('change', () => {
+  if ($('tFit').checked) setStyle('fit', true);
+  else { styles[activeText].size = Scene.sizes()[activeText]; setStyle('fit', false); }   // keeps the size it has now
+});
+// a number: typed, or dragged by its label (Shift: ten at a time)
+function number(id, toStyle, set) {
+  const el = $(id), label = el.parentElement.querySelector('span');
+  el.addEventListener('input', () => { if (el.value !== '' && !isNaN(+el.value)) set(toStyle(clampTo(+el.value, el))); });
+  label.addEventListener('pointerdown', e => {
+    if (el.disabled) return;
+    e.preventDefault(); label.setPointerCapture(e.pointerId);
+    const x0 = e.clientX, v0 = +el.value || 0, step = +el.step || 1;
+    const move = ev => { el.value = clampTo(v0 + Math.round((ev.clientX - x0) * (ev.shiftKey ? 10 : 1)) * step, el); el.dispatchEvent(new Event('input')); };
+    const up = () => { for (const t of ['pointermove', 'pointerup', 'pointercancel']) label.removeEventListener(t, t === 'pointermove' ? move : up); };
+    label.addEventListener('pointermove', move); label.addEventListener('pointerup', up); label.addEventListener('pointercancel', up);
+  });
+}
+number('tSize', v => v, v => { styles[activeText].size = v; setStyle('fit', false); });
+number('tOpacity', v => v, v => setStyle('opacity', v));
+number('tLeading', v => v / 100, v => setStyle('leading', v));
+number('tTracking', v => v / 100, v => setStyle('tracking', v));
+$('tWeight').addEventListener('input', () => setStyle('weight', +$('tWeight').value));
+$('tColorP').addEventListener('input', () => setStyle('color', $('tColorP').value));
+$('tColor').addEventListener('input', () => {
+  let v = $('tColor').value.trim();
+  if (!v.startsWith('#')) v = `#${v}`;
+  if (/^#[0-9a-f]{3}$/i.test(v)) v = `#${[...v.slice(1)].map(c => c + c).join('')}`;
+  if (/^#[0-9a-f]{6}$/i.test(v)) setStyle('color', v.toLowerCase());
+});
+$('tColor').addEventListener('change', () => syncText());
+$('tColorAuto').addEventListener('click', () => setStyle('color', null));
+$('textReset').addEventListener('click', () => { styles[activeText] = {}; edited(); });
+function syncText() {
+  const role = activeText, s = Scene.styleOf(role, { styles, bg }), fit = s.fit !== false, now = document.activeElement;
+  UI.choose($('textRole'), role); UI.choose($('halign'), s.halign); UI.choose($('valign'), s.valign);
+  const put = (id, v) => { if (now !== $(id)) $(id).value = v; };
+  $('tFit').checked = fit;
+  put('tSize', Math.round(fit ? Scene.sizes()[role] ?? s.size : s.size));
+  put('tOpacity', Math.round(s.opacity)); put('tLeading', Math.round(s.leading * 100)); put('tTracking', Math.round(s.tracking * 1000) / 10);
+  $('tWeight').value = s.weight; $('tWeightOut').textContent = Math.round(s.weight); UI.fill($('tWeight'));
+  const color = Scene.colorOf(role, { styles, bg });
+  $('tColorP').value = color; put('tColor', color.toUpperCase());
+  $('tColorAuto').disabled = styles[role].color == null || exporting;
+  $('textReset').disabled = !Object.keys(styles[role]).length || exporting;
+}
+
+/* ---------- how the words come in ---------- */
+const ANIM_NOTES = {
+  reveal: 'Each line rises out of a mask and settles (GSAP expo.out).',
+  skew: 'Words rise out of a mask, skewed, and straighten (GSAP power4.out).',
+  scramble: 'Random characters settle, letter by letter, into the words.'
+};
+UI.segment($('anim'), v => { anim = v; save(); result = null; $('again').disabled = true; $('animNote').textContent = ANIM_NOTES[v]; replay(); });
+$('replayAnim').addEventListener('click', replay);
+UI.choose($('anim'), anim); $('animNote').textContent = ANIM_NOTES[anim];
+
+/* ---------- the background (the same controls as Frame) ---------- */
+function color(key) {   // the swatch and the hex stay in step
+  const pick = $(`${key}p`), hex = $(key);
+  pick.addEventListener('input', () => { bg[key] = pick.value; hex.value = pick.value.toUpperCase(); edited(); });
+  hex.addEventListener('input', () => {
+    let v = hex.value.trim();
+    if (!v.startsWith('#')) v = `#${v}`;
+    if (/^#[0-9a-f]{3}$/i.test(v)) v = `#${[...v.slice(1)].map(c => c + c).join('')}`;
+    if (/^#[0-9a-f]{6}$/i.test(v)) { bg[key] = v.toLowerCase(); pick.value = bg[key]; edited(); }
+  });
+  hex.addEventListener('change', syncBg);
+}
+color('c1'); color('c2');
+UI.segment($('bgType'), v => { bg.type = v; edited(); });
+$('angle').addEventListener('input', () => { bg.angle = +$('angle').value; edited(); });
+$('swap').addEventListener('click', () => { [bg.c1, bg.c2] = [bg.c2, bg.c1]; edited(); });
+function syncBg() {
+  for (const key of ['c1', 'c2']) { $(`${key}p`).value = bg[key]; if (document.activeElement !== $(key)) $(key).value = bg[key].toUpperCase(); }
+  $('angle').value = bg.angle; $('angleOut').textContent = `${bg.angle}°`; UI.fill($('angle'));
+  UI.choose($('bgType'), bg.type);
+  document.querySelectorAll('.grad').forEach(el => { el.hidden = bg.type === 'solid'; });
+  document.querySelectorAll('.lin').forEach(el => { el.hidden = bg.type !== 'linear'; });
+  $('swap').disabled = bg.type === 'solid' || exporting;
+}
+
+$('fontPick').addEventListener('click', () => $('fontFile').click());
+$('fontFile').addEventListener('change', () => { useFont($('fontFile').files[0]); $('fontFile').value = ''; });
+$('fontClear').addEventListener('click', clearFont);
 FIELDS.forEach(k => $(k).addEventListener('input', edited));
 
 /* ---------- the panel ---------- */
 function refresh() {
-  const missing = [[!src, 'agent video'], [!$('title').value.trim(), 'title'], [!$('line').value.trim(), 'one-liner'], [!$('by').value.trim(), 'maker']].filter(([m]) => m).map(([, n]) => n);
+  syncBg();
+  const missing = [[!src, 'agent video'], [!$('title').value.trim(), 'title'], [!$('line').value.trim(), 'one-liner'], [!$('by').value.trim(), 'credit']].filter(([m]) => m).map(([, n]) => n);
   $('export').disabled = !exporting && missing.length > 0;
   $('missing').hidden = !missing.length;
   $('missing').textContent = `Still needed: ${missing.join(', ')}.`;
   $('output').textContent = `${W} × ${H} · ${FPS} fps · ${total().toFixed(1)} s`;
   const info = $('clipInfo');
   info.classList.remove('warn');
-  if (!src) { info.textContent = 'A short square clip of your agent saying hello, about 3–8 seconds. Its sound is kept.'; return; }
+  if (!src) { info.textContent = 'A short clip of your agent saying hello, about 3–8 seconds. Square is best. Its sound is kept.'; return; }
   const notes = [`${src.width} × ${src.height} · ${src.duration.toFixed(1)} s · ${src.audio ? 'with sound' : 'no sound'}`];
-  if (Math.abs(src.width / src.height - 1) > 0.01) { notes.push('Not square, so the sides are cropped.'); info.classList.add('warn'); }
-  if (src.duration > T.max - T.clip - T.tail + 0.05) { notes.push(`Too long: only the first ${(T.max - T.clip - T.exit).toFixed(0)} seconds are used.`); info.classList.add('warn'); }
+  const a = Scene.rect(boxes.agent, true);
+  if (Math.abs(src.width / src.height - a.w / a.h) > 0.01) notes.push('It fills its box, so the edges are cropped; keep your agent in the middle.');
+  if (src.duration > T.max - T.tail + 0.05) { notes.push(`Too long: only the first ${(T.max - T.exit).toFixed(0)} seconds are used.`); info.classList.add('warn'); }
   info.textContent = notes.join('. ').replaceAll('..', '.');
 }
 
@@ -245,7 +361,7 @@ function clear() {
   loading++; setPlaying(false);
   video.removeAttribute('src'); video.load();
   if (src) URL.revokeObjectURL(src.url);
-  src = null; result = null; time = REST;
+  src = null; result = null; time = rest();
   $('invite').hidden = false; $('fileName').hidden = true; $('clear').hidden = true; $('pick').classList.add('primary');
   $('again').disabled = true; $('status').hidden = true;
   refresh(); draw();
@@ -284,7 +400,7 @@ async function soundtrack(seconds) {
     gain.gain.setValueAtTime(1, Math.max(0, seconds - T.exit));
     gain.gain.linearRampToValueAtTime(0, seconds);
     node.connect(gain).connect(ctx.destination);
-    node.start(T.clip);
+    node.start(0);
   }
   return ctx.startRendering();
 }
@@ -320,7 +436,13 @@ async function frameSource() {
 }
 
 const status = text => { $('status').hidden = false; $('status').textContent = text; };
-const lock = on => { ['title', 'line', 'by', 'pick', 'clear', 'play', 'replay', 'scrub', 'reset'].forEach(id => { $(id).disabled = on; }); if (on) select(null); board.classList.toggle('locked', on); };
+const lock = on => {   // nothing changes while the video is made
+  for (const id of ['play', 'replay', 'scrub']) $(id).disabled = on;
+  document.querySelectorAll('.panel :is(input, textarea, button):not(.dock *)').forEach(el => { el.disabled = on; });
+  if (on) select(null);
+  board.classList.toggle('locked', on);
+  if (!on) { syncBg(); syncText(); }
+};
 
 async function exportVideo() {
   if (!src || exporting) return;
@@ -363,7 +485,7 @@ async function exportVideo() {
       if (cancel) throw new Error('cancelled');
       if (err) throw err;
       const t = i / FPS;
-      const picture = await source.frameAt(Math.max(0, Math.min(t - T.clip + 0.002, src.duration - 0.001)));
+      const picture = await source.frameAt(Math.max(0, Math.min(t + 0.002, src.duration - 0.001)));
       Scene.draw(ctx, t, content(picture, source.rotation));
       const at = { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) };
       let frame;
@@ -399,7 +521,7 @@ async function exportVideo() {
     source?.close();
     exporting = false; lock(false);
     $('progress').hidden = true; $('exportText').textContent = 'Export MP4';
-    time = REST; follow(); refresh(); draw();
+    time = rest(); follow(); refresh(); draw();
   }
 }
 function download() {

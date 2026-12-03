@@ -8,6 +8,8 @@
 <link rel="icon" href="/favicon-32x32.png" sizes="32x32">
 <link rel="stylesheet" href="/tools/ui.css">
 <style>
+/* the video's face; the words are drawn on a canvas, so it is loaded here and asked for by name */
+@font-face{font-family:"Pretendard";src:url("/tools/opening/fonts/PretendardVariable.woff2") format("woff2");font-weight:45 920;font-display:swap}
 /* the screen sits in the stage (shared, ui.css), the transport floats along its foot; the controls are the shared panel */
 .stage{transition:box-shadow var(--base),background-color var(--base)}
 body.dragging .stage{box-shadow:inset 0 0 0 1px var(--accent);background:var(--surface-1)}
@@ -46,6 +48,16 @@ input[type=file]{display:none}
 .transport input[type=range]{flex:1;min-width:0;height:100%}
 .transport output{flex:none;padding-right:var(--s2);color:var(--text-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 
+/* which text is being set: a row of tabs (not another row of pills), so it reads as a choice of subject, not of setting */
+.tabs{display:flex;gap:var(--s6);box-shadow:inset 0 -1px 0 var(--line)}
+.tabs button{all:unset;cursor:pointer;padding:var(--s1) 0 var(--s2);margin-bottom:-1px;color:var(--text-muted);box-shadow:inset 0 -1px 0 transparent;transition:color var(--fast),box-shadow var(--fast)}
+.tabs button:hover{color:var(--text-primary)}
+.tabs button[aria-pressed=true]{color:var(--text-primary);box-shadow:inset 0 -1px 0 var(--text-primary)}
+.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* alignment: the horizontal three and the vertical three side by side, as pictures */
+.aligns{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.aligns .seg button{justify-content:center;padding:0}
+
 textarea.text{display:block;height:auto;resize:none;padding:var(--s2) var(--s3);border-radius:var(--r2);font:inherit;color:inherit}
 .note.warn{color:var(--warn)}
 .file-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -66,7 +78,7 @@ textarea.text{display:block;height:auto;resize:none;padding:var(--s2) var(--s3);
     <div class="box" data-box="agent" tabindex="0" role="group" aria-label="Agent video box"></div>
     <div class="box" data-box="title" tabindex="0" role="group" aria-label="Title box"></div>
     <div class="box" data-box="line" tabindex="0" role="group" aria-label="One-liner box"></div>
-    <div class="box" data-box="by" tabindex="0" role="group" aria-label="Maker box"></div>
+    <div class="box" data-box="by" tabindex="0" role="group" aria-label="Credit box"></div>
   </div>
   <div class="blk transport float" id="transport">
     <button type="button" id="play" aria-label="Play" title="Play / pause (Space)">▶</button>
@@ -82,18 +94,70 @@ textarea.text{display:block;height:auto;resize:none;padding:var(--s2) var(--s3);
     <h2>Words</h2>
     <label class="field"><span>Title</span><textarea class="text" id="title" rows="2" maxlength="60" placeholder="Project title"></textarea></label>
     <label class="field"><span>One-liner</span><textarea class="text" id="line" rows="3" maxlength="120" placeholder="One line about what your agent does."></textarea></label>
-    <label class="field"><span>Made by</span><input type="text" class="text" id="by" maxlength="50" placeholder="Your name" autocomplete="off"></label>
-    <p class="note">Text is sized to fit its box. Press Enter in the title to choose where it breaks.</p>
+    <label class="field"><span>Credit</span><input type="text" class="text" id="by" maxlength="50" placeholder="Made by your name" autocomplete="off"></label>
+    <p class="note">Press Enter in the title to choose where it breaks.</p>
+  </section>
+
+  <section class="card">
+    <div class="heading"><h2>Animation</h2><button class="mini" id="replayAnim" title="Play from the start">Play</button></div>
+    <div class="seg three" id="anim" role="group" aria-label="How the words come in">
+      <button type="button" data-value="reveal">Reveal</button><button type="button" data-value="skew">Skew</button><button type="button" data-value="scramble">Scramble</button>
+    </div>
+    <p class="note" id="animNote"></p>
+  </section>
+
+  <section class="card">
+    <div class="heading"><h2>Text</h2><button class="mini" id="textReset" title="Back to the starting look of this text">Reset</button></div>
+    <div class="tabs" id="textRole" role="group" aria-label="Which text">
+      <button type="button" data-value="title">Title</button><button type="button" data-value="line">One-liner</button><button type="button" data-value="by">Credit</button>
+    </div>
+    <div class="aligns">
+      <div class="seg three" id="halign" role="group" aria-label="Horizontal alignment">
+        <button type="button" data-value="left" aria-label="Align left" title="Align left"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 3h12M2 8h7M2 13h10"/></svg></button><button type="button" data-value="center" aria-label="Align centre" title="Align centre"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 3h12M4.5 8h7M3 13h10"/></svg></button><button type="button" data-value="right" aria-label="Align right" title="Align right"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 3h12M7 8h7M4 13h10"/></svg></button>
+      </div>
+      <div class="seg three" id="valign" role="group" aria-label="Vertical alignment">
+        <button type="button" data-value="top" aria-label="Align to the top" title="Align to the top"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 2.5h12M5 5.5v8M11 5.5v5"/></svg></button><button type="button" data-value="middle" aria-label="Align to the middle" title="Align to the middle"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 8h12M5 3v10M11 5v6"/></svg></button><button type="button" data-value="bottom" aria-label="Align to the bottom" title="Align to the bottom"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 13.5h12M5 2.5v8M11 5.5v5"/></svg></button>
+      </div>
+    </div>
+    <label class="switch"><span>Fit size to its box</span><input type="checkbox" id="tFit"></label>
+    <div class="nums">
+      <label class="num"><span>Size</span><input type="number" id="tSize" min="8" max="600" step="1" aria-label="Font size, px"></label>
+      <label class="num"><span>Opacity</span><input type="number" id="tOpacity" min="0" max="100" step="1" aria-label="Opacity, %"></label>
+      <label class="num"><span>Line</span><input type="number" id="tLeading" min="60" max="300" step="1" aria-label="Line height, %"></label>
+      <label class="num"><span>Space</span><input type="number" id="tTracking" min="-20" max="50" step="0.5" aria-label="Letter spacing, %"></label>
+    </div>
+    <div class="field"><label class="row" for="tWeight"><span>Weight</span><output id="tWeightOut"></output></label><input type="range" id="tWeight" min="100" max="900" step="50"></div>
+    <div class="row"><label class="color" style="flex:1"><input type="color" id="tColorP" aria-label="Text colour"><input class="hex" id="tColor" maxlength="7" spellcheck="false" aria-label="Text colour, hex"><span>Colour</span></label><button class="mini" id="tColorAuto" title="Follow the background again">Auto</button></div>
+    <p class="note">Pick a text here or on the screen. Size follows the box until you set it yourself.</p>
+  </section>
+
+  <section class="card">
+    <div class="heading"><h2>Font</h2><button class="mini quiet" id="fontClear" hidden>Use Pretendard</button></div>
+    <p class="note file-name" id="fontName">Pretendard</p>
+    <button class="btn" id="fontPick">Upload font <span aria-hidden="true">↗</span></button>
+    <input type="file" id="fontFile" accept=".woff2,.woff,.ttf,.otf,font/*">
+    <p class="note">WOFF2, WOFF, TTF or OTF. It is used for all the words; letters it lacks come from Pretendard. A font with a weight axis follows the Weight slider. Stays on this device, and is gone when the page is reloaded.</p>
+  </section>
+
+  <section class="card">
+    <div class="heading"><h2>Background</h2><button class="mini" id="swap" title="Swap the two colours">Swap</button></div>
+    <div class="seg three" id="bgType" role="group" aria-label="Background">
+      <button type="button" data-value="solid">Solid</button><button type="button" data-value="linear">Linear</button><button type="button" data-value="radial">Radial</button>
+    </div>
+    <label class="color"><input type="color" id="c1p" aria-label="First colour"><input class="hex" id="c1" maxlength="7" spellcheck="false" aria-label="First colour, hex"><span class="grad">Start</span></label>
+    <label class="color grad"><input type="color" id="c2p" aria-label="Second colour"><input class="hex" id="c2" maxlength="7" spellcheck="false" aria-label="Second colour, hex"><span>End</span></label>
+    <div class="field lin"><label class="row" for="angle"><span>Angle</span><output id="angleOut"></output></label><input type="range" id="angle" min="0" max="360" step="1"></div>
+    <p class="note">The words turn light on a dark background.</p>
   </section>
 
   <section class="card">
     <div class="heading"><h2>Layout</h2><button class="mini" id="reset" title="Back to the starting layout">Reset</button></div>
     <label class="switch"><span>Show grid · 12 columns (G)</span><input type="checkbox" id="gridOn"></label>
-    <p class="note">Drag a box on the screen to move it, its handles to resize it; both snap to the grid. Arrow keys move the selected box, Shift + arrows resize it.</p>
+    <p class="note">Drag a box on the screen to move it, its handles to resize it; both snap to the grid. The picture runs out to the edge when it touches the grid's edge. Arrow keys move the selected box, Shift + arrows resize it.</p>
   </section>
 
   <section class="card">
-    <div class="heading"><h2>Agent video · 1:1</h2><button class="mini quiet" id="clear" hidden>Clear</button></div>
+    <div class="heading"><h2>Agent video</h2><button class="mini quiet" id="clear" hidden>Clear</button></div>
     <div class="drop" id="invite">
       <p>Drop your agent saying hello</p>
       <p class="note">MP4, MOV or WebM. Everything stays on this device.</p>
@@ -120,6 +184,8 @@ textarea.text{display:block;height:auto;resize:none;padding:var(--s2) var(--s3);
 <script src="/tools/frame/mp4-muxer.js"></script>
 <script src="/tools/frame/mp4-source.js"></script>
 <script src="/tools/frame/yuv-gl.js"></script>
+<script src="/tools/opening/vendor/gsap.min.js"></script>
+<script src="/tools/opening/vendor/SplitText.min.js"></script>
 <script src="/tools/opening/scene.js"></script>
 <script src="/tools/opening/app.js"></script>
 </body>

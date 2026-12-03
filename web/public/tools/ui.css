@@ -97,6 +97,29 @@ input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:2
 .seg button:disabled{opacity:.4;cursor:default}
 .seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
+/* a colour: its swatch opens the picker, the hex can be typed */
+.color{display:flex;align-items:center;gap:var(--s2);height:var(--ctl);padding:0 var(--s3) 0 var(--s1);border-radius:var(--r-pill);box-shadow:inset 0 0 0 1px var(--line)}
+.color:focus-within{box-shadow:inset 0 0 0 1px var(--accent)}
+.color input[type=color]{flex:none;width:var(--s6);height:var(--s6);padding:0;border:none;border-radius:50%;background:none;cursor:pointer;-webkit-appearance:none;appearance:none}
+.color input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.color input[type=color]::-webkit-color-swatch{border:none;border-radius:50%;box-shadow:inset 0 0 0 1px #0000001a}
+.color input[type=color]::-moz-color-swatch{border:none;border-radius:50%}
+.color .hex{flex:1;min-width:0;height:100%;border:none;background:transparent;outline:none;text-transform:uppercase}
+.color span{color:var(--text-muted)}
+
+.seg.three{display:grid;grid-template-columns:repeat(3,1fr)}
+.seg.three button{padding:0 var(--s2)}
+
+/* a number with a label you can drag sideways to change it (as in Figma) */
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
+.num{display:flex;align-items:center;height:var(--ctl);border-radius:var(--r-pill);box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow var(--fast)}
+.num:hover{box-shadow:inset 0 0 0 1px var(--line-strong)}
+.num:focus-within{box-shadow:inset 0 0 0 1px var(--accent)}
+.num span{flex:none;align-self:stretch;display:flex;align-items:center;justify-content:center;min-width:var(--s8);padding:0 var(--s1) 0 var(--s1);color:var(--text-muted);cursor:ew-resize;user-select:none;touch-action:none}
+.num input{flex:1;min-width:0;width:100%;height:100%;padding:0 var(--s3) 0 0;border:none;background:transparent;outline:none;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.num input::-webkit-inner-spin-button,.num input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.num:has(:disabled){opacity:.4}
+
 /* where a picture is dropped or chosen */
 .drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s3);padding:var(--s4);border-radius:var(--r-surface);box-shadow:inset 0 0 0 1px var(--line);text-align:center;transition:box-shadow var(--base),background-color var(--base)}
 .drop p{margin:0}
