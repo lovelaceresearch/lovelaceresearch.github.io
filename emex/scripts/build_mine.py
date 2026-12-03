@@ -27,7 +27,7 @@ E = json.loads((EMEX / 'mine/embeddings.json').read_text())
 N = len(P)
 assert E['slugs'] == [p['slug'] for p in P], 'embeddings are for a different list of projects: run them again'
 
-TW, TH = 180, 240   # 3:4 thumbnail tile dimensions (2x Retina at 2x zoom)
+TW, TH = 360, 480   # 3:4 thumbnail tile dimensions (a phone at 3x shows a tile at up to ~180 x 240 points, and a card is larger)
 MEDIA = {}
 VIMEO_CACHE = EMEX / 'mine/vimeo.json'
 VC = json.loads(VIMEO_CACHE.read_text()) if VIMEO_CACHE.exists() else {}
@@ -64,7 +64,7 @@ def build_thumb(p):
     im = None
     if not dst.exists() or dst.stat().st_mtime < still.stat().st_mtime:
         im = crop34(Image.open(still))
-        im.save(dst, 'AVIF', quality=74, speed=4)
+        im.save(dst, 'AVIF', quality=82, speed=4)
     return dst, (im if im is not None else Image.open(dst).convert('RGB'))
 
 
@@ -77,7 +77,7 @@ def build_atlas(tiles):
     dst = THUMBS / 'atlas.avif'
     # Rewrite only when content changes so mtime/hash stay stable
     buf = io.BytesIO()
-    sheet.save(buf, 'AVIF', quality=64, speed=4)
+    sheet.save(buf, 'AVIF', quality=74, speed=4)
     raw = buf.getvalue()
     if not dst.exists() or dst.read_bytes() != raw:
         dst.write_bytes(raw)
