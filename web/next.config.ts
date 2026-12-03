@@ -35,7 +35,7 @@ const nextConfig: NextConfig = {
     // emex's pictures, films, fonts and data files are always asked for with ?v=<content hash> (emex/scripts/build_mine.py), so a
     // browser and Vercel's CDN may keep them for good: a returning visitor downloads nothing and revalidates nothing.
     // (The page itself keeps Next's default and is checked on every visit, so a new build shows at once.)
-    ...['/emex/img/:path*', '/emex/video/:path*', '/emex/:file(.*\\.bin)', '/fonts/:path*'].map((source) => ({ source, headers: IMMUTABLE }))
+    ...['/emex/img/:path*', '/emex/thumb/:path*', '/emex/video/:path*', '/emex/:file(.*\\.bin)', '/fonts/:path*'].map((source) => ({ source, headers: IMMUTABLE }))
   ]
 };
 

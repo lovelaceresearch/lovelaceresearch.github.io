@@ -1,19 +1,16 @@
 #!/usr/bin/env python3
 """Build the site from our own projects: mine/projects.json + mine/embeddings.json -> mine/data.json,
-web/public/emex/index.html and web/emex-slugs.json.      Run from anywhere:  python3 emex/scripts/build_mine.py
+web/public/emex/index.html, web/public/emex/thumb/*.avif (atlas + stills) and web/emex-slugs.json.
+Run from anywhere:  python3 emex/scripts/build_mine.py
 
-Needs numpy and Pillow only. The UMAP layouts are a small numpy version of UMAP (fine for a few dozen projects);
-build_data.py, the original pipeline, uses umap-learn.
-Embeddings come from onnx-community/embeddinggemma-2-ONNX (q4, text + vision), run in the browser:
-text "title: T | text: S", image = the thumbnail at 768 px, combined = that text followed by the image. S is the summary
-followed by the body (subheadings kept as short sentences); the model reads long texts whole (the essay is about 1 900 tokens).
-
-Besides the page it writes two files the page fetches when it is idle (both depend on the projects, so rebuild them together):
-  web/public/emex/basis.bin    each space's PCA axes (768-d) and mean, float32: places a model-embedded phrase, draws a vector
-  web/public/emex/lexicon.bin  every word in emex/lexicon.npz (scripts/build_lexicon.py) projected onto every space's axes, int8:
-                               single-word searches need no model in the browser
+Outputs:
+  web/public/emex/index.html         lean main page (single combined space, compact JSON, preloaded atlas)
+  web/public/emex/thumb/atlas.avif   packed 3:4 thumbnail atlas for WebGL2 + 2D canvas (1 immutable fetch)
+  web/public/emex/thumb/<slug>.avif  per-project 3:4 AVIF thumbnails for cards/tables/axes (immutable)
+  web/public/emex/basis.bin          combined space PCA axes (ncomp x 768) + mean (768), float32
+  web/public/emex/lexicon.bin        ~29k English words projected onto combined PCA axes, int8
 """
-import base64, hashlib, io, json, re, shutil, struct, subprocess, urllib.parse, urllib.request
+import base64, hashlib, io, json, math, re, shutil, struct, subprocess, urllib.parse, urllib.request
 from pathlib import Path
 
 import numpy as np
@@ -21,78 +18,16 @@ from PIL import Image
 
 EMEX = Path(__file__).resolve().parents[1]
 WEB = EMEX.parent / 'web'
+PUB = WEB / 'public'
+THUMBS = PUB / 'emex/thumb'
+THUMBS.mkdir(parents=True, exist_ok=True)
+
 P = json.loads((EMEX / 'mine/projects.json').read_text())
 E = json.loads((EMEX / 'mine/embeddings.json').read_text())
 N = len(P)
 assert E['slugs'] == [p['slug'] for p in P], 'embeddings are for a different list of projects: run them again'
 
-
-def thumb(p, w=220):
-    # a project whose thumbnail is its film shows a frame of it wherever the picture has to stand still
-    still = WEB / 'public' / p['video']['poster'].lstrip('/') if p.get('thumbVideo') else WEB / f"public/emex/img/{p['slug']}.avif"
-    im = Image.open(still).convert('RGB')
-    cw = min(im.width, im.height * 3 // 4)   # the map's tile is 3 : 4: a wider picture or film keeps its middle
-    im = im.crop(((im.width - cw) // 2, 0, (im.width + cw) // 2, im.height))
-    im.thumbnail((w, w * 2), Image.LANCZOS)
-    buf = io.BytesIO()
-    im.save(buf, 'JPEG', quality=80, optimize=True)
-    return 'data:image/jpeg;base64,' + base64.b64encode(buf.getvalue()).decode()
-
-
-def umap_layout(X, init, n_neighbors=8, a=0.992, b=1.112, epochs=500):
-    """UMAP's graph and loss, optimised full-batch from a given start (a, b: min_dist 0.3)."""
-    n = len(X)
-    D = np.linalg.norm(X[:, None] - X[None], axis=2)
-    k = min(n_neighbors, n - 1)
-    W = np.zeros((n, n))
-    for i in range(n):
-        nb = np.argsort(D[i])[1:k + 1]
-        d = D[i, nb]
-        rho, lo, hi = d.min(), 1e-6, 1e3
-        for _ in range(64):
-            s = (lo + hi) / 2
-            if np.exp(-np.maximum(d - rho, 0) / s).sum() > np.log2(k):
-                hi = s
-            else:
-                lo = s
-        W[i, nb] = np.exp(-np.maximum(d - rho, 0) / s)
-    W = W + W.T - W * W.T
-    Y = init.copy()
-    for t in range(epochs):
-        diff = Y[:, None] - Y[None]
-        d2 = (diff ** 2).sum(2) + np.eye(n)
-        q = 1 / (1 + a * d2 ** b)
-        pull = -2 * a * b * d2 ** (b - 1) * q * W
-        push = 2 * b / (d2 + 1e-3) * q * (1 - W) * (2 * k / n)
-        coef = pull + push
-        np.fill_diagonal(coef, 0)
-        grad = (coef[:, :, None] * diff).sum(1)
-        Y += 0.12 * (1 - t / epochs) * np.clip(grad, -4, 4)
-    return Y
-
-
-def align(Y, ref):
-    """Rotate / mirror Y onto ref (both centred), so a project stays near where it was for the neighbouring k."""
-    U, _, Vt = np.linalg.svd(Y.T @ ref)
-    return Y @ (U @ Vt)
-
-
-def map_video(src):
-    """The map draws a film as a 3 : 4 thumbnail, at most ~400 device px wide: a 420 × 560 copy (cropped as the map crops it)
-    looks the same there and is a twentieth of the bytes and of the decoding. Needs ffmpeg; without it the full film is used."""
-    full = WEB / 'public' / src.lstrip('/'); small = full.with_suffix('.map.mp4')
-    if not small.exists() or small.stat().st_mtime < full.stat().st_mtime:
-        if not shutil.which('ffmpeg'):
-            print('no ffmpeg: the map plays the full film', src); return src
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', full, '-an', '-vf',
-                        "crop='min(iw,ih*3/4)':'min(ih,iw*4/3)',scale=420:560:flags=lanczos,format=yuv420p",
-                        '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'veryslow', '-crf', '20', '-movflags', '+faststart', small], check=True)
-    return url(small)
-
-
-# ---- media index: everything a picture or film needs before it loads, so the page can reserve its space, show a soft 16 px
-# preview at once, pick the smallest copy that is sharp on the visitor's screen, and cache every file for good (?v=content hash)
-PUB = WEB / 'public'
+TW, TH = 180, 240   # 3:4 thumbnail tile dimensions (2x Retina at 2x zoom)
 MEDIA = {}
 VIMEO_CACHE = EMEX / 'mine/vimeo.json'
 VC = json.loads(VIMEO_CACHE.read_text()) if VIMEO_CACHE.exists() else {}
@@ -100,7 +35,6 @@ UA = {'User-Agent': 'Mozilla/5.0 (compatible; site-build)'}
 
 
 def fetch(u):
-    """GET a URL (Python's own certificate store is missing on some installs: curl, which uses the system's, is the fallback)."""
     try: return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=20).read()
     except Exception: return subprocess.run(['curl', '-sfL', '-A', UA['User-Agent'], u], check=True, capture_output=True, timeout=30).stdout
 
@@ -113,26 +47,127 @@ def url(f):
     return f"/{f.relative_to(PUB)}?v={ver(f)}"
 
 
-def lqip(im):
-    """16 px wide WebP inside an SVG that blurs it (as Next.js does): smooth, ~0.5 KB, needs nothing to load."""
-    im = im.convert('RGB'); w = 16; h = max(1, round(im.height * w / im.width))
-    b = io.BytesIO(); im.resize((w, h), Image.LANCZOS).save(b, 'WEBP', quality=45)
-    svg = (f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {w} {h}' preserveAspectRatio='none'>"
-           "<filter id='b' color-interpolation-filters='sRGB'><feGaussianBlur stdDeviation='.9'/>"
-           "<feComponentTransfer><feFuncA type='discrete' tableValues='1 1'/></feComponentTransfer></filter>"
-           f"<image width='{w}' height='{h}' preserveAspectRatio='none' filter='url(#b)' href='data:image/webp;base64,{base64.b64encode(b.getvalue()).decode()}'/></svg>")
-    return 'data:image/svg+xml,' + urllib.parse.quote(svg, safe='')   # fully escaped: usable as url(...) inside a style attribute
-
-
 def ff(*args):
     subprocess.run(['ffmpeg', '-v', 'error', '-y', *map(str, args)], check=True)
+
+
+def crop34(im):
+    im = im.convert('RGB')
+    cw = min(im.width, im.height * 3 // 4)
+    im = im.crop(((im.width - cw) // 2, 0, (im.width + cw) // 2, im.height))
+    return im.resize((TW, TH), Image.LANCZOS)
+
+
+def build_thumb(p):
+    still = PUB / p['video']['poster'].lstrip('/') if p.get('thumbVideo') else PUB / f"emex/img/{p['slug']}.avif"
+    dst = THUMBS / f"{p['slug']}.avif"
+    im = None
+    if not dst.exists() or dst.stat().st_mtime < still.stat().st_mtime:
+        im = crop34(Image.open(still))
+        im.save(dst, 'AVIF', quality=74, speed=4)
+    return dst, (im if im is not None else Image.open(dst).convert('RGB'))
+
+
+def build_atlas(tiles):
+    cols = math.ceil(math.sqrt(len(tiles)))
+    rows = math.ceil(len(tiles) / cols)
+    sheet = Image.new('RGB', (cols * TW, rows * TH))
+    for i, im in enumerate(tiles):
+        sheet.paste(im.resize((TW, TH), Image.LANCZOS) if im.size != (TW, TH) else im, ((i % cols) * TW, (i // cols) * TH))
+    dst = THUMBS / 'atlas.avif'
+    # Rewrite only when content changes so mtime/hash stay stable
+    buf = io.BytesIO()
+    sheet.save(buf, 'AVIF', quality=64, speed=4)
+    raw = buf.getvalue()
+    if not dst.exists() or dst.read_bytes() != raw:
+        dst.write_bytes(raw)
+    return dict(u=url(dst), cols=cols, rows=rows, tw=TW, th=TH)
+
+
+def build_person_photo(name):
+    src = PUB / f'images/contributors/{name}.jpg'
+    dst = THUMBS / f'{name}.avif'
+    if not dst.exists() or (src.exists() and dst.stat().st_mtime < src.stat().st_mtime):
+        im = Image.open(src).convert('RGB')
+        s = min(im.width, im.height)
+        im = im.crop(((im.width - s) // 2, (im.height - s) // 2, (im.width + s) // 2, (im.height + s) // 2))
+        im.resize((128, 128), Image.LANCZOS).save(dst, 'AVIF', quality=72, speed=4)
+    return url(dst)
+
+
+def lqip_raw(im):
+    """Compact 16 px wide WebP base64 + height; SVG blur wrapper is expanded lazily in JS."""
+    im = im.convert('RGB'); w = 16; h = max(1, round(im.height * w / im.width))
+    b = io.BytesIO(); im.resize((w, h), Image.LANCZOS).save(b, 'WEBP', quality=45)
+    return base64.b64encode(b.getvalue()).decode(), h
+
+
+def unpack_lqip(entry):
+    """Strip duplicated SVG wrapper from cached vimeo.json entries if present."""
+    lq = entry.get('lq', '')
+    if lq.startswith('data:image/svg+xml,'):
+        dec = urllib.parse.unquote(lq)
+        m_b64 = re.search(r'data:image/webp;base64,([A-Za-z0-9+/=]+)', dec)
+        m_vb = re.search(r"viewBox='0 0 16 (\d+)'", dec)
+        if m_b64 and m_vb:
+            return dict(thumb=entry['thumb'], w=entry['w'], h=entry['h'], lq=m_b64.group(1), lqh=int(m_vb.group(1)))
+    return entry
+
+
+def umap_layout(X, init, n_neighbors=8, a=0.992, b=1.112, epochs=500):
+    """UMAP graph and loss, full-batch from a given start (a, b: min_dist 0.3)."""
+    n = len(X)
+    D = np.linalg.norm(X[:, None] - X[None], axis=2)
+    k = min(n_neighbors, n - 1)
+    W = np.zeros((n, n))
+    log2k = np.log2(k)
+    for i in range(n):
+        nb = np.argsort(D[i])[1:k + 1]
+        d = D[i, nb]
+        rho, lo, hi = d.min(), 1e-6, 1e3
+        dr = np.maximum(d - rho, 0)
+        for _ in range(64):
+            s = (lo + hi) * 0.5
+            if np.exp(-dr / s).sum() > log2k: hi = s
+            else: lo = s
+        W[i, nb] = np.exp(-dr / s)
+    W = W + W.T - W * W.T
+    Y = init.copy()
+    eye = np.eye(n)
+    push_scale = 2 * b * (2 * k / n)
+    for t in range(epochs):
+        diff = Y[:, None] - Y[None]
+        d2 = (diff * diff).sum(2) + eye
+        q = 1.0 / (1.0 + a * d2 ** b)
+        coef = (-2 * a * b * d2 ** (b - 1) * W + push_scale / (d2 + 1e-3) * (1 - W)) * q
+        np.fill_diagonal(coef, 0)
+        grad = (coef[:, :, None] * diff).sum(1)
+        Y += 0.12 * (1 - t / epochs) * np.clip(grad, -4, 4)
+    return Y
+
+
+def align(Y, ref):
+    U, _, Vt = np.linalg.svd(Y.T @ ref)
+    return Y @ (U @ Vt)
+
+
+def map_video(src):
+    full = PUB / src.lstrip('/'); small = full.with_suffix('.map.mp4')
+    if not small.exists() or small.stat().st_mtime < full.stat().st_mtime:
+        if not shutil.which('ffmpeg'):
+            print('no ffmpeg: the map plays the full film', src); return src
+        ff('-i', full, '-an', '-vf',
+           "crop='min(iw,ih*3/4)':'min(ih,iw*4/3)',scale=300:400:flags=lanczos,format=yuv420p",   # a map tile is at most 180 x 240 px on screen
+           '-fpsmax', '30', '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'veryslow', '-crf', '26', '-movflags', '+faststart', small)
+    return url(small)
 
 
 def media_image(src):
     if src in MEDIA: return
     f = PUB / src.lstrip('/'); im = Image.open(f); w, h = im.size
-    e = dict(w=w, h=h, lq=lqip(im), u=url(f))
-    if f.suffix == '.avif' and w > 1150:   # a card is 440 px wide: 960 px is sharp there on a 2× screen; the page takes the full one
+    lq, lqh = lqip_raw(im)
+    e = dict(w=w, h=h, lq=lq, lqh=lqh, u=url(f))
+    if f.suffix == '.avif' and w > 1150:
         v = f.with_name(f.stem + '.w960.avif')
         if not v.exists() or v.stat().st_mtime < f.stat().st_mtime:
             im.convert('RGB').resize((960, round(h * 960 / w)), Image.LANCZOS).save(v, 'AVIF', quality=74, speed=4, icc_profile=im.info.get('icc_profile'))
@@ -141,11 +176,10 @@ def media_image(src):
 
 
 def media_video(src, poster=None):
-    """A short film: re-encoded where its bit rate is far above what the eye needs (same size, CRF 20), and given a poster."""
     if src in MEDIA: return
     f = PUB / src.lstrip('/'); use = f
     if shutil.which('ffmpeg'):
-        small, skip = f.with_suffix('.web.mp4'), f.with_suffix('.web.skip')   # .skip: tried, not worth it (kept so it is not tried again)
+        small, skip = f.with_suffix('.web.mp4'), f.with_suffix('.web.skip')
         fresh = lambda x: x.exists() and x.stat().st_mtime >= f.stat().st_mtime
         if not fresh(small) and not fresh(skip):
             ff('-i', f, '-an', '-vf', "scale='min(1920,iw)':-2:flags=lanczos,format=yuv420p", '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow',
@@ -154,9 +188,6 @@ def media_video(src, poster=None):
         if fresh(small): use = small
     e = dict(u=url(use))
     if shutil.which('ffmpeg'):
-        # a card shows a film 440 px wide: an 880 px copy at 30 frames a second at most is sharp there on a 2× screen, a fraction of
-        # the bytes (so it can be fetched ahead of the click) and a quarter of the decoding while the card and the map are moving
-        # (a film of thousands of moving dots only grows when encoded again, and falls apart under a bit-rate cap: it keeps its own file)
         card, cskip = f.with_suffix('.card.mp4'), f.with_suffix('.card.skip')
         fresh = lambda x: x.exists() and x.stat().st_mtime >= f.stat().st_mtime
         if not fresh(card) and not fresh(cskip):
@@ -164,21 +195,22 @@ def media_video(src, poster=None):
                '-preset', 'veryslow', '-crf', '23', '-movflags', '+faststart', card)
             if card.stat().st_size >= use.stat().st_size * .8: card.unlink(); cskip.write_text('')
         if fresh(card): e['card'] = url(card)
-    e['kb'] = round((card if e.get('card') else use).stat().st_size / 1024)   # what a card downloads: the page fetches the small ones ahead
+    e['kb'] = round((card if e.get('card') else use).stat().st_size / 1024)
     if poster:
-        pf = PUB / poster.lstrip('/'); im = Image.open(pf); e.update(w=im.width, h=im.height, lq=lqip(im), poster=url(pf))
-        if im.width > 1000:   # the card's own still, as small as its film
+        pf = PUB / poster.lstrip('/'); im = Image.open(pf); lq, lqh = lqip_raw(im)
+        e.update(w=im.width, h=im.height, lq=lq, lqh=lqh, poster=url(pf))
+        if im.width > 1000:
             pc = pf.with_name(pf.stem + '.card.avif')
             if not (pc.exists() and pc.stat().st_mtime >= pf.stat().st_mtime):
                 im.convert('RGB').resize((880, round(im.height * 880 / im.width)), Image.LANCZOS).save(pc, 'AVIF', quality=70, speed=4)
             e['posterCard'] = url(pc)
-    elif shutil.which('ffmpeg'):   # no poster file of its own: its first frame gives the size and the preview (the film loads early anyway)
-        tmp = EMEX / 'mine/.frame.png'; ff('-i', f, '-frames:v', '1', tmp); im = Image.open(tmp); e.update(w=im.width, h=im.height, lq=lqip(im)); tmp.unlink()
+    elif shutil.which('ffmpeg'):
+        tmp = EMEX / 'mine/.frame.png'; ff('-i', f, '-frames:v', '1', tmp); im = Image.open(tmp); lq, lqh = lqip_raw(im)
+        e.update(w=im.width, h=im.height, lq=lq, lqh=lqh); tmp.unlink()
     MEDIA[src] = e
 
 
 def media_vimeo(vid):
-    """Vimeo's own still (oEmbed, its public embed API) as the poster; the player comes later."""
     key = 'vimeo:' + vid
     if key in MEDIA: return
     if vid not in VC:
@@ -186,10 +218,11 @@ def media_vimeo(vid):
             q = urllib.parse.quote(f'https://vimeo.com/{vid}', safe='')
             d = json.loads(fetch(f'https://vimeo.com/api/oembed.json?url={q}&width=960'))
             im = Image.open(io.BytesIO(fetch(d['thumbnail_url'])))
-            VC[vid] = dict(thumb=d['thumbnail_url'], w=d['width'], h=d['height'], lq=lqip(im))
+            lq, lqh = lqip_raw(im)
+            VC[vid] = dict(thumb=d['thumbnail_url'], w=d['width'], h=d['height'], lq=lq, lqh=lqh)
         except Exception as x:
             print('vimeo', vid, 'no still:', x); return
-    MEDIA[key] = VC[vid]
+    MEDIA[key] = unpack_lqip(VC[vid])
 
 
 def media_of(p):
@@ -205,85 +238,152 @@ def media_of(p):
 
 
 CATEGORY_ORDER = ['Research', 'Product', 'Paradigm']
-out = {'projects': [], 'spaces': {}}
-basis = []     # per space: Vt (ncomp × 768), mean (768) → basis.bin
-LX = np.load(EMEX / 'lexicon.npz') if (EMEX / 'lexicon.npz').exists() else None
-lex = []       # per space: (n × (ncomp + 1)) → lexicon.bin
+vocab_lines = [l.strip() for l in (EMEX / 'mine/vocab.txt').read_text().splitlines() if l.strip()]
+vocab_set = set(vocab_lines)
+projects, tiles = [], []
 for p in P:
     assert p['category'] in CATEGORY_ORDER, (p['slug'], p['category'])
     media_of(p)
-    assert set(p.get('keywords', [])) <= set((EMEX / 'mine/vocab.txt').read_text().splitlines()), (p['slug'], 'keywords come from mine/vocab.txt')
-    out['projects'].append(dict(
-        slug=p['slug'], title=p['title'], client=p['client'], discipline=p['category'], year=p['year'] or '',
-        initiative=p.get('initiative', ''), by=p.get('by', ''), url=p.get('link', ''), linkLabel=p.get('linkLabel', ''), summary=p['summary'],
-        body=p.get('body', []), keywords=p.get('keywords', []),
-        placeholder=bool(p.get('placeholder')), chars=len(p['summary']) + sum(map(len, p.get('body', []))), thumb=thumb(p), thumbVideo=map_video(p['video']['src']) if p.get('thumbVideo') else None,
-        gallery=[f"/emex/img/{p['slug']}.avif"] + p.get('images', []),
-        credits=p.get('credits', []), funding=p.get('funding', ''), video=p.get('video'), hideStill=bool(p.get('hideStill'))))
+    assert set(p.get('keywords', [])) <= vocab_set, (p['slug'], 'keywords come from mine/vocab.txt')
+    tfile, tim = build_thumb(p)
+    tiles.append(tim)
+    entry = dict(
+        slug=p['slug'], title=p['title'], discipline=p['category'],
+        summary=p['summary'], thumb=url(tfile),
+        gallery=[f"/emex/img/{p['slug']}.avif"] + p.get('images', []))
+    # Omit empty optional fields to keep JSON payload lean
+    if p.get('year'): entry['year'] = p['year']
+    if p.get('initiative'): entry['initiative'] = p['initiative']
+    if p.get('by'): entry['by'] = p['by']
+    if p.get('link'): entry['url'] = p['link']
+    if p.get('linkLabel'): entry['linkLabel'] = p['linkLabel']
+    if p.get('body'): entry['body'] = p['body']
+    if p.get('keywords'): entry['keywords'] = p['keywords']
+    if p.get('placeholder'): entry['placeholder'] = True
+    if p.get('thumbVideo'): entry['thumbVideo'] = map_video(p['video']['src'])
+    if p.get('credits'): entry['credits'] = p['credits']
+    if p.get('funding'): entry['funding'] = p['funding']
+    if p.get('video'): entry['video'] = p['video']
+    if p.get('hideStill'): entry['hideStill'] = True
+    projects.append(entry)
 
-KS = list(range(2, N))                     # k can go up to N − 1: the number of axes N projects can span
-VQ = np.load(EMEX / 'mine/vocab.npz')   # our own search words (mine/vocab.txt, scripts/build_vocab.py)
-assert [str(t) for t in VQ['terms']] == [l.strip() for l in (EMEX / 'mine/vocab.txt').read_text().splitlines() if l.strip()], 'mine/vocab.txt changed: run scripts/build_vocab.py'
+atlas = build_atlas(tiles)
+photos = dict(chanwoo=build_person_photo('chanwoo'), aida=build_person_photo('aida'))
+
+KS = list(range(2, N))
+VQ = np.load(EMEX / 'mine/vocab.npz')
+assert [str(t) for t in VQ['terms']] == vocab_lines, 'mine/vocab.txt changed: run scripts/build_vocab.py'
 VE = VQ['emb'].astype(np.float64)
-for name in ['text', 'image', 'combined']:
-    X = np.array(E[name], dtype=np.float64)
-    mean = X.mean(0)
-    U, S, Vt = np.linalg.svd(X - mean, full_matrices=False)
-    ncomp = N - 1
-    scores = (U * S)[:, :ncomp]
-    var = (S ** 2)[:ncomp]
-    evr = var / (S ** 2).sum()
-    Vt = Vt[:ncomp].copy()
-    for j in range(ncomp):
-        if scores[np.argmax(np.abs(scores[:, j])), j] < 0:
-            scores[:, j] *= -1
-            Vt[j] *= -1
-    um, prev = {}, None
-    for k in KS:
-        start = scores[:, :2] / (scores[:, 0].std() + 1e-9) * 2 if prev is None else prev * 2
-        Y = umap_layout(scores[:, :k], start, epochs=500 if prev is None else 220)
-        Y = (Y - Y.mean(0)) / Y.std(0)
-        if prev is not None:
-            Y = align(Y, prev)
-        prev = Y
-        um[k] = np.round(Y, 4).tolist()
-    out['spaces'][name] = dict(
-        scores=np.round(scores, 5).tolist(), evr=np.round(evr, 5).tolist(), cos=np.round(X @ X.T, 4).tolist(), umap=um,
-        vocab_a=np.round(VE @ Vt.T, 5).tolist(), vocab_c=np.round(VE @ mean, 5).tolist())
-    basis += [Vt.astype('<f4').ravel(), mean.astype('<f4')]
-    if LX is not None:
-        L = LX['emb'].astype(np.float64)
-        lex.append(np.hstack([L @ Vt.T, (L @ mean)[:, None]]))
-    print(name, 'variance in first 8 axes:', f'{evr[:8].sum():.0%}')
-out['vocab'] = [str(t) for t in VQ['terms']]
-out['media'] = MEDIA
-VIMEO_CACHE.write_text(json.dumps(VC, indent=1))
 
-SLUGS = [p['slug'] for p in out['projects']]
+# Single active space ('combined'): removes 2/3 of dead space data, basis.bin and lexicon.bin
+X = np.array(E['combined'], dtype=np.float64)
+mean = X.mean(0)
+U, S_vals, Vt = np.linalg.svd(X - mean, full_matrices=False)
+ncomp = N - 1
+scores = (U * S_vals)[:, :ncomp]
+var = (S_vals ** 2)[:ncomp]
+evr = var / (S_vals ** 2).sum()
+Vt = Vt[:ncomp].copy()
+for j in range(ncomp):
+    if scores[np.argmax(np.abs(scores[:, j])), j] < 0:
+        scores[:, j] *= -1
+        Vt[j] *= -1
+
+um, prev = {}, None
+for k in KS:
+    start = scores[:, :2] / (scores[:, 0].std() + 1e-9) * 2 if prev is None else prev * 2
+    Y = umap_layout(scores[:, :k], start, epochs=500 if prev is None else 220)
+    Y = (Y - Y.mean(0)) / Y.std(0)
+    if prev is not None:
+        Y = align(Y, prev)
+    prev = Y
+    um[k] = np.round(Y, 4).tolist()
+
+vocab_a = VE @ Vt.T
+vocab_c = VE @ mean
+
+# Precompute refSpread (median pairwise RMS projection spread across vocab) once at build time
+P_v = vocab_a @ scores.T
+P_v -= P_v.mean(1, keepdims=True)
+nv = len(P_v)
+iu, ju = np.triu_indices(nv, 1)
+pair_rms = np.sqrt(((P_v[iu] - P_v[ju]) ** 2).mean(1))
+pair_rms.sort()
+ref_spread = float(pair_rms[len(pair_rms) >> 1])
+
+print('combined variance in first 8 axes:', f'{evr[:8].sum():.0%}')
+
+out = dict(
+    projects=projects,
+    atlas=atlas,
+    photos=photos,
+    scores=np.round(scores, 5).tolist(),
+    evr=np.round(evr, 5).tolist(),
+    umap=um,
+    vocab=[str(t) for t in VQ['terms']],
+    vocab_a=np.round(vocab_a, 5).tolist(),
+    vocab_c=np.round(vocab_c, 5).tolist(),
+    refSpread=round(ref_spread, 8),
+    media=MEDIA,
+)
+
+SLUGS = [p['slug'] for p in projects]
 TAKEN = {'', 'about', 'emex', 'tools', 'office', 'rnd', 'convergence-design', 'interaction-convergence', 'assets', 'data', 'fonts', 'images'}
 assert len(set(SLUGS)) == len(SLUGS) and not TAKEN & set(SLUGS), 'slugs must be unique and not collide with other routes'
 assert all(re.fullmatch(r'[a-z0-9-]+', s) for s in SLUGS), 'slugs are used as addresses: a-z, 0-9 and - only'
 
-(EMEX / 'mine/data.json').write_text(json.dumps(out, ensure_ascii=False))
+# Update vimeo cache if newly fetched
+VIMEO_CACHE.write_text(json.dumps(VC, indent=1))
+(EMEX / 'mine/data.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')))
 (WEB / 'emex-slugs.json').write_text(json.dumps(SLUGS, indent=1))
-js = json.dumps(out, ensure_ascii=False).replace('</', '<\\/')
-files = {'basis.bin': np.concatenate(basis).tobytes()}
+
+files = {'basis.bin': np.concatenate([Vt.astype('<f4').ravel(), mean.astype('<f4')]).tobytes()}
+LX = np.load(EMEX / 'lexicon.npz') if (EMEX / 'lexicon.npz').exists() else None
 if LX is not None:
-    A = np.stack(lex, 1)                                   # n × spaces × (ncomp + 1)
-    scale = np.abs(A).max(0) / 127 + 1e-12                 # per space and axis
+    L = LX['emb'].astype(np.float64)
+    A = np.hstack([L @ Vt.T, (L @ mean)[:, None]])    # n x (ncomp + 1)
+    scale = np.abs(A).max(0) / 127 + 1e-12             # per axis
     Q = np.round(A / scale).astype(np.int8)
-    text = '\n'.join(str(t).lower() for t in LX['terms']).encode()
-    files['lexicon.bin'] = b'LEX1' + struct.pack('<4I', len(Q), Q.shape[1], Q.shape[2], len(text)) + scale.astype('<f4').tobytes() + text + Q.tobytes()
+    terms_lower = [str(t).lower() for t in LX['terms']]
+    assert all('\n' not in t for t in terms_lower), 'lexicon terms must not contain newlines'
+    text = '\n'.join(terms_lower).encode()
+    files['lexicon.bin'] = b'LEX1' + struct.pack('<4I', len(Q), 1, Q.shape[1], len(text)) + scale.astype('<f4').tobytes() + text + Q.tobytes()
 else:
     print('no emex/lexicon.npz (run scripts/build_lexicon.py): single words outside the word list will need the model')
-    (WEB / 'public/emex/lexicon.bin').unlink(missing_ok=True)   # one made for other projects would place words wrongly
+    (PUB / 'emex/lexicon.bin').unlink(missing_ok=True)
+
 for f, b in files.items():
-    (WEB / 'public/emex' / f).write_bytes(b)
+    (PUB / 'emex' / f).write_bytes(b)
     print(f, f'{len(b) / 1e6:.2f} MB')
-asset_v = hashlib.sha1(b''.join(files.values())).hexdigest()[:10]   # a rebuilt file is never taken from a cache
-page = WEB / 'public/emex/index.html'
-html = (EMEX / 'template.html').read_text().replace('__DATA__', js).replace('__ASSET_V__', asset_v)
-for font in sorted(set(re.findall(r'/fonts/[\w.-]+\.woff2', html))):   # fonts are cached for good too (see web/next.config.ts)
-    if (PUB / font.lstrip('/')).exists(): html = html.replace(f'{font}"', f'{url(PUB / font.lstrip("/"))}"')
+
+asset_v = hashlib.sha1(b''.join(files.values())).hexdigest()[:10]
+js = json.dumps(out, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+page = PUB / 'emex/index.html'
+html = (EMEX / 'template.html').read_text()
+html = html.replace('__ASSET_V__', asset_v).replace('__ATLAS_URL__', atlas['u'])
+for font in sorted(set(re.findall(r'/fonts/[\w.-]+\.woff2', html))):
+    if (PUB / font.lstrip('/')).exists():
+        html = html.replace(f'{font}"', f'{url(PUB / font.lstrip("/"))}"')
+
+# Minify inline CSS & JS for production index.html (template.html stays readable)
+def minify_css(m):
+    s = re.sub(r'/\*[\s\S]*?\*/', '', m.group(1))
+    s = re.sub(r'\s*\n\s*', '', s)
+    s = re.sub(r'\s*([{}:;,])\s*', r'\1', s)
+    return '<style>' + s.replace(';}', '}') + '</style>'
+
+html = re.sub(r'<style>([\s\S]*?)</style>', minify_css, html, count=1)
+
+terser = WEB / 'node_modules/next/dist/compiled/terser/bundle.min.js'
+if shutil.which('node') and terser.exists():
+    m_js = re.search(r'<script>([\s\S]*?)</script>\s*</body>', html)
+    if m_js:
+        code = m_js.group(1)
+        proc = subprocess.run(
+            ['node', '-e', f"const T=require({json.dumps(str(terser))});const fs=require('fs');const src=fs.readFileSync(0,'utf8');T.minify(src,{{compress:{{passes:3,toplevel:true}},mangle:{{toplevel:true}}}}).then(r=>{{if(r.error)throw r.error;process.stdout.write(r.code);}});"],
+            input=code.encode(), capture_output=True, check=True)
+        html = html[:m_js.start(1)] + proc.stdout.decode() + html[m_js.end(1):]
+
+html = html.replace('__DATA__', js)
 page.write_text(html)
-print(N, 'projects ->', page.relative_to(EMEX.parent), f'{page.stat().st_size / 1e6:.2f} MB')
+print(N, 'projects ->', page.relative_to(EMEX.parent), f'{page.stat().st_size / 1e3:.1f} KB (atlas {Path(PUB / atlas["u"].split("?")[0].lstrip("/")).stat().st_size / 1e3:.1f} KB)')

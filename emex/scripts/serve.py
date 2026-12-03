@@ -16,6 +16,15 @@ from pathlib import Path
 WEB = Path(__file__).resolve().parents[2] / 'web'
 KBPS = float(os.environ.get('THROTTLE_KBPS') or 0); LATENCY = float(os.environ.get('LATENCY_MS') or 0) / 1000
 TOOLS = ('/tools/avif', '/tools/gradient', '/tools/frame', '/tools/opening')
+_SLUGS_CACHE = [0, set()]
+
+
+def get_slugs():
+    p = WEB / 'emex-slugs.json'
+    mt = p.stat().st_mtime_ns
+    if mt != _SLUGS_CACHE[0]:
+        _SLUGS_CACHE[0], _SLUGS_CACHE[1] = mt, set(json.loads(p.read_text()))
+    return _SLUGS_CACHE[1]
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -28,8 +37,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_header('Location', '/')
             self.end_headers()
             return None
-        slugs = json.loads((WEB / 'emex-slugs.json').read_text())
-        if path in ('/', '/about') or path[1:] in slugs:
+        if path in ('/', '/about') or path[1:] in get_slugs():
             self.path = '/emex/index.html'
         elif path in TOOLS:
             self.path = path + '/index.html'
