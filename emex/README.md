@@ -1,18 +1,12 @@
 # emex — embedding explorer
 
-An interactive project-index explorer: every project (text + images) from
-[modemworks.com/projects](https://modemworks.com/projects/) is embedded with
+An interactive project-index explorer: every Lovelace project (text + images, `mine/projects.json`) is embedded with
 [EmbeddingGemma 2](https://huggingface.co/google/embeddinggemma-2), and the
 resulting 768-d vectors are explored through automatically discovered (PCA) axes.
 
 The built page is [`web/public/emex/index.html`](../web/public/emex/index.html): the main page of
 `lovelace-research.com`. Each project also has its own address, `/<slug>` (see `web/next.config.ts` and
-`web/emex-slugs.json`). Preview it locally with `python3 scripts/serve.py`. It is fully self-contained (data + thumbnails inlined), so it also opens
-straight in a browser.
-
-Earlier versions are kept in `archive/` (not published): `v1-7be664f` and `v2-85873b8`, named after the
-chanulee/emex commit they came from. Before replacing the published page with a new release, copy the
-current one into a new folder there.
+`web/emex-slugs.json`). Preview it locally with `python3 scripts/serve.py`.
 
 ## Views
 - **3D** — drag rotates (Shift+drag pans) · scroll rotates the Z axis into the next axis (PC3 → PC4 → …) ·
@@ -80,12 +74,10 @@ every versioned file for a year (`immutable`). Try a slow connection locally wit
 | Overall (default) | one interleaved input: full text + first 2 images (in practice closer to Text: pairwise-similarity corr 0.62 vs Image 0.32) |
 
 ## Our own projects
-The published page is now built from our projects, not the Modem stand-ins described elsewhere in this file:
-edit `mine/projects.json` (images in `web/public/emex/img/<slug>.avif`), then `python3 scripts/build_mine.py`.
+Edit `mine/projects.json` (images in `web/public/emex/img/<slug>.avif`), then `python3 scripts/build_mine.py`.
 `build_mine.py` also writes `basis.bin` and, when `lexicon.npz` exists (it is not in git: run `python3 scripts/build_lexicon.py`
 once, a few minutes on a CPU), `lexicon.bin`.
-If a title, text or image changes, `mine/embeddings.json` has to be computed again (see the notes at the top of
-`scripts/build_mine.py`). Running `build_data.py` would put the Modem data back on the page.
+If a title, text or image changes, `mine/embeddings.json` has to be computed again (with onnx-community/embeddinggemma-2-ONNX, q4, the model the page runs).
 
 ### Films as covers
 `thumbVideo` makes a project's film its thumbnail on the map and the cover of its card and page; its poster is then the still.
@@ -119,14 +111,3 @@ Written the way [Modem](https://modemworks.com/projects/digital-doubles/) writes
 - A partner or client is a `Partner` line (the old `client` field stays empty).
 - Only what is known: no line is better than a guessed one.
 
-## Rebuild (original Modem pipeline)
-```bash
-pip install "sentence-transformers[image]>=6.1" torch torchvision umap-learn pillow
-# 1. scrape → raw/projects.html, raw/pages/*.html, then
-python3 scripts/extract.py raw projects.json
-# 2. download images to raw/img/ (see projects.json), extract mp4 frames with ffmpeg
-python3 scripts/embed.py        # → embeddings.npz (cached per item in raw/cache.pkl)
-python3 scripts/build_data.py   # PCA + UMAP → data.json, ../web/public/emex/index.html (from template.html)
-```
-
-Project texts and images © Modem Works B.V. — for private research/prototyping only.
