@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fafafa">
+<title>Lovelace</title>
+<meta name="description" content="휴머니스틱 AI 랩 러브레이스는 인간과 기술의 더 나은 미래를 상상하고 만들어갑니다. Lab for Humanistic &amp; Creative AI.">
+<meta property="og:title" content="Lovelace">
+<meta property="og:description" content="Lab for Humanistic &amp; Creative AI.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/favicon-32x32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/home/fonts/Pretendard.subset.woff2?v=__FONT_V__" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ABCFavoritHangul-Book.latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+// the splash plays on the first page of a visit (not again when coming back from /space), and not for people who asked for less motion
+(d=>{ d.classList.add('js'); try{ if(!sessionStorage.getItem('lv-splash')&&!matchMedia('(prefers-reduced-motion: reduce)').matches) { d.classList.add('splash','sp'); history.scrollRestoration='manual'; } }catch(e){} })(document.documentElement)
+</script>
+<style>
+/* Pretendard, cut down to the letters this page uses (home/build.py); anything else falls to the device's own Korean font */
+@property --a{syntax:'<number>';inherits:false;initial-value:0}
+@property --c{syntax:'<color>';inherits:true;initial-value:#1f9bff}
+@font-face{font-family:"Pretendard Home";src:url("/home/fonts/Pretendard.subset.woff2?v=__FONT_V__") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Favorit";src:url("/fonts/ABCFavoritHangul-Book.latin.woff2") format("woff2");font-weight:100 450;font-display:swap}
+@font-face{font-family:"Favorit";src:url("/home/fonts/Favorit-Medium.wordmark.woff2?v=__FONT_V__") format("woff2");font-weight:500 900;font-display:swap}
+
+:root{
+  --bg:#fafafa; --ink:#090909; --mute:#8e8e8e; --soft:#767676; --box:#ececec; --fig:#eaeaea; --blue:#e6f3ff; --blue-ink:#3d6eae;
+  --m:16px;                                   /* page margin */
+  --pad:56px; --mh:28px;                      /* the header: space above the mark, and the mark's height */
+  --t0:0s;                                    /* when the page itself starts to move (after the splash, when it plays) */
+  --col:calc(25vw - 4.5px);                   /* where the second column starts, from the margin (96 px on the 402 px design) */
+  --gap:clamp(96px,29.85vw,120px);            /* the large pause between parts */
+  --strip:26.87vw;                            /* height of a picture strip (108 px on the design) */
+  --kr:"Pretendard Home","Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  --en:"Favorit","Pretendard Home","Pretendard",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--kr);font-weight:600;font-size:14px;line-height:1.3;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden;overflow-wrap:anywhere}
+p,h1,h2,figure,ol,ul,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--blue-ink);outline-offset:3px}
+.wrap{padding-inline:var(--m)}
+.en{font-family:var(--en);font-weight:400}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- header ---------- */
+.top{display:flex;justify-content:space-between;align-items:flex-end;padding-top:var(--pad)}
+.top .mark{display:block;width:31.407px;height:var(--mh)}
+.top .mark img,.foot .mark img{transition:transform .9s var(--ease)}
+.mark:hover img{transform:rotate(90deg)}
+.word{font-family:var(--en);font-weight:500;font-size:24px;line-height:.94;letter-spacing:-.03em;font-feature-settings:"lnum" 1,"tnum" 1}
+.word{position:relative}
+.word .name{display:block}
+.word .line,.veil{display:none}
+
+/* ---------- fig 1 + opening words ---------- */
+.lead{padding-top:64px}
+.fig-cap{display:grid;grid-template-columns:70px 1fr auto;margin-top:4px;font-family:var(--en);font-weight:400;font-size:clamp(8px,.8vw,11px);line-height:1.2;font-feature-settings:"ss04" 1,"ss05" 1}
+.hero{position:relative;aspect-ratio:370/475;overflow:hidden}
+.hero img{width:100%;height:100%;object-fit:cover}
+.intro{margin-top:var(--gap);font-size:clamp(14px,1.9vw,30px)}
+.intro p+p{margin-top:1.3em}
+
+/* ---------- fig 2 + who ---------- */
+.about{margin-top:var(--gap)}
+[data-role="tank"]{--rc:#4aa80f}
+[data-role="studio"]{--rc:#1f9bff}
+[data-role="school"]{--rc:#f09a00}
+.venn{position:relative;aspect-ratio:370/324;background:var(--fig);container-type:inline-size;overflow:hidden}
+.venn .ring{position:absolute;width:42.162%;aspect-ratio:1;border:1px solid #000;border-radius:50%;transition:background-color .25s,border-color .25s}
+.venn .ring[data-role="tank"]{left:12.432%;top:9.568%}
+.venn .ring[data-role="studio"]{left:45.405%;top:9.568%}
+.venn .ring[data-role="school"]{left:28.919%;top:42.284%}
+.venn span{position:absolute;pointer-events:none;font-family:var(--en);font-weight:400;font-size:max(8px,2.162cqw);line-height:1.2;text-transform:uppercase;text-align:center;white-space:nowrap;transform:translateX(-50%);font-feature-settings:"ss03" 1,"ss04" 1,"ss05" 1;transition:color .5s}
+.venn span[data-role="tank"]{left:30.1%;top:32.1%}
+.venn span[data-role="studio"]{left:70.27%;top:30.56%}
+.venn span[data-role="school"]{left:50.27%;top:67.28%}
+/* the three roles light up one after another, the name in the sentence together with its label in the figure;
+   one role picked: it stays lit and the other two labels go grey (the circles stay as they are) */
+.venn span.lit,.venn span.on{color:var(--rc)}
+.venn.has span:not(.on){color:rgb(9 9 9/.3)}
+.lab{margin-top:24px;font-size:clamp(14px,1.5vw,24px);transition:opacity .18s}
+.lab .role{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .5s}
+.lab .role.lit,.lab .role.on{color:var(--rc)}
+.bio{margin-top:var(--gap);padding-left:var(--col);font-size:clamp(12px,1.25vw,19px);line-height:1.25}
+.bio p+p{margin-top:1.25em}
+.bio sup{font-size:.62em;line-height:0;vertical-align:.62em;margin-left:.08em;font-family:var(--en);font-weight:400}
+.notes{margin-top:24px;font-family:var(--en);font-weight:400;font-size:clamp(8px,.8vw,11px);line-height:1.2;counter-reset:n;font-feature-settings:"ss04" 1,"ss05" 1}
+.notes li{counter-increment:n;display:flex;gap:.6em}
+.notes li::before{content:counter(n) ".";min-width:1.2em;text-align:right}
+
+/* ---------- work ---------- */
+.works{margin-top:var(--gap)}
+.work+.work{margin-top:60px}
+.work h2{word-break:keep-all;font-size:clamp(16px,2.2vw,34px);font-weight:700;line-height:.94;padding-block:.5px;font-feature-settings:"lnum" 1,"tnum" 1}
+.strip{display:flex;height:var(--strip);margin-top:16px;overflow:hidden}
+.strip figure{position:relative;flex:var(--w) 1 0;min-width:0;overflow:hidden;transition:flex-grow .7s var(--ease)}
+.strip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
+.list{margin-top:16px;font-size:clamp(10px,1.15vw,17px);font-weight:500;line-height:1.3;color:rgb(9 9 9/.5)}
+.list>div{display:grid;grid-template-columns:var(--col) 1fr}
+.list dt:only-child,.list>p{grid-column:1/-1}
+
+/* ---------- what to write to us about ---------- */
+.reach{position:relative;margin-top:calc(var(--gap) + 1px);background:#fff;padding:40px var(--m) 60px;font-size:min(14px,3.48vw)}
+.tags{display:flex;flex-direction:column;align-items:center;gap:.32em}
+.tags li{display:flex;justify-content:center;gap:.32em}
+.tag{display:block;padding:1.143em;line-height:1.25;white-space:nowrap;text-align:center;font-weight:600;transition:background-color .3s,color .3s,border-radius .5s var(--ease),transform .5s var(--ease),box-shadow .3s}
+.tag.act{background:var(--box);color:var(--soft);border-radius:1.8em}
+.tag.topic{background:var(--c);color:var(--t)}
+.tag.topic[aria-pressed="true"]{background:var(--t);color:#fff}
+.tag.act[aria-pressed="true"]{background:var(--ink);color:#fff}
+/* the square and the circle under the tags are two places: a square tag fills the square, a round tag the circle */
+.shapes{display:flex;justify-content:center;gap:.286em;margin:4.32em auto 0;width:fit-content;max-width:100%}
+.slot{display:flex;align-items:center;justify-content:center;min-width:3.571em;height:3.571em;background:#d9d9d9;white-space:nowrap;font-weight:600;line-height:1.25;transition:background-color .4s,color .4s,padding .5s var(--ease),border-radius .5s var(--ease)}
+.slot.ro{border-radius:1.8em}
+.slot.on{padding-inline:1.143em}
+.slot.sq.on{background:var(--c);color:var(--t)}
+.slot.ro.on{background:var(--box);color:var(--soft)}
+.shapes.ready .slot.ro{background:var(--ink);color:#fff}
+.also{margin-top:60px}
+.also div{background:var(--box);color:var(--soft);border-radius:33px;padding:40px 56px;font-size:clamp(12px,1.2vw,17px)}
+.also p+p{margin-top:1.3em}
+
+/* ---------- footer ---------- */
+.foot{margin-top:60px;background:var(--blue);color:var(--blue-ink);padding:16px var(--m) 17px;font-family:var(--en);font-weight:400;font-feature-settings:"ss03" 1,"ss04" 1,"ss05" 1}
+.foot .mark{display:block;width:31.407px;height:28px}
+.foot h2{margin-top:136px;font-weight:400;font-size:clamp(17px,5.97vw,24px);line-height:1;letter-spacing:-.02em}
+.clocks{display:flex;margin-top:136px;font-size:12px;line-height:1;letter-spacing:-.02em;text-transform:uppercase}
+.clocks>*{width:var(--col);flex:none}
+.clocks time{display:block;font-feature-settings:"ss03" 1,"ss04" 1,"ss05" 1,"lnum" 1,"tnum" 1;white-space:nowrap}
+.clocks .c{animation:blink 2s steps(1) infinite}
+.clocks a b{font-weight:400;display:inline-block;transition:transform .4s var(--ease)}
+.mail{display:inline-block;margin-top:136px;font-size:clamp(17px,5.97vw,24px);line-height:.94;letter-spacing:-.01em;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .6s var(--ease);padding-bottom:.08em}
+@keyframes blink{50%{opacity:.25}}
+
+/* ---------- hover (a mouse only) ---------- */
+@media (hover:hover){
+  .strip:hover figure{flex-grow:calc(var(--w)*.86)}
+  .strip figure:hover{flex-grow:calc(var(--w)*1.5)}
+  .strip figure:hover img{transform:scale(1.04)}
+  .tag:hover{transform:translateY(-2px)}
+  .tag.act:hover{background:var(--ink);color:#fff}
+  .shapes.ready:hover .slot{transform:translateY(-2px)}
+  .mail:hover{background-size:100% 1px}
+  .clocks a:hover b{transform:translate(.15em,-.15em)}
+}
+
+/* ---------- motion ---------- */
+@media (prefers-reduced-motion:no-preference){
+  /* things come in as they are scrolled to */
+  .js .rv{opacity:0;transform:translateY(14px);transition:opacity .9s var(--ease) var(--d,0s),transform .9s var(--ease) var(--d,0s)}
+  .js .rv.in{opacity:1;transform:none}
+  /* the splash: the mark and the name wait in the middle of the screen, the name gives way to the line and comes back,
+     then the header rises to its place and the page shows from under the veil */
+  .sp{--t0:2.6s}                              /* stays for this load; .splash goes when the splash is over */
+  .splash body{overflow:hidden}
+  .splash .veil{display:block;position:fixed;inset:0;z-index:20;background:var(--bg);animation:veil .9s var(--ease) 2.4s both}
+  .splash .top{position:relative;z-index:21;animation:lift 1.1s cubic-bezier(.7,0,.2,1) 2.25s both}
+  .splash .top .mark{animation:rise .8s var(--ease) .1s both}
+  .splash .top .word{animation:none}
+  .splash .word .name{animation:name 2.5s var(--ease) .2s both}
+  .splash .word .line{display:block;position:absolute;right:0;bottom:.125em;white-space:nowrap;font:700 .8333em/.94 var(--kr);letter-spacing:0;animation:line 2.5s var(--ease) .2s both}
+  .splash .rv{transition-delay:calc(var(--t0) + var(--d,0s))}
+  @keyframes lift{from{transform:translateY(calc(50dvh - var(--pad) - var(--mh)/2 + .5px))}}
+  @keyframes veil{to{opacity:0;visibility:hidden}}
+  @keyframes name{0%{opacity:0;transform:translateY(8px)}16%,30%{opacity:1;transform:none}40%{opacity:0;transform:translateY(-8px)}80%{opacity:0;transform:translateY(8px)}96%,100%{opacity:1;transform:none}}
+  @keyframes line{0%,36%{opacity:0;transform:translateY(8px)}50%,76%{opacity:1;transform:none}86%,100%{opacity:0;transform:translateY(-8px)}}
+  /* two phrases are set apart by colour that soaks into the letters themselves (their real text colour, nothing clipped or laid
+     behind), and they take turns: the first fills with colour and stays so, long enough to see where it begins and ends; as it
+     drains back to black the second fills, stays, and drains as the first fills again. The colour spreads from one point of the
+     phrase, letter by letter but quickly and softly, so it reads as soaking in, not as a ticker. One colour each turn (it changes while the phrase is black). */
+  @supports (color:color-mix(in oklab,red,blue)){
+    .js .rv.in .hl{animation:hue 21s linear calc(var(--t0) + var(--hd,1s)) infinite}
+    .js .rv.in .hl span{color:color-mix(in oklab,var(--c) calc(var(--a)*100%),var(--ink));animation:soak 7s ease-in-out calc(var(--t0) + var(--hd,1s) + var(--dl,0s)) infinite}
+    .js .rv.in .hl.two{animation-name:hue2}
+    /* turn by turn the colours go sky, lime, orange: the first phrase has turns 1, 3, 5, the second 2, 4, 6 */
+    @keyframes hue{0%,23%{--c:#1f9bff}33.3%,56.3%{--c:#ff7a1a}66.6%,89.6%{--c:#58bb1c}100%{--c:#1f9bff}}
+    @keyframes hue2{0%,23%{--c:#58bb1c}33.3%,56.3%{--c:#1f9bff}66.6%,89.6%{--c:#ff7a1a}100%{--c:#58bb1c}}
+    @keyframes soak{0%{--a:0}18%,47%{--a:1}68%,100%{--a:0}}
+  }
+  /* the page opens: the header, then fig 1 unrolls */
+  .js:not(.sp) .top>*{animation:rise .9s var(--ease) both}
+  .js:not(.sp) .top>*:last-child{animation-delay:.08s}
+  .js .hero{animation:unroll 1.3s var(--ease) calc(var(--t0) + .15s) both}
+  .js .hero img{animation:settle 1.8s var(--ease) calc(var(--t0) + .15s) both}
+  .js .lead .fig-cap{animation:rise .9s var(--ease) calc(var(--t0) + .7s) both}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}}
+  @keyframes unroll{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+  @keyframes settle{from{transform:scale(1.12)}}
+  /* a strip opens picture by picture */
+  .js .strip figure{clip-path:inset(0 100% 0 0);transition:flex-grow .7s var(--ease),clip-path 1s var(--ease) calc(var(--i)*.09s)}
+  .js .strip.in figure{clip-path:inset(0)}
+  /* fig 2: the three circles come together, then keep breathing */
+  .js .venn .ring{opacity:0;transition:background-color .25s,border-color .25s,opacity 1s var(--ease) calc(var(--i)*.15s),translate 1.6s var(--ease) calc(var(--i)*.15s);animation:drift 14s ease-in-out calc(var(--i)*-4.6s) infinite paused}
+  .js .venn .ring[data-role="tank"]{translate:-14% 0}
+  .js .venn .ring[data-role="studio"]{translate:14% 0}
+  .js .venn .ring[data-role="school"]{translate:0 14%}
+  .js .venn.in .ring{opacity:1;translate:0 0;animation-play-state:running}
+  .js .venn span{opacity:0;transition:color .5s,opacity 1s 1.1s}
+  .js .venn.in span{opacity:1}
+  @keyframes drift{0%,100%{transform:translate(0,0)}33%{transform:translate(1.6%,-1.2%)}66%{transform:translate(-1.2%,1.6%)}}
+  /* the sentence under fig 2, when it changes: the new one settles in letter by letter, a little out of order */
+  .lab .ch{animation:chin .5s var(--ease) both}
+  @keyframes chin{from{opacity:0}}
+  /* tags pop in */
+  .js .tags .tag{opacity:0;scale:.86;transition:background-color .3s,color .3s,border-radius .5s var(--ease),transform .5s var(--ease),opacity .6s var(--ease) calc(var(--i)*.045s),scale .7s cubic-bezier(.3,1.5,.5,1) calc(var(--i)*.045s)}
+  .js .tags.in .tag{opacity:var(--o,1);scale:1}
+  /* the square and the circle trade places, slowly */
+  .slot:not(.on){animation:morph 7s var(--ease) infinite}
+  .slot.ro:not(.on){animation-name:morph2}
+  @keyframes morph{0%,40%{border-radius:0;transform:none}50%,90%{border-radius:50%;transform:rotate(90deg)}100%{border-radius:0;transform:rotate(90deg)}}
+  @keyframes morph2{0%,40%{border-radius:1.8em}50%,90%{border-radius:0}100%{border-radius:1.8em}}
+  /* fig 1 drifts a little inside its frame while it is scrolled past */
+  @supports (animation-timeline:view()){
+    .hero picture,.hero>img{display:block;height:100%}
+    .hero .par{height:100%;animation:par linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
+    @keyframes par{to{transform:translateY(7%) scale(1.04)}}
+  }
+}
+.tags .tag.topic.dim{--o:.8;opacity:.8}
+
+/* ---------- wide screens ---------- */
+@media (min-width:800px){
+  :root{--m:clamp(24px,3vw,48px);--col:calc((100vw - 2*var(--m))/4);--gap:clamp(120px,13vw,220px);--strip:min(26.87vw,460px)}
+  body{word-break:keep-all}
+  /* a project's name answers the mouse only here, not on the phone layout */
+  .list a{transition:color .25s}
+  .list a::after{content:" ↗";font-family:var(--en);line-height:0;opacity:0;transition:opacity .25s}
+  @media (hover:hover){ .list a:hover{color:var(--ink)} .list a:hover::after{opacity:1} }
+  :root{--pad:clamp(32px,3vw,48px);--mh:clamp(28px,2.5vw,40px)}
+  .top .mark,.foot .mark{width:clamp(31.4px,2.8vw,44.9px);height:var(--mh)}
+  .top .mark img,.foot .mark img{width:100%;height:100%}
+  .word{font-size:clamp(24px,2.5vw,36px)}
+  .lead{display:grid;grid-template-columns:repeat(12,1fr);column-gap:clamp(16px,1.6vw,24px);align-items:end;padding-top:clamp(64px,8vw,120px)}
+  .lead figure{grid-column:1/6}
+  .intro{grid-column:7/13;margin-top:0;padding-bottom:calc(clamp(8px,.8vw,11px)*1.2 + 4px);max-width:27em}
+  .about{display:grid;grid-template-columns:repeat(12,1fr);column-gap:clamp(16px,1.6vw,24px);margin-top:var(--gap)}
+  .about{align-items:stretch}
+  .about figure{grid-column:1/8}
+  .about .who{grid-column:8/13;display:flex;flex-direction:column;justify-content:space-between;gap:2em;padding-left:clamp(16px,3vw,56px);padding-bottom:calc(clamp(8px,.8vw,11px)*1.2 + 4px)}
+  .lab{margin-top:0}
+  .bio{margin-top:0;padding-left:0;max-width:30em}
+  @media (hover:hover){ .lab .role:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em} }
+  .work+.work{margin-top:clamp(72px,8vw,128px)}
+  .strip,.list{margin-top:clamp(16px,1.8vw,28px)}
+  .reach{padding-block:clamp(64px,8vw,128px);font-size:clamp(14px,1.55vw,24px)}
+  .also{margin-top:clamp(60px,8vw,128px)}
+  .also div{max-width:44em;margin-inline:auto;border-radius:clamp(33px,4vw,56px);padding:clamp(40px,4.5vw,72px) clamp(56px,7vw,112px)}
+  .foot{margin-top:clamp(60px,8vw,128px);padding-top:clamp(24px,3vw,48px);padding-bottom:clamp(24px,2.6vw,40px)}
+  .foot h2{margin-top:clamp(136px,14vw,220px);font-size:clamp(24px,3.6vw,60px)}
+  .clocks{margin-top:clamp(136px,14vw,220px);font-size:clamp(12px,1vw,15px)}
+  .mail{margin-top:clamp(136px,14vw,220px);font-size:clamp(24px,5.6vw,96px);letter-spacing:-.025em}
+}
+</style>
+</head>
+<body>
+<div class="veil" aria-hidden="true"></div>
+
+<header class="top wrap">
+  <a class="mark" href="/" aria-label="Lovelace"><img src="/home/logo.svg" width="31.407" height="28" alt=""></a>
+  <span class="word"><span class="name">Lovelace</span><span class="line" aria-hidden="true">우리 모두를 위한 인공지능</span></span>
+</header>
+
+<main>
+  <section class="lead wrap">
+    <figure>
+      <div class="hero"><div class="par">__IMG:hero|(min-width: 800px) 40vw, 92vw|eager__</div></div>
+      <figcaption class="fig-cap"><span>fig 1.</span><span>Dyson Building of Design Engineering, Imperial College London</span><span>2025</span></figcaption>
+    </figure>
+    <div class="intro">
+      <h1 class="vh">Lovelace — Lab for Humanistic &amp; Creative AI</h1>
+      <p class="rv">휴머니스틱 AI 랩인 러브레이스는<br><span class="hl" data-from=".5">인간과 기술의 더 나은 미래</span>를 상상하고 만들어갑니다.</p>
+      <p class="rv" style="--d:.08s">인공지능과 인간이 뒤섞이며 생겨나는 문제들은 참 복잡합니다. 성능의 문제만도, 인간의 문제만도 아니기 때문입니다. 이런 새로운 문제에는 <span class="hl two" data-from=".2" style="--hd:4.5s">문화와 기술을 포괄하는 새로운 접근</span>이 필요하다고 믿습니다.</p>
+    </div>
+  </section>
+
+  <section class="about wrap">
+    <figure>
+      <div class="venn io" id="venn" role="group" aria-label="러브레이스의 세 가지 역할">
+        <button class="ring" data-role="tank" style="--i:0" aria-pressed="false" aria-label="Think Tank"></button><button class="ring" data-role="studio" style="--i:1" aria-pressed="false" aria-label="Design Engineering Studio"></button><button class="ring" data-role="school" style="--i:2" aria-pressed="false" aria-label="School / Community"></button>
+        <span data-role="tank">Think Tank</span><span data-role="studio">Design Engineering<br>Studio</span><span data-role="school">School<br>/ Community</span>
+      </div>
+      <figcaption class="fig-cap"><span>fig 2.</span><span></span><span>2026</span></figcaption>
+    </figure>
+    <div class="who">
+      <p class="lab rv" id="lab" aria-live="polite">그래서 저희는 연구, 디자인과 개발, 사용자와 문화라는 세 가지 틀을 위해 <span class="role" role="button" tabindex="0" data-role="tank">① 씽크 탱크</span>, <span class="role" role="button" tabindex="0" data-role="studio">② 디자인 엔지니어링 스튜디오</span>, <span class="role" role="button" tabindex="0" data-role="school">③ 학파이자 커뮤니티</span>로 구성된 새로운 형태의 랩으로 운영됩니다.</p>
+      <!-- what the sentence becomes when a role is picked (drafts) -->
+      <template data-for="tank"><span class="role on" role="button" tabindex="0" data-role="tank">① 씽크 탱크</span>로서 저희는 인공지능이 바꿀 미래를 연구합니다. 초개인화된 AI 에이전트가 만연한 사회, 인공지능이 바꿀 디자인처럼 아직 오지 않은 장면을 선행 연구와 미래 시나리오로 그려냅니다.</template>
+      <template data-for="studio"><span class="role on" role="button" tabindex="0" data-role="studio">② 디자인 엔지니어링 스튜디오</span>로서 저희는 쓰기 쉽고 신뢰할 수 있는 미래의 컴퓨터 인터페이스와 소규모 자영업자를 위한 인공지능 시스템을 직접 디자인하고 개발합니다.</template>
+      <template data-for="school"><span class="role on" role="button" tabindex="0" data-role="school">③ 학파이자 커뮤니티</span>로서 저희는 모두가 기술을 잘 이해하고 활용할 수 있도록 전시와 워크샵, 모임을 열고, 인공지능 시대에도 사람들이 모여 대화하는 자리를 만듭니다.</template>
+      <div class="bio">
+        <p class="rv">러브레이스는 런던 임페리얼 공과대학의 혁신 디자인 엔지니어링 강사<sup>1</sup>이자 한국예술종합학교의 인간-인공지능 상호작용 겸임교수가 이끌고 있습니다.</p>
+        <p class="rv" style="--d:.08s">OpenAI, Meta 등의 프론티어 AI 랩, Pentagram, Modem 등의 세계적인 디자인 회사들과 협업한 경험<sup>2</sup>을 바탕으로 인간을 위한 기술을 연구하고 실제 우리네 삶에 도입하기 위해 노력합니다.</p>
+        <ol class="notes rv" style="--d:.16s">
+          <li>Visiting Lecturer, MA/MSc Innovation Design Engineering</li>
+          <li>러브레이스 설립 전 개별로 진행함</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <div class="works">
+    <section class="work">
+      <h2 class="wrap rv">소규모 자영업자를 위한 인공지능 시스템 구축</h2>
+      <div class="strip io">
+        <figure style="--w:1;--i:0">__IMG:smb-1|34vw__</figure>
+        <figure style="--w:1;--i:1">__IMG:smb-2|34vw__</figure>
+        <figure style="--w:1;--i:2">__IMG:smb-3|34vw__</figure>
+      </div>
+      <div class="list wrap rv"><p>대구의 자동차 검사소를 위한 검사 운영 인공지능 시스템을 구축하고 있습니다.</p></div>
+    </section>
+
+    <section class="work">
+      <h2 class="wrap rv">쓰기 쉽고 신뢰할 수 있는 미래의 컴퓨터 인터페이스</h2>
+      <div class="strip io">
+        <figure style="--w:1;--i:0">__IMG:interface-1|34vw__</figure>
+        <figure style="--w:1;--i:1">__IMG:interface-2|34vw__</figure>
+        <figure style="--w:1;--i:2">__IMG:interface-3|34vw__</figure>
+      </div>
+      <dl class="list wrap rv">
+        <div><dt><a href="/space/cog-bloom">Cognitive Bloom</a></dt><dd>자기이해와 비판적 사고를 위한 로컬 AI 서버</dd></div>
+        <div><dt><a href="/space/aura">Aura</a></dt><dd>뇌파와 트랜스포머 모델을 활용한 텔레파시 디바이스 엔지니어링</dd></div>
+        <div><dt><a href="/space/tact-ring">Tact Ring</a></dt><dd>손끝으로 컴퓨터와 상호작용하는 반지 디바이스</dd></div>
+      </dl>
+    </section>
+
+    <section class="work">
+      <h2 class="wrap rv">인공지능이 바꿀 미래에 대한 연구</h2>
+      <div class="strip io">
+        <figure style="--w:120;--i:0">__IMG:future-1|32vw__</figure>
+        <figure style="--w:120;--i:1">__IMG:future-2|32vw__</figure>
+        <figure style="--w:162;--i:2">__IMG:future-3|42vw__</figure>
+      </div>
+      <dl class="list wrap rv">
+        <div><dt><a href="/space/digital-doubles">Digital Doubles</a></dt><dd>초개인화된 AI 에이전트가 만연한 사회는 어떤 모습일까?</dd></div>
+        <div><dt>Double Diamond</dt><dd>인공지능은 디자인을 어떻게 바꿀까?</dd></div>
+      </dl>
+    </section>
+
+    <section class="work">
+      <h2 class="wrap rv">모두가 기술을 잘 이해하고 활용할 수 있도록</h2>
+      <div class="strip io">
+        <figure style="--w:97;--i:0">__IMG:literacy-1|26vw__</figure>
+        <figure style="--w:112;--i:1">__IMG:literacy-2|30vw__</figure>
+        <figure style="--w:96;--i:2">__IMG:literacy-3|26vw__</figure>
+        <figure style="--w:97;--i:3">__IMG:literacy-4|26vw__</figure>
+      </div>
+      <dl class="list wrap rv">
+        <div><dt><a href="/space/oppo-centre">OPPO Centre</a></dt><dd>구형 휴대폰을 나만의 클라우드 시스템으로 만드는 키트</dd></div>
+        <div><dt><a href="/space/twelvelabs">TwelveLabs</a></dt><dd>영상 이해 AI를 시각적으로 커뮤니케이션하기</dd></div>
+        <div><dt><a href="/space/sphere">Sphere</a></dt><dd>인공지능을 촉각으로 느끼는 인터페이스</dd></div>
+      </dl>
+    </section>
+
+    <section class="work">
+      <h2 class="wrap rv">인공지능 시대에도 사람은 모이고 대화해야 하니까</h2>
+      <div class="strip io">
+        <figure style="--w:160;--i:0">__IMG:gather-1|42vw__</figure>
+        <figure style="--w:96;--i:1">__IMG:gather-2|26vw__</figure>
+        <figure style="--w:146;--i:2">__IMG:gather-3|38vw__</figure>
+      </div>
+      <dl class="list wrap rv">
+        <div><dt><a href="/space/lllounge">라운지 서울</a></dt><dd>서울대학교 문화예술원, 서울 AI허브와 함께한<br>인공지능 시대의 창작과 인간성에 관한 전시와 워크샵</dd></div>
+        <div><dt>현대차 정몽구 재단</dt><dd>인공지능 활용과 창작 커뮤니티 모임장</dd></div>
+      </dl>
+    </section>
+  </div>
+
+  <section class="reach" aria-label="문의">
+    <ul class="tags io" id="tags">
+      <li><button class="tag topic" style="--c:#e6f3ff;--t:#0447a0;--i:0" aria-pressed="false">선행 연구와 미래 시나리오</button><button class="tag act" style="--i:1" aria-pressed="false">의뢰</button></li>
+      <li><button class="tag act" style="--i:2" aria-pressed="false">문의</button><button class="tag topic" style="--c:#ffeacd;--t:#b55b00;--i:3" aria-pressed="false">소규모 자영업자를 위한 인공지능 구축</button></li>
+      <li><button class="tag act" style="--i:4" aria-pressed="false">초대</button><button class="tag topic dim" style="--c:#e4f8d4;--t:#235200;--i:5" aria-pressed="false">문화기관</button><button class="tag act" style="--i:6" aria-pressed="false">커피챗</button><button class="tag act" style="--i:7" aria-pressed="false">수다 제안</button></li>
+      <li><button class="tag act" style="--i:8" aria-pressed="false">협업 제안</button><button class="tag topic" style="--c:#f1e6ff;--t:#6429b0;--i:9" aria-pressed="false">AI와 디자인</button></li>
+      <li><button class="tag topic" style="--c:#f6efbc;--t:#745d02;--i:10" aria-pressed="false">교육/공공</button><button class="tag act" style="--i:11" aria-pressed="false">멘토링</button></li>
+    </ul>
+    <a class="shapes" id="slots" aria-label="고른 주제와 용건으로 메일 보내기"><span class="slot sq"></span><span class="slot ro"></span></a>
+  </section>
+
+  <section class="also wrap">
+    <div class="rv">
+      <p>이외에도 저희는 ‘인간을 위한 기술’이라는 맥락에 닿은 다양하고 재미있는 연구와 작업들을 진행하고 있습니다.</p>
+      <p>호기심, 미래 사회 그리고 인간 주체성을 중심으로 작동하는 저희 랩은 커피챗, 수다, 그리고 협업과 의뢰에 열려 있습니다.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <a class="mark" href="/" aria-label="Lovelace"><img src="/home/logo-blue.svg" width="31.407" height="28" alt=""></a>
+  <h2 class="rv">Lovelace, Inc.<br>Lab for Humanistic &amp; Creative AI.</h2>
+  <div class="clocks rv">
+    <p>Seoul<time id="tSeoul">--:-- KST</time></p>
+    <p>London<time id="tLondon">--:-- GMT</time></p>
+    <a href="/space">Index<br>Space <b>↗</b></a>
+  </div>
+  <a class="mail rv" href="mailto:office@lovelace-research.com">office@lovelace-research.com</a>
+</footer>
+
+<script>
+(()=>{
+  // the splash is over once the veil has gone (or, if that never comes, after a while)
+  const root=document.documentElement;
+  if(root.classList.contains('splash')){
+    const done=()=>{ root.classList.remove('splash'); try{ sessionStorage.setItem('lv-splash','1'); }catch(e){} };
+    document.querySelector('.veil').addEventListener('animationend',done,{once:true}); setTimeout(done,5000);
+  }
+
+  // things come in as they are scrolled to
+  const seen=new IntersectionObserver(list=>list.forEach(x=>{ if(x.isIntersecting){ x.target.classList.add('in'); seen.unobserve(x.target); } }),{threshold:.12});
+  document.querySelectorAll('.rv,.io').forEach(e=>seen.observe(e));
+
+  // the two phrases: one span per letter, each told how long after the first letter the colour reaches it
+  // (it spreads from one point of the phrase, a little unevenly)
+  document.querySelectorAll('.hl').forEach(el=>{
+    const chars=[...el.textContent], from=(+el.dataset.from||0)*(chars.length-1);
+    el.replaceChildren(...chars.map((ch,i)=>{ if(ch===' ') return ' '; const sp=document.createElement('span'); sp.textContent=ch;
+      sp.style.setProperty('--dl',Math.max(0,Math.abs(i-from)*.045+.06*Math.sin(i*1.9)).toFixed(3)+'s'); return sp; }));
+  });
+
+  // the three roles: a role's name in the sentence and its circle in fig 2 switch on and off together, and the sentence
+  // becomes the one about that role; picking it again (or the grey of the figure) brings the first sentence back
+  const lab=document.getElementById('lab'), venn=document.getElementById('venn'), first=lab.innerHTML, ROLES=['tank','studio','school'];
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches; let role=null, labT=0, turn=0;
+  // while none is picked they light up in turn (all three at once for people who asked for less motion)
+  function light(){ document.querySelectorAll('#lab .role,#venn span').forEach(e=>e.classList.toggle('lit',!role&&(still||e.dataset.role===ROLES[turn%3]))); }
+  light(); setInterval(()=>{ turn++; light(); },1600);
+  // one span per letter, each arriving a little after the one before, with some chance in it
+  function letters(el){
+    let n=0; const walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT), texts=[]; while(walk.nextNode()) texts.push(walk.currentNode);
+    for(const t of texts) t.replaceWith(...[...t.data].map(ch=>{ if(ch===' ') return ' '; const sp=document.createElement('span'); sp.className='ch'; sp.textContent=ch;
+      sp.style.animationDelay=(n++*5+Math.random()*160|0)+'ms'; return sp; }));
+  }
+  function pick(r){
+    role=role===r?null:r;
+    venn.classList.toggle('has',!!role);
+    venn.querySelectorAll('[data-role]').forEach(e=>{ const on=e.dataset.role===role; e.classList.toggle('on',on); if(e.matches('button')) e.setAttribute('aria-pressed',on); });
+    light(); lab.style.opacity=0; clearTimeout(labT);
+    labT=setTimeout(()=>{ lab.innerHTML=role?document.querySelector(`template[data-for="${role}"]`).innerHTML:first; if(!still) letters(lab); light(); lab.style.opacity=1; },180);
+  }
+  lab.addEventListener('click',e=>{ const r=e.target.closest('[data-role]'); if(r) pick(r.dataset.role); });
+  lab.addEventListener('keydown',e=>{ const r=e.target.closest('[data-role]'); if(r&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); pick(r.dataset.role); } });
+  venn.addEventListener('click',e=>{ const r=e.target.closest('.ring'); if(r) pick(r.dataset.role); else if(role) pick(role); });
+
+  // the two clocks
+  const fmt=tz=>new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false,timeZoneName:'short'});
+  const clocks=[[document.getElementById('tSeoul'),fmt('Asia/Seoul'),'KST'],[document.getElementById('tLondon'),fmt('Europe/London'),null]];
+  function tick(){
+    const now=new Date();
+    for(const [el,f,name] of clocks){
+      const p=Object.fromEntries(f.formatToParts(now).map(x=>[x.type,x.value]));
+      el.innerHTML=`${p.hour}<span class="c">:</span>${p.minute} ${name||p.timeZoneName}`; el.dateTime=`${p.hour}:${p.minute}`;
+    }
+    setTimeout(tick,60000-now%60000+50);
+  }
+  tick();
+
+  // tags: a square one (a subject) fills the square under them, a round one (what you want) fills the circle;
+  // with both filled, the pair is a link that opens a mail to us with that subject
+  const MAIL='mailto:office@lovelace-research.com', slots=document.getElementById('slots');
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches, picked={sq:null,ro:null};
+  document.querySelectorAll('#tags .tag').forEach(b=>b.onclick=()=>{
+    const kind=b.classList.contains('topic')?'sq':'ro', slot=slots.querySelector('.'+kind), was=picked[kind], now=was===b?null:b;
+    was?.setAttribute('aria-pressed','false'); now?.setAttribute('aria-pressed','true'); picked[kind]=now;
+    slot.textContent=now?now.textContent.trim():''; slot.classList.toggle('on',!!now);
+    if(now&&kind==='sq') for(const v of ['--c','--t']) slot.style.setProperty(v,now.style.getPropertyValue(v));
+    if(now&&!calm) slot.animate([{transform:'scale(.82)'},{transform:'none'}],{duration:520,easing:'cubic-bezier(.3,1.5,.5,1)'});
+    const ready=picked.sq&&picked.ro;
+    if(ready) slots.href=MAIL+'?subject='+encodeURIComponent(`[${picked.ro.textContent.trim()}] ${picked.sq.textContent.trim()}`); else slots.removeAttribute('href');
+    slots.classList.toggle('ready',!!ready);
+  });
+})();
+</script>
+</body>
+</html>

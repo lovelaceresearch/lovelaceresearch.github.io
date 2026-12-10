@@ -1,8 +1,11 @@
 import type { NextConfig } from 'next';
 import slugs from './emex-slugs.json';
 
-// The site's main page is emex, a self-contained static page in public/emex/ (source in ../emex/).
-// "/", "/about" and one address per project ("/<slug>") all serve it; the page reads the address to decide what to show.
+// The main page is a static page in public/home/.
+const HOME = '/home/index.html';
+// emex, the embedding explorer of our projects, is a self-contained static page in public/emex/ (source in ../emex/).
+// "/space", "/space/about" and one address per project ("/space/<slug>") all serve it; the page reads the address to decide what to show.
+// It used to be the main page: its old addresses ("/about", "/<slug>", "/emex") go to their place under /space.
 const EMEX = '/emex/index.html';
 
 // Small tools, each a static page in public/tools/<name>/
@@ -21,21 +24,25 @@ const nextConfig: NextConfig = {
   images: { unoptimized: true },
   output: 'standalone',
   rewrites: async () => ({
-    // beforeFiles: ahead of app/page.tsx, so "/" is emex
+    // beforeFiles: ahead of app/page.tsx
     beforeFiles: [
-      ...['/', '/about', ...slugs.map((slug) => `/${slug}`)].map((source) => ({ source, destination: EMEX })),
+      { source: '/', destination: HOME },
+      ...['/space', '/space/about', ...slugs.map((slug) => `/space/${slug}`)].map((source) => ({ source, destination: EMEX })),
       ...TOOLS.map((tool) => ({ source: `/tools/${tool}`, destination: `/tools/${tool}/index.html` }))
     ],
     afterFiles: [],
     fallback: []
   }),
-  redirects: async () => [{ source: '/emex', destination: '/', permanent: false }],
+  redirects: async () => [
+    { source: '/emex', destination: '/space', permanent: false },
+    ...['about', ...slugs].map((name) => ({ source: `/${name}`, destination: `/space/${name}`, permanent: false }))
+  ],
   headers: async () => [
     ...['/tools/avif', '/tools/avif/:path*', '/tools/gradient'].map((source) => ({ source, headers: ISOLATE })),
     // emex's pictures, films, fonts and data files are always asked for with ?v=<content hash> (emex/scripts/build_mine.py), so a
     // browser and Vercel's CDN may keep them for good: a returning visitor downloads nothing and revalidates nothing.
     // (The page itself keeps Next's default and is checked on every visit, so a new build shows at once.)
-    ...['/emex/img/:path*', '/emex/thumb/:path*', '/emex/video/:path*', '/emex/:file(.*\\.bin)', '/fonts/:path*'].map((source) => ({ source, headers: IMMUTABLE }))
+    ...['/emex/img/:path*', '/emex/thumb/:path*', '/emex/video/:path*', '/emex/:file(.*\\.bin)', '/fonts/:path*', '/home/img/:path*', '/home/fonts/:path*'].map((source) => ({ source, headers: IMMUTABLE }))
   ]
 };
 

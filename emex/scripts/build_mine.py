@@ -332,7 +332,7 @@ out = dict(
 )
 
 SLUGS = [p['slug'] for p in projects]
-TAKEN = {'', 'about', 'emex', 'tools', 'office', 'rnd', 'convergence-design', 'interaction-convergence', 'assets', 'data', 'fonts', 'images'}
+TAKEN = {'', 'about', 'emex', 'space', 'home', 'tools', 'office', 'rnd', 'convergence-design', 'interaction-convergence', 'assets', 'data', 'fonts', 'images'}
 assert len(set(SLUGS)) == len(SLUGS) and not TAKEN & set(SLUGS), 'slugs must be unique and not collide with other routes'
 assert all(re.fullmatch(r'[a-z0-9-]+', s) for s in SLUGS), 'slugs are used as addresses: a-z, 0-9 and - only'
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Local preview with the same addresses as the site: /, /about and /<project slug> serve emex,
-/tools/<name> serves that tool, /emex goes to /, and everything else comes straight from web/public.
+"""Local preview with the same addresses as the site: / serves the main page (home), /space, /space/about and
+/space/<project slug> serve emex, /tools/<name> serves that tool, the old emex addresses (/emex, /about, /<project slug>)
+go to their place under /space, and everything else comes straight from web/public.
 
     python3 emex/scripts/serve.py [port]      (the PORT environment variable, when set, wins)
     THROTTLE_KBPS=400 LATENCY_MS=150 python3 emex/scripts/serve.py 8770    a slow connection, for trying how loading looks
@@ -32,12 +33,15 @@ class Handler(SimpleHTTPRequestHandler):
 
     def send_head(self):
         path = self.path.split('?')[0].split('#')[0].rstrip('/') or '/'
-        if path == '/emex':
+        moved = '/space' if path == '/emex' else '/space' + path if path == '/about' or path[1:] in get_slugs() else None
+        if moved:
             self.send_response(307)
-            self.send_header('Location', '/')
+            self.send_header('Location', moved)
             self.end_headers()
             return None
-        if path in ('/', '/about') or path[1:] in get_slugs():
+        if path == '/':
+            self.path = '/home/index.html'
+        elif path in ('/space', '/space/about') or (path.startswith('/space/') and path[7:] in get_slugs()):
             self.path = '/emex/index.html'
         elif path in TOOLS:
             self.path = path + '/index.html'

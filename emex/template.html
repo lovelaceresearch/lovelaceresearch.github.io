@@ -2946,7 +2946,7 @@ addEventListener('pointerdown',e=>{ if(!e.target.closest?.('#qBox')) qOpen(false
 let panelLater=false, panelRaf1=0, panelRaf2=0;
 function select(i){ S.sel=S.sel===i?null:i; T.fly=null; hideTip(); panelLater=S.sel!==null; render(); if(S.sel!==null) focusOn(S.sel); }
 const ICON=(d,n)=>`<svg width="${n}" height="${n}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-const cardFoot=p=>`<div class="card-go">${p.url?`<a id="cardLink" href="${p.url}" target="_blank" rel="noopener">${esc(p.linkLabel||linkOut(p))} ↗</a>`:''}<a id="cardGo" href="/${p.slug}" aria-label="Open project page" title="Open project page">${ICON('M2.5 8h11M9 3.5L13.5 8 9 12.5',16)}</a></div><div class="card-x"></div>`;
+const cardFoot=p=>`<div class="card-go">${p.url?`<a id="cardLink" href="${p.url}" target="_blank" rel="noopener">${esc(p.linkLabel||linkOut(p))} ↗</a>`:''}<a id="cardGo" href="/space/${p.slug}" aria-label="Open project page" title="Open project page">${ICON('M2.5 8h11M9 3.5L13.5 8 9 12.5',16)}</a></div><div class="card-x"></div>`;
 const FOLDS=['Vector embedding'];
 let foldOpen=[false], foldRaf=0, foldFollow=false, foldEnd=null;
 
@@ -2990,7 +2990,7 @@ const simHTML=i=>`<h3>Similar</h3><div class="pj-sim">${neighbors(i,S.k,3).map((
 const keywords=p=>p.keywords?.length?`<ul class="kw" aria-label="Keywords">${p.keywords.map(k=>`<li><button type="button" data-w="${esc(k)}" title="Show “${esc(k)}” on the map">${esc(k)}</button></li>`).join('')}</ul>`:'';
 async function showKeyword(word){
   S.sel=null; lastInput=performance.now();
-  if(pageAt!==null){ if(location.protocol!=='file:') history.pushState(null,'','/'); showPage(-1); }
+  if(pageAt!==null){ if(location.protocol!=='file:') history.pushState(null,'',BASE); showPage(-1); }
   if(S.view!=='3d'&&S.view!=='2d') setView('3d'); else render();
   stopTour(); $('#qIn').focus({preventScroll:true}); await setDraft([word]);
 }
@@ -3192,7 +3192,7 @@ function renderPanel(){
   const lead=p.thumbVideo&&!RM, cover=pics[0]||p.thumb, rest=pics.slice(picStart(p));
   const flow=(!lead&&p.video?film(p,'pj-img'):'')+rest.map(g=>media(g,'pj-img')).join('');
   const main=`<header class="pj-lead"><h2>${esc(p.title)}</h2><p>${esc(p.summary)}</p>${keywords(p)}</header>
-    <a class="pj-cover" href="/${p.slug}" aria-label="Open the page for ${esc(p.title)}">${lead?film(p,'pj-img'):img(cover,' pj-first')}</a>${prose(textParts(p).slice(0,1))}${flow?`<div class="pj-gal">${flow}</div>`:''}`;
+    <a class="pj-cover" href="/space/${p.slug}" aria-label="Open the page for ${esc(p.title)}">${lead?film(p,'pj-img'):img(cover,' pj-first')}</a>${prose(textParts(p).slice(0,1))}${flow?`<div class="pj-gal">${flow}</div>`:''}`;
   const sheet=factSheet(p);
   a.dataset.card=card;
   a.innerHTML=`<div class="cstack"><div class="chalo" aria-hidden="true"><i></i><i></i><i></i><i></i></div><section class="card"><div class="${cls}">${main}</div></section>`+
@@ -3205,7 +3205,9 @@ function renderPanel(){
 }
 
 // Project pages & history routing
-const pathName=()=>decodeURIComponent(location.pathname.replace(/^\/+|\/+$/g,''));
+// emex lives at /space: /space, /space/about and /space/<slug> (the tools keep /tools/<name>)
+const BASE='/space';
+const pathName=()=>decodeURIComponent(location.pathname.replace(/^\/+|\/+$/g,'')).replace(/^space(\/|$)/,'');
 const slugAt=()=>{ const s=pathName(); return P.findIndex(p=>p.slug===s); };
 const picStart=p=>p.thumbVideo&&!RM&&!p.hideStill?0:1;
 const storyRows=p=>p.gallery.slice(picStart(p)).length+(p.video&&!(p.thumbVideo&&!RM)?1:0);
@@ -3216,7 +3218,7 @@ function pageHTML(i){
     <header class="pg-lead lgrid"><div class="g-text"><h1>${esc(p.title)}</h1><p>${esc(p.summary)}</p>${keywords(p)}${prose(storyRows(p)?parts.slice(0,1):parts)}</div></header>
     <div class="pg-story"></div>
     <footer class="pg-credits lgrid pg-in"><div class="g-text"><dl>${creditList(p)}</dl></div></footer>
-    <a class="pg-next lgrid pg-in" href="/${next.slug}" data-i="${n}">${next.gallery[0]?media(next.gallery[0],'g-full','100vw'):`<img class="g-full" src="${next.thumb}" alt="">`}<span class="g-text"><small>Next</small>${esc(next.title)}</span></a>
+    <a class="pg-next lgrid pg-in" href="/space/${next.slug}" data-i="${n}">${next.gallery[0]?media(next.gallery[0],'g-full','100vw'):`<img class="g-full" src="${next.thumb}" alt="">`}<span class="g-text"><small>Next</small>${esc(next.title)}</span></a>
   </article><div class="pg-foot"><button id="pgX" aria-label="Back to the map" title="Back to the map">${ICON('M4 4l8 8M12 4l-8 8',16)}</button></div>`;
 }
 async function pageStory(i){
@@ -3261,8 +3263,8 @@ function showPage(i){
   pageStory(i); pageReveal(); document.title=`${P[i].title} — Lovelace`;
 }
 function openPage(i){ if(isMobile()){ if(S.sel!==i){ S.sel=i; panelLater=true; render(); } return; }   // a phone: the card is the page
-  if(location.protocol!=='file:') history.pushState({depth:(history.state?.depth||0)+1},'','/'+P[i].slug); showPage(i); }
-function closePage(){ const d=history.state?.depth; if(d) return history.go(-d); if(location.protocol!=='file:') history.replaceState(null,'','/'); showPage(-1); }
+  if(location.protocol!=='file:') history.pushState({depth:(history.state?.depth||0)+1},'',BASE+'/'+P[i].slug); showPage(i); }
+function closePage(){ const d=history.state?.depth; if(d) return history.go(-d); if(location.protocol!=='file:') history.replaceState(null,'',BASE); showPage(-1); }
 addEventListener('popstate',()=>{
   if(pathName()==='about'){ if(S.view!=='about') setView('about'); showPage(-1); return; }
   const tp=pathName().match(/^tools(?:\/([\w-]+))?$/);
@@ -3274,12 +3276,12 @@ addEventListener('popstate',()=>{
 let addressed=false;
 function syncAddress(){
   if(!addressed||pageAt!==null) return;
-  const about=S.view==='about', tools=S.view==='tools', card=isMobile()&&S.sel!==null&&!about&&!tools, want=about?'/about':tools?'/tools/'+S.tool:card?'/'+P[S.sel].slug:'/';
+  const about=S.view==='about', tools=S.view==='tools', card=isMobile()&&S.sel!==null&&!about&&!tools, want=about?BASE+'/about':tools?'/tools/'+S.tool:card?BASE+'/'+P[S.sel].slug:BASE;
   document.title=about?'About — Lovelace':tools?`${TOOLLIST.find(t=>t[0]===S.tool)[1]} — Lovelace`:card?`${P[S.sel].title} — Lovelace`:'Lovelace';
-  const cur='/'+pathName();
+  const cur=location.pathname.replace(/\/+$/,'')||'/';
   if(location.protocol!=='file:'&&cur!==want){
     // closing a card on a phone puts the map's address where the card's was, so Back does not bring the card back
-    if(want==='/'&&isMobile()&&P.some(p=>'/'+p.slug===cur)) history.replaceState(null,'',want); else history.pushState(null,'',want);
+    if(want===BASE&&isMobile()&&P.some(p=>BASE+'/'+p.slug===cur)) history.replaceState(null,'',want); else history.pushState(null,'',want);
   }
 }
 addEventListener('keydown',e=>{ if(e.code==='KeyG'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.repeat&&!e.target.closest?.('input,textarea')) ROOT.classList.toggle('grid-on'); });
