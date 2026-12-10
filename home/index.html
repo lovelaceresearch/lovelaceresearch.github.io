@@ -9,6 +9,8 @@
 <meta property="og:title" content="Lovelace">
 <meta property="og:description" content="Lab for Humanistic &amp; Creative AI.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://lovelace-research.com/">
+<link rel="canonical" href="https://lovelace-research.com/">
 <link rel="icon" href="/favicon-32x32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/home/fonts/Pretendard.subset.woff2?v=__FONT_V__" as="font" type="font/woff2" crossorigin>
@@ -145,10 +147,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .clocks{display:flex;margin-top:136px;font-size:12px;line-height:1;letter-spacing:-.02em;text-transform:uppercase}
 .clocks>*{width:var(--col);flex:none}
 .clocks time{display:block;font-feature-settings:"ss03" 1,"ss04" 1,"ss05" 1,"lnum" 1,"tnum" 1;white-space:nowrap}
-.clocks .c{animation:blink 2s steps(1) infinite}
 .clocks a b{font-weight:400;display:inline-block;transition:transform .4s var(--ease)}
 .mail{display:inline-block;margin-top:136px;font-size:clamp(17px,5.97vw,24px);line-height:.94;letter-spacing:-.01em;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .6s var(--ease);padding-bottom:.08em}
-@keyframes blink{50%{opacity:.25}}
 
 /* ---------- hover (a mouse only) ---------- */
 @media (hover:hover){
@@ -164,6 +164,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 /* ---------- motion ---------- */
 @media (prefers-reduced-motion:no-preference){
+  .clocks .c{animation:blink 2s steps(1) infinite}
+  @keyframes blink{50%{opacity:.25}}
   /* things come in as they are scrolled to */
   .js .rv{opacity:0;transform:translateY(14px);transition:opacity .9s var(--ease) var(--d,0s),transform .9s var(--ease) var(--d,0s)}
   .js .rv.in{opacity:1;transform:none}
@@ -271,7 +273,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <main>
   <section class="lead wrap">
     <figure>
-      <div class="hero"><div class="par">__IMG:hero|(min-width: 800px) 40vw, 92vw|eager__</div></div>
+      <div class="hero">__IMG:hero|(min-width: 800px) 40vw, 92vw|eager__</div>
       <figcaption class="fig-cap"><span>fig 1.</span><span>Dyson Building of Design Engineering, Imperial College London</span><span>2025</span></figcaption>
     </figure>
     <div class="intro io" data-at=".72">
@@ -408,7 +410,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   // the splash is over once the veil has gone (or, if that never comes, after a while)
   const root=document.documentElement;
   if(root.classList.contains('splash')){
-    const done=()=>{ root.classList.remove('splash'); try{ sessionStorage.setItem('lv-splash','1'); }catch(e){} };
+    const done=()=>{ root.classList.remove('splash'); try{ history.scrollRestoration='auto'; sessionStorage.setItem('lv-splash','1'); }catch(e){} };
     document.querySelector('.veil').addEventListener('animationend',done,{once:true}); setTimeout(done,3000);
   }
 
@@ -449,7 +451,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     due=0; const vh=innerHeight, end=Math.min(1,Math.max(0,(scrollY+vh-(document.documentElement.scrollHeight-vh*.3))/(vh*.3))), line=at=>vh*(at+(1-at)*end);
     for(let i=wait.length-1;i>=0;i--){ const e=wait[i]; if(e.getBoundingClientRect().top<line(+(e.dataset.at||.78))){ e.classList.add('in'); wait.splice(i,1); if(e.classList.contains('ln')) lines(e); } }
     for(const k of works){ const on=k.h.getBoundingClientRect().top<line(.5); k.h.classList.toggle('held',on);
-      if(on&&!k.open){ k.open=true; setTimeout(()=>k.strip.classList.add('in'),400); setTimeout(()=>{ k.list.classList.add('in'); lines(k.list); },400+(k.strip.children.length-1)*275+1100); /* after the last picture: each starts 275 ms after the one before and takes 1.1 s */ } }
+      if(on&&!k.open){ k.open=true; if(quiet){ k.strip.classList.add('in'); k.list.classList.add('in'); continue; }
+        setTimeout(()=>k.strip.classList.add('in'),400); setTimeout(()=>{ k.list.classList.add('in'); lines(k.list); },400+(k.strip.children.length-1)*275+1100); /* after the last picture: each starts 275 ms after the one before and takes 1.1 s */ } }
   }
   const ask=()=>{ due||(due=requestAnimationFrame(read)); };
   addEventListener('scroll',ask,{passive:true}); addEventListener('resize',ask); addEventListener('load',ask); read();
