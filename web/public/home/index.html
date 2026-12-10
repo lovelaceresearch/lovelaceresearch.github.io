@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="/favicon-32x32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/home/fonts/Pretendard.subset.woff2?v=4d5f83be" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/home/fonts/Pretendard.subset.woff2?v=cd803dee" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/ABCFavoritHangul-Book.latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>
 // the splash plays on the first page of a visit (not again when coming back from /space), and not for people who asked for less motion
@@ -21,9 +21,9 @@
 /* Pretendard, cut down to the letters this page uses (home/build.py); anything else falls to the device's own Korean font */
 @property --a{syntax:'<number>';inherits:false;initial-value:0}
 @property --c{syntax:'<color>';inherits:true;initial-value:#1f9bff}
-@font-face{font-family:"Pretendard Home";src:url("/home/fonts/Pretendard.subset.woff2?v=4d5f83be") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Pretendard Home";src:url("/home/fonts/Pretendard.subset.woff2?v=cd803dee") format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Favorit";src:url("/fonts/ABCFavoritHangul-Book.latin.woff2") format("woff2");font-weight:100 450;font-display:swap}
-@font-face{font-family:"Favorit";src:url("/home/fonts/Favorit-Medium.wordmark.woff2?v=4d5f83be") format("woff2");font-weight:500 900;font-display:swap}
+@font-face{font-family:"Favorit";src:url("/home/fonts/Favorit-Medium.wordmark.woff2?v=cd803dee") format("woff2");font-weight:500 900;font-display:swap}
 
 :root{
   --bg:#fafafa; --ink:#090909; --mute:#8e8e8e; --soft:#767676; --box:#ececec; --fig:#eaeaea; --blue:#e6f3ff; --blue-ink:#3d6eae;
@@ -123,13 +123,17 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .tag.topic[aria-pressed="true"]{background:var(--t);color:#fff}
 .tag.act[aria-pressed="true"]{background:var(--ink);color:#fff}
 /* the square and the circle under the tags are two places: a square tag fills the square, a round tag the circle */
-.shapes{display:flex;justify-content:center;gap:.286em;margin:4.32em auto 0;width:fit-content;max-width:100%}
-.slot{display:flex;align-items:center;justify-content:center;min-width:3.571em;height:3.571em;background:#d9d9d9;white-space:nowrap;font-weight:600;line-height:1.25;transition:background-color .4s,color .4s,padding .5s var(--ease),border-radius .5s var(--ease)}
+.shapes{display:flex;align-items:center;justify-content:center;gap:.286em;margin:calc(4.32em - .32em - 1px) auto 0;width:fit-content;max-width:100%;padding:.32em;border:1px solid transparent;border-radius:2.2em;transition:border-color .4s,font-size .4s var(--ease)}
+/* a subject and a purpose both chosen: an outline closes round the two and a smaller round arrow appears beside them, which
+   opens the mail; pressing a filled block takes that choice back */
+.shapes.ready{border-color:var(--ink);font-size:.9em}
+.go{display:flex;align-items:center;justify-content:center;flex:none;width:0;height:2.9em;margin-left:-.286em;border-radius:50%;background:var(--ink);color:#fff;font-family:var(--en);font-weight:400;overflow:hidden;opacity:0;visibility:hidden;transition:width .5s var(--ease),margin .5s var(--ease),opacity .4s,visibility 0s .5s,transform .5s var(--ease)}
+.shapes.ready .go{width:2.9em;margin-left:0;opacity:1;visibility:visible;transition:width .5s var(--ease),margin .5s var(--ease),opacity .4s .1s,visibility 0s,transform .5s var(--ease)}
+.slot{display:flex;flex:none;cursor:default;align-items:center;justify-content:center;min-width:3.571em;height:3.571em;background:#d9d9d9;white-space:nowrap;font-weight:600;line-height:1.25;transition:background-color .4s,color .4s,padding .5s var(--ease),border-radius .5s var(--ease)}
 .slot.ro{border-radius:1.8em}
-.slot.on{padding-inline:1.143em}
+.slot.on{padding-inline:1.143em;cursor:pointer}
 .slot.sq.on{background:var(--c);color:var(--t)}
 .slot.ro.on{background:var(--box);color:var(--soft)}
-.shapes.ready .slot.ro{background:var(--ink);color:#fff}
 .also{margin-top:60px}
 .also div{background:var(--box);color:var(--soft);border-radius:33px;padding:40px 56px;font-size:clamp(12px,1.2vw,17px)}
 .also p+p{margin-top:1.3em}
@@ -153,7 +157,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   .strip figure:hover img{transform:scale(1.04)}
   .tag:hover{transform:translateY(-2px)}
   .tag.act:hover{background:var(--ink);color:#fff}
-  .shapes.ready:hover .slot{transform:translateY(-2px)}
+  .go:hover{transform:translateX(.18em)}
   .mail:hover{background-size:100% 1px}
   .clocks a:hover b{transform:translate(.15em,-.15em)}
 }
@@ -183,13 +187,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
      drains back to black the second fills, stays, and drains as the first fills again. The colour spreads from one point of the
      phrase, letter by letter but quickly and softly, so it reads as soaking in, not as a ticker. One colour each turn (it changes while the phrase is black). */
   @supports (color:color-mix(in oklab,red,blue)){
-    .js .intro.in .hl{animation:hue 21s linear calc(var(--t0) + var(--hd,.5s)) infinite}
-    .js .intro.in .hl span{color:color-mix(in oklab,var(--c) calc(var(--a)*100%),var(--ink));animation:soak 7s ease-in-out calc(var(--t0) + var(--hd,.5s) + var(--dl,0s)) infinite}
+    .js .intro.in .hl{animation:hue 21s linear calc(var(--t0) + var(--hd,.1s)) infinite}
+    .js .intro.in .hl span{color:color-mix(in oklab,var(--c) calc(var(--a)*100%),var(--ink));animation:soak 7s ease-in-out calc(var(--t0) + var(--hd,.1s) + var(--dl,0s)) infinite}
     .js .intro.in .hl.two{animation-name:hue2}
     /* turn by turn the colours go sky, lime, orange: the first phrase has turns 1, 3, 5, the second 2, 4, 6 */
     @keyframes hue{0%,23%{--c:#1f9bff}33.3%,56.3%{--c:#ff7a1a}66.6%,89.6%{--c:#58bb1c}100%{--c:#1f9bff}}
     @keyframes hue2{0%,23%{--c:#58bb1c}33.3%,56.3%{--c:#1f9bff}66.6%,89.6%{--c:#ff7a1a}100%{--c:#58bb1c}}
-    @keyframes soak{0%{--a:0}18%,47%{--a:1}68%,100%{--a:0}}
+    @keyframes soak{0%{--a:0}12%,45%{--a:1}66%,100%{--a:0}}
   }
   /* the page opens: the header and fig 1's caption (the picture itself is simply there) */
   .js:not(.sp) .top>*{animation:rise .9s var(--ease) both}
@@ -273,7 +277,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="intro io" data-at=".72">
       <h1 class="vh">Lovelace — Lab for Humanistic &amp; Creative AI</h1>
       <p class="ln io">휴머니스틱 AI 랩인 러브레이스는<br><span class="hl" data-from=".5">인간과 기술의 더 나은 미래</span>를 상상하고 만들어갑니다.</p>
-      <p class="ln io">인공지능과 인간이 뒤섞이며 생겨나는 문제들은 참 복잡합니다. 성능의 문제만도, 인간의 문제만도 아니기 때문입니다. 이런 새로운 문제에는 <span class="hl two" data-from=".2" style="--hd:4s">문화와 기술을 포괄하는 새로운 접근</span>이 필요하다고 믿습니다.</p>
+      <p class="ln io">인공지능과 인간이 뒤섞이며 생겨나는 문제들은 참 복잡합니다. 성능의 문제만도, 인간의 문제만도 아니기 때문입니다. 이런 새로운 문제에는 <span class="hl two" data-from=".2" style="--hd:3.6s">문화와 기술을 포괄하는 새로운 접근</span>이 필요하다고 믿습니다.</p>
     </div>
   </section>
 
@@ -377,7 +381,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       <li><button class="tag act" style="--i:8" aria-pressed="false">협업 제안</button><button class="tag topic" style="--c:#f1e6ff;--t:#6429b0;--i:9" aria-pressed="false">AI와 디자인</button></li>
       <li><button class="tag topic" style="--c:#f6efbc;--t:#745d02;--i:10" aria-pressed="false">교육/공공</button><button class="tag act" style="--i:11" aria-pressed="false">멘토링</button></li>
     </ul>
-    <a class="shapes" id="slots" aria-label="고른 주제와 용건으로 메일 보내기"><span class="slot sq"></span><span class="slot ro"></span></a>
+    <div class="shapes" id="slots"><button class="slot sq" aria-label="고른 분야 취소"></button><button class="slot ro" aria-label="고른 용건 취소"></button><a class="go" id="go" aria-label="고른 분야와 용건으로 메일 보내기">→</a></div>
   </section>
 
   <section class="also wrap">
@@ -396,7 +400,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <p>London<time id="tLondon">--:-- GMT</time></p>
     <a href="/space">Index<br>Space <b>↗</b></a>
   </div>
-  <a class="mail rv" href="mailto:office@lovelace-research.com">office@lovelace-research.com</a>
+  <a class="mail rv" href="mailto:office@lovelace-research.com" title="Copy the address">office@lovelace-research.com</a>
 </footer>
 
 <script>
@@ -423,7 +427,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   // been read and left). Over the last stretch of the page the line slides down to the bottom edge, so the end of the
   // page comes in too. What is already above the line when the page opens comes in at once.
   // A section takes over when its title reaches the middle of the screen: the title turns from grey to black, its
-  // pictures open 0.4 s after, in their place, then the list under them; the title then stays at the top of the screen
+  // pictures open 0.4 s after, in their place, and the list under them once the last picture is fully open; the title then stays at the top of the screen
   // while its section passes (CSS: sticky).
   const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wait=[...document.querySelectorAll('.rv,.io')], works=[...document.querySelectorAll('.work')].map(w=>({h:w.querySelector('h2'),strip:w.querySelector('.strip'),list:w.querySelector('.list'),open:false}));
@@ -445,7 +449,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     due=0; const vh=innerHeight, end=Math.min(1,Math.max(0,(scrollY+vh-(document.documentElement.scrollHeight-vh*.3))/(vh*.3))), line=at=>vh*(at+(1-at)*end);
     for(let i=wait.length-1;i>=0;i--){ const e=wait[i]; if(e.getBoundingClientRect().top<line(+(e.dataset.at||.78))){ e.classList.add('in'); wait.splice(i,1); if(e.classList.contains('ln')) lines(e); } }
     for(const k of works){ const on=k.h.getBoundingClientRect().top<line(.5); k.h.classList.toggle('held',on);
-      if(on&&!k.open){ k.open=true; setTimeout(()=>k.strip.classList.add('in'),400); setTimeout(()=>{ k.list.classList.add('in'); lines(k.list); },900); } }
+      if(on&&!k.open){ k.open=true; setTimeout(()=>k.strip.classList.add('in'),400); setTimeout(()=>{ k.list.classList.add('in'); lines(k.list); },400+(k.strip.children.length-1)*275+1100); /* after the last picture: each starts 275 ms after the one before and takes 1.1 s */ } }
   }
   const ask=()=>{ due||(due=requestAnimationFrame(read)); };
   addEventListener('scroll',ask,{passive:true}); addEventListener('resize',ask); addEventListener('load',ask); read();
@@ -489,17 +493,29 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
   // tags: a square one (a subject) fills the square under them, a round one (what you want) fills the circle;
   // with both filled, the pair is a link that opens a mail to us with that subject
-  const MAIL='mailto:office@lovelace-research.com', slots=document.getElementById('slots');
+  const ADDR='office@lovelace-research.com', slots=document.getElementById('slots'), go=document.getElementById('go');
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches, picked={sq:null,ro:null};
-  document.querySelectorAll('#tags .tag').forEach(b=>b.onclick=()=>{
-    const kind=b.classList.contains('topic')?'sq':'ro', slot=slots.querySelector('.'+kind), was=picked[kind], now=was===b?null:b;
+  function choose(kind,now){
+    const slot=slots.querySelector('.'+kind), was=picked[kind];
     was?.setAttribute('aria-pressed','false'); now?.setAttribute('aria-pressed','true'); picked[kind]=now;
     slot.textContent=now?now.textContent.trim():''; slot.classList.toggle('on',!!now);
     if(now&&kind==='sq') for(const v of ['--c','--t']) slot.style.setProperty(v,now.style.getPropertyValue(v));
     if(now&&!calm) slot.animate([{transform:'scale(.82)'},{transform:'none'}],{duration:520,easing:'cubic-bezier(.3,1.5,.5,1)'});
     const ready=picked.sq&&picked.ro;
-    if(ready) slots.href=MAIL+'?subject='+encodeURIComponent(`[${picked.ro.textContent.trim()}] ${picked.sq.textContent.trim()}`); else slots.removeAttribute('href');
+    if(ready) go.href='mailto:'+ADDR+'?subject='+encodeURIComponent(`[${picked.ro.textContent.trim()}] ${picked.sq.textContent.trim()}`); else go.removeAttribute('href');
     slots.classList.toggle('ready',!!ready);
+  }
+  document.querySelectorAll('#tags .tag').forEach(b=>b.onclick=()=>{ const kind=b.classList.contains('topic')?'sq':'ro'; choose(kind,picked[kind]===b?null:b); });
+  slots.querySelectorAll('.slot').forEach(sl=>sl.onclick=()=>{ const kind=sl.classList.contains('sq')?'sq':'ro'; if(picked[kind]) choose(kind,null); });
+
+  // the address in the footer: a press copies it (the link itself still opens a mail where there is no script)
+  const mail=document.querySelector('.mail'); let mailT=0;
+  mail.addEventListener('click',async e=>{
+    e.preventDefault();
+    try{ await navigator.clipboard.writeText(ADDR); }
+    catch(err){ const t=document.createElement('textarea'); t.value=ADDR; t.style.cssText='position:fixed;opacity:0'; document.body.append(t); t.select(); try{ document.execCommand('copy'); }catch(e2){} t.remove(); }
+    mail.textContent='Copied to clipboard'; mail.classList.add('copied'); clearTimeout(mailT);
+    mailT=setTimeout(()=>{ mail.textContent=ADDR; mail.classList.remove('copied'); },1600);
   });
 })();
 </script>
