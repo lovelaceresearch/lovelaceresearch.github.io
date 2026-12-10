@@ -3327,8 +3327,11 @@ function measureBar(){
 }
 const landing=slugAt(), aboutFirst=pathName()==='about';
 if(!RM&&landing<0&&!aboutFirst) setupIntro(); else ROOT.classList.remove('intro');
-render(); measureBar(); moveInd(); if(aboutFirst) setView('about'); addressed=true; syncAddress();
+render(); measureBar(); moveInd(); if(aboutFirst) setView('about');
+// a project's own address: its card or page opens before the address is first looked at, so the address stays as it came
+// and nothing is added to the history (Back goes to where the visitor came from, the main page for one)
 if(landing>=0){ if(isMobile()){ S.sel=landing; panelLater=true; render(); } else showPage(landing); } else if(!RM) startTour();
+addressed=true; syncAddress();
 document.fonts&&document.fonts.load('12px "Favorit Book"').catch(()=>{}).then(()=>document.fonts.ready).then(()=>{ measureBar(); moveInd(); if(isCanvas()){ GL?.markDirty(); draw(); kick(); } });
 </script>
 </body>
