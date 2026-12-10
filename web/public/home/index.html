@@ -13,7 +13,7 @@
 <link rel="canonical" href="https://lovelace-research.com/">
 <link rel="icon" href="/favicon-32x32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/home/fonts/Pretendard.subset.woff2?v=0c35438a" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/home/fonts/Pretendard.subset.woff2?v=7f2491a1" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/ABCFavoritHangul-Book.latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>
 // the splash plays on the first page of a visit (not again when coming back from /space), and not for people who asked for less motion
@@ -23,9 +23,9 @@
 /* Pretendard, cut down to the letters this page uses (home/build.py); anything else falls to the device's own Korean font */
 @property --a{syntax:'<number>';inherits:false;initial-value:0}
 @property --c{syntax:'<color>';inherits:true;initial-value:#1f9bff}
-@font-face{font-family:"Pretendard Home";src:url("/home/fonts/Pretendard.subset.woff2?v=0c35438a") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Pretendard Home";src:url("/home/fonts/Pretendard.subset.woff2?v=7f2491a1") format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Favorit";src:url("/fonts/ABCFavoritHangul-Book.latin.woff2") format("woff2");font-weight:100 450;font-display:swap}
-@font-face{font-family:"Favorit";src:url("/home/fonts/Favorit-Medium.wordmark.woff2?v=0c35438a") format("woff2");font-weight:500 900;font-display:swap}
+@font-face{font-family:"Favorit";src:url("/home/fonts/Favorit-Medium.wordmark.woff2?v=7f2491a1") format("woff2");font-weight:500 900;font-display:swap}
 
 :root{
   --bg:#fafafa; --ink:#090909; --mute:#8e8e8e; --soft:#767676; --box:#ececec; --fig:#eaeaea; --blue:#e6f3ff; --blue-ink:#3d6eae;
@@ -189,9 +189,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
      drains back to black the second fills, stays, and drains as the first fills again. The colour spreads from one point of the
      phrase, letter by letter but quickly and softly, so it reads as soaking in, not as a ticker. One colour each turn (it changes while the phrase is black). */
   @supports (color:color-mix(in oklab,red,blue)){
-    .js .intro.in .hl{animation:hue 21s linear calc(var(--t0) + var(--hd,.1s)) infinite}
-    .js .intro.in .hl span{color:color-mix(in oklab,var(--c) calc(var(--a)*100%),var(--ink));animation:soak 7s ease-in-out calc(var(--t0) + var(--hd,.1s) + var(--dl,0s)) infinite}
-    .js .intro.in .hl.two{animation-name:hue2}
+    .js .in .hl{animation:hue 21s linear calc(var(--t0) + var(--hd,.1s)) infinite}
+    .js .in .hl span{color:color-mix(in oklab,var(--c) calc(var(--a)*100%),currentColor);animation:soak 7s ease-in-out calc(var(--t0) + var(--hd,.1s) + var(--dl,0s)) infinite}
+    .js .in .hl.two{animation-name:hue2}
     /* turn by turn the colours go sky, lime, orange: the first phrase has turns 1, 3, 5, the second 2, 4, 6 */
     @keyframes hue{0%,23%{--c:#1f9bff}33.3%,56.3%{--c:#ff7a1a}66.6%,89.6%{--c:#58bb1c}100%{--c:#1f9bff}}
     @keyframes hue2{0%,23%{--c:#58bb1c}33.3%,56.3%{--c:#1f9bff}66.6%,89.6%{--c:#ff7a1a}100%{--c:#58bb1c}}
@@ -202,23 +202,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   .js:not(.sp) .top>*:last-child{animation-delay:.08s}
   .js .lead .fig-cap{animation:rise .9s var(--ease) calc(var(--t0) + .15s) both}
   @keyframes rise{from{opacity:0;transform:translateY(10px)}}
-  /* a strip opens from left to right, each of the five its own way for now (to compare them) */
-  .js .strip figure{transition:flex-grow .7s var(--ease),clip-path 1.1s var(--ease) calc(var(--i)*.275s),opacity .9s var(--ease) calc(var(--i)*.275s),translate 1.1s var(--ease) calc(var(--i)*.275s)}
-  /* wipe: each picture from its own left edge, one after another */
-  .js .strip[data-fx="wipe"] figure{clip-path:inset(0 100% 0 0)}
-  /* sweep: one edge crosses the whole strip in a single move */
-  .js .strip[data-fx="sweep"]{clip-path:inset(0 100% 0 0);transition:clip-path 1.6s cubic-bezier(.6,0,.2,1)}
-  /* slide: each picture fades in while moving in from the left */
-  .js .strip[data-fx="slide"] figure{opacity:0;translate:-28px 0}
-  /* iris: each picture opens from its middle while settling back from a little too large */
-  .js .strip[data-fx="iris"] figure{clip-path:inset(0 50%)}
-  .js .strip[data-fx="iris"] img{scale:1.14;transition:transform 1.2s var(--ease),scale 1.7s var(--ease) calc(var(--i)*.275s)}
-  /* unfold: the pictures have no width at first; the first takes the strip and the next ones push in */
-  .js .strip[data-fx="unfold"] figure{transition:flex-grow 1.1s var(--ease) calc(var(--i)*.3s)}
-  .js .strip[data-fx="unfold"]:not(.in) figure{flex-grow:0}
-  .js .strip.in[data-fx],.js .strip.in[data-fx] figure{clip-path:inset(0)}
-  .js .strip.in[data-fx] figure{opacity:1;translate:0}
-  .js .strip.in[data-fx] img{scale:1}
+  /* a strip opens from left to right: each picture from its own left edge, one after another */
+  .js .strip figure{clip-path:inset(0 100% 0 0);transition:flex-grow .7s var(--ease),clip-path 1.1s var(--ease) calc(var(--i)*.275s)}
+  .js .strip.in figure{clip-path:inset(0)}
   /* the opening words on a phone: a letter waits until its line is called */
   .js .sc .c:not(.on){opacity:0}
   /* fig 2: the three circles come together, then keep breathing */
@@ -315,8 +301,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       <template data-for="studio"><span class="role on" role="button" tabindex="0" data-role="studio">② 디자인 엔지니어링 스튜디오</span>로서 저희는 쓰기 쉽고 신뢰할 수 있는 미래의 컴퓨터 인터페이스와 소규모 자영업자를 위한 인공지능 시스템을 직접 디자인하고 개발합니다.</template>
       <template data-for="school"><span class="role on" role="button" tabindex="0" data-role="school">③ 학파이자 커뮤니티</span>로서 저희는 모두가 기술을 잘 이해하고 활용할 수 있도록 전시와 워크샵, 모임을 열고, 인공지능 시대에도 사람들이 모여 대화하는 자리를 만듭니다.</template>
       <div class="bio">
-        <p class="rv">러브레이스는 런던 임페리얼 공과대학의 혁신 디자인 엔지니어링 강사<sup>1</sup>이자 한국예술종합학교의 인간-인공지능 상호작용 겸임교수가 이끌고 있습니다.</p>
-        <p class="rv" style="--d:.08s">OpenAI, Meta 등의 프론티어 AI 랩, Pentagram, Modem 등의 세계적인 디자인 회사들과 협업한 경험<sup>2</sup>을 바탕으로 인간을 위한 기술을 연구하고 실제 우리네 삶에 도입하기 위해 노력합니다.</p>
+        <p class="rv">러브레이스는 런던 임페리얼 공과대학의 혁신 디자인 엔지니어링 강사<sup>1</sup>이자 한국예술종합학교의 <span class="hl" data-from=".5">인간-인공지능 상호작용</span> 겸임교수가 이끌고 있습니다.</p>
+        <p class="rv" style="--d:.08s;--hd:3.6s">OpenAI, Meta 등의 프론티어 AI 랩, Pentagram, Modem 등의 세계적인 디자인 회사들과 협업한 경험<sup>2</sup>을 바탕으로 <span class="hl two" data-from=".2">인간을 위한 기술</span>을 연구하고 실제 우리네 삶에 도입하기 위해 노력합니다.</p>
         <ol class="notes rv" style="--d:.16s">
           <li>Visiting Lecturer, MA/MSc Innovation Design Engineering</li>
           <li>러브레이스 설립 전 개별로 진행함</li>
@@ -328,7 +314,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   <div class="works">
     <section class="work">
       <h2 class="wrap">소규모 자영업자를 위한 인공지능 시스템 구축</h2>
-      <div class="strip" data-fx="wipe">
+      <div class="strip">
         <figure style="--w:1;--i:0"><img src="/home/img/smb-1.avif?v=d0f0f7b7" srcset="/home/img/smb-1.sm.avif?v=d0f0f7b7 527w, /home/img/smb-1.avif?v=d0f0f7b7 1054w" sizes="34vw" width="1054" height="1400" alt="" style="background:#7c8d9a" loading="lazy" decoding="async"></figure>
         <figure style="--w:1;--i:1"><img src="/home/img/smb-2.avif?v=a6d638e0" srcset="/home/img/smb-2.sm.avif?v=a6d638e0 700w, /home/img/smb-2.avif?v=a6d638e0 1400w" sizes="34vw" width="1400" height="707" alt="" style="background:#9e9ca2" loading="lazy" decoding="async"></figure>
         <figure style="--w:1;--i:2"><img src="/home/img/smb-3.avif?v=ce752a8c" srcset="/home/img/smb-3.sm.avif?v=ce752a8c 700w, /home/img/smb-3.avif?v=ce752a8c 1400w" sizes="34vw" width="1400" height="788" alt="" style="background:#41464c" loading="lazy" decoding="async"></figure>
@@ -338,7 +324,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
     <section class="work">
       <h2 class="wrap">쓰기 쉽고 신뢰할 수 있는 미래의 컴퓨터 인터페이스</h2>
-      <div class="strip" data-fx="sweep">
+      <div class="strip">
         <figure style="--w:1;--i:0"><img src="/home/img/interface-1.avif?v=80f95a5a" srcset="/home/img/interface-1.sm.avif?v=80f95a5a 700w, /home/img/interface-1.avif?v=80f95a5a 960w" sizes="34vw" width="960" height="698" alt="" style="background:#85837d" loading="lazy" decoding="async"></figure>
         <figure style="--w:1;--i:1"><img src="/home/img/interface-2.avif?v=69c609ef" srcset="/home/img/interface-2.sm.avif?v=69c609ef 525w, /home/img/interface-2.avif?v=69c609ef 960w" sizes="34vw" width="960" height="1280" alt="" style="background:#69352f" loading="lazy" decoding="async"></figure>
         <figure style="--w:1;--i:2"><img src="/home/img/interface-3.avif?v=1325c671" srcset="/home/img/interface-3.sm.avif?v=1325c671 525w, /home/img/interface-3.avif?v=1325c671 960w" sizes="34vw" width="960" height="1280" alt="" style="background:#a69b96" loading="lazy" decoding="async"></figure>
@@ -352,7 +338,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
     <section class="work">
       <h2 class="wrap">인공지능이 바꿀 미래에 대한 연구</h2>
-      <div class="strip" data-fx="slide">
+      <div class="strip">
         <figure style="--w:120;--i:0"><img src="/home/img/future-1.avif?v=4ab350a2" srcset="/home/img/future-1.sm.avif?v=4ab350a2 525w, /home/img/future-1.avif?v=4ab350a2 960w" sizes="32vw" width="960" height="1280" alt="" style="background:#2a2b2e" loading="lazy" decoding="async"></figure>
         <figure style="--w:120;--i:1"><img src="/home/img/future-2.avif?v=f5101314" srcset="/home/img/future-2.sm.avif?v=f5101314 525w, /home/img/future-2.avif?v=f5101314 960w" sizes="32vw" width="960" height="1280" alt="" style="background:#bcb4aa" loading="lazy" decoding="async"></figure>
         <figure style="--w:162;--i:2"><img src="/home/img/future-3.avif?v=d615ca63" srcset="/home/img/future-3.sm.avif?v=d615ca63 700w, /home/img/future-3.avif?v=d615ca63 960w" sizes="42vw" width="960" height="694" alt="" style="background:#fcf5f5" loading="lazy" decoding="async"></figure>
@@ -365,7 +351,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
     <section class="work">
       <h2 class="wrap">모두가 기술을 잘 이해하고 활용할 수 있도록</h2>
-      <div class="strip" data-fx="iris">
+      <div class="strip">
         <figure style="--w:97;--i:0"><img src="/home/img/literacy-1.avif?v=fe433ceb" srcset="/home/img/literacy-1.sm.avif?v=fe433ceb 525w, /home/img/literacy-1.avif?v=fe433ceb 960w" sizes="26vw" width="960" height="1280" alt="" style="background:#e3e2e1" loading="lazy" decoding="async"></figure>
         <figure style="--w:112;--i:1"><img src="/home/img/literacy-2.avif?v=d86a7c8b" srcset="/home/img/literacy-2.sm.avif?v=d86a7c8b 524w, /home/img/literacy-2.avif?v=d86a7c8b 960w" sizes="30vw" width="960" height="1283" alt="" style="background:#d0cfab" loading="lazy" decoding="async"></figure>
         <figure style="--w:96;--i:2"><img src="/home/img/literacy-3.avif?v=6af154fa" srcset="/home/img/literacy-3.sm.avif?v=6af154fa 525w, /home/img/literacy-3.avif?v=6af154fa 960w" sizes="26vw" width="960" height="1280" alt="" style="background:#906d4f" loading="lazy" decoding="async"></figure>
@@ -380,7 +366,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
     <section class="work">
       <h2 class="wrap">인공지능 시대에도 사람은 모이고 대화해야 하니까</h2>
-      <div class="strip" data-fx="unfold">
+      <div class="strip">
         <figure style="--w:160;--i:0"><img src="/home/img/gather-1.avif?v=e0e4d9ac" srcset="/home/img/gather-1.sm.avif?v=e0e4d9ac 700w, /home/img/gather-1.avif?v=e0e4d9ac 1024w" sizes="42vw" width="1024" height="683" alt="" style="background:#33312b" loading="lazy" decoding="async"></figure>
         <figure style="--w:96;--i:1"><img src="/home/img/gather-2.avif?v=d0265bea" srcset="/home/img/gather-2.sm.avif?v=d0265bea 525w, /home/img/gather-2.avif?v=d0265bea 960w" sizes="26vw" width="960" height="1280" alt="" style="background:#5d8bbd" loading="lazy" decoding="async"></figure>
         <figure style="--w:146;--i:2"><img src="/home/img/gather-3.avif?v=bc2b1890" srcset="/home/img/gather-3.sm.avif?v=bc2b1890 700w, /home/img/gather-3.avif?v=bc2b1890 1400w" sizes="38vw" width="1400" height="933" alt="" style="background:#595651" loading="lazy" decoding="async"></figure>
@@ -405,8 +391,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
   <section class="also wrap">
     <div class="rv">
-      <p>이외에도 저희는 ‘인간을 위한 기술’이라는 맥락에 닿은 다양하고 재미있는 연구와 작업들을 진행하고 있습니다.</p>
-      <p>호기심, 미래 사회 그리고 인간 주체성을 중심으로 작동하는 저희 랩은 커피챗, 수다, 그리고 협업과 의뢰에 열려 있습니다.</p>
+      <p>이외에도 저희는 ‘인간을 위한 기술’이라는 맥락에 닿은 <span class="hl" data-from=".5">다양하고 재미있는 연구와 작업들</span>을 진행하고 있습니다.</p>
+      <p style="--hd:3.6s"><span class="hl two" data-from=".2">호기심, 미래 사회 그리고 인간 주체성</span>을 중심으로 작동하는 저희 랩은 커피챗, 수다, 그리고 협업과 의뢰에 열려 있습니다.</p>
     </div>
   </section>
 </main>
