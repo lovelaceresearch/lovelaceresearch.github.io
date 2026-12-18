@@ -1,0 +1,107 @@
+/* The shop: the same quiet, typographic look as the main page (home/index.html). Every rule hangs off .shop, so
+   nothing here touches the rest of the site; only the body is reached, and only when it holds the shop. */
+
+/* Pretendard cut to the main page's letters first (cached already for anyone who came from there), then the whole
+   variable font for the rest of the shop's Korean. */
+@font-face{font-family:"Pretendard Home";src:url("/home/fonts/Pretendard.subset.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Pretendard Shop";src:url("/tools/opening/fonts/PretendardVariable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Favorit";src:url("/fonts/ABCFavoritHangul-Book.latin.woff2") format("woff2");font-weight:100 450;font-display:swap}
+@font-face{font-family:"Favorit";src:url("/home/fonts/Favorit-Medium.wordmark.woff2") format("woff2");font-weight:500 900;font-display:swap}
+
+body:has(> .shop){margin:0;background:#fafafa}
+
+.shop{
+  --bg:#fafafa; --ink:#090909; --mute:#8e8e8e; --soft:#767676; --box:#ececec; --line:#d9d9d9; --blue:#e6f3ff; --blue-ink:#3d6eae; --red:#c4321b;
+  --m:16px; --pad:56px; --gap:clamp(72px,18vw,120px);
+  --kr:"Pretendard Home","Pretendard Shop","Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  --en:"Favorit","Pretendard Home","Pretendard Shop",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;
+  background:var(--bg);color:var(--ink);font-family:var(--kr);font-weight:600;font-size:14px;line-height:1.4;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-text-size-adjust:100%;text-size-adjust:100%;
+  overflow-wrap:anywhere;word-break:keep-all
+}
+:where(.shop) :where(*,*::before,*::after){box-sizing:border-box}
+:where(.shop) :where(p,h1,h2,figure,ul,ol,dl,dd){margin:0;padding:0}
+:where(.shop) :where(ul,ol){list-style:none}
+:where(.shop) :where(img){display:block;max-width:100%}
+:where(.shop) :where(a){color:inherit;text-decoration:none}
+:where(.shop) :where(button){font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:where(.shop) :where(button:disabled){cursor:default}
+:where(.shop) :focus-visible{outline:2px solid var(--blue-ink);outline-offset:3px}
+.shop-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.shop-skip{position:absolute;left:var(--m);top:8px;z-index:10;padding:8px 12px;background:var(--ink);color:#fff;border-radius:999px;transform:translateY(-200%)}
+.shop-skip:focus{transform:none}
+
+/* ---------- header ---------- */
+.shop-top{display:flex;justify-content:space-between;align-items:flex-end;padding:var(--pad) var(--m) 0}
+.shop-mark{display:block;width:31.407px;height:28px}
+.shop-mark img{transition:transform .9s var(--ease)}
+.shop-word{font-family:var(--en);font-weight:500;font-size:24px;line-height:.94;letter-spacing:-.03em}
+
+/* ---------- main ---------- */
+.shop-main{flex:1;width:100%;max-width:1200px;padding:var(--gap) var(--m) 0;outline:0}
+.shop-title{font-size:clamp(24px,4vw,44px);font-weight:700;line-height:1.05;letter-spacing:-.02em}
+.shop-note{margin-top:16px;display:inline-block;padding:.6em 1em;border-radius:999px;background:var(--box);color:var(--soft);font-size:13px}
+
+.shop-products{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:48px 16px;margin-top:48px}
+.shop-product article{display:flex;flex-direction:column;height:100%;border-top:1px solid var(--ink);padding-top:12px}
+.shop-pic{order:-1;margin-bottom:12px;aspect-ratio:4/3;background:#eaeaea;overflow:hidden}
+.shop-pic img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
+.shop-name{font-size:clamp(18px,2vw,24px);font-weight:700;line-height:1.15;letter-spacing:-.01em}
+.shop-desc{margin-top:8px;color:var(--soft);font-weight:500;line-height:1.5}
+.shop-price{margin-top:16px;font-size:18px;font-feature-settings:"lnum" 1,"tnum" 1}
+
+/* ---------- buying ---------- */
+.shop-buy{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:auto;padding-top:20px}
+.shop-buy-off{margin-top:auto;padding-top:20px;color:var(--mute)}
+.shop-qty{display:flex;align-items:center;gap:2px;padding:4px;border:1px solid var(--line);border-radius:999px}
+.shop-qty-label{padding:0 8px 0 10px;color:var(--soft);font-size:13px}
+.shop-step{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font-size:18px;line-height:1;transition:background-color .3s}
+.shop-step:disabled{color:#c4c4c4}
+.shop-qty-n{min-width:2ch;text-align:center;font-feature-settings:"tnum" 1}
+.shop-go{flex:1 1 auto;min-height:46px;padding:0 22px;border-radius:999px;background:var(--ink);color:#fff;white-space:nowrap;font-feature-settings:"tnum" 1;transition:background-color .3s,transform .4s var(--ease)}
+.shop-go:disabled{background:#b4b4b4}
+.shop-go[aria-busy="true"]{background:var(--soft)}
+.shop-error{flex-basis:100%;color:var(--red);font-weight:500;line-height:1.5}
+
+/* ---------- after paying ---------- */
+.shop-result{max-width:640px}
+.shop-lede{margin-top:16px;font-size:clamp(15px,1.6vw,18px);font-weight:500;line-height:1.5}
+.shop-code{margin-top:8px;font-family:var(--en);font-weight:400;font-size:11px;letter-spacing:.02em;color:var(--mute)}
+.shop-receipt{margin-top:40px;border-top:1px solid var(--ink)}
+.shop-receipt>div,.shop-seller>div{display:grid;grid-template-columns:minmax(88px,30%) 1fr;gap:12px}
+.shop-receipt>div{padding:12px 0;border-bottom:1px solid var(--line)}
+.shop-receipt dt{color:var(--soft);font-weight:500}
+.shop-mono{font-feature-settings:"tnum" 1;letter-spacing:.01em}
+.shop-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:40px}
+.shop-link{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:var(--box);color:var(--ink);transition:background-color .3s,color .3s}
+
+/* ---------- footer ---------- */
+.shop-foot{margin-top:var(--gap);background:var(--blue);color:var(--blue-ink);padding:16px var(--m) 24px;font-size:12px;line-height:1.5;font-weight:500}
+.shop-foot h2{font-size:12px;font-weight:700}
+.shop-refund{margin-top:72px;max-width:640px}
+.shop-refund p{margin-top:4px;white-space:pre-line}
+.shop-seller{margin-top:32px;max-width:640px}
+.shop-seller>div{grid-template-columns:minmax(96px,30%) 1fr}
+.shop-seller dt{opacity:.7}
+.shop-seller a{text-decoration:underline;text-underline-offset:2px}
+.shop-pg{margin-top:32px;opacity:.7}
+
+@media (min-width:800px){
+  .shop{--m:24px}
+}
+
+/* ---------- hover (a mouse only) ---------- */
+@media (hover:hover){
+  .shop-mark:hover img{transform:rotate(90deg)}
+  .shop-step:not(:disabled):hover{background:var(--box)}
+  .shop-go:not(:disabled):hover{transform:translateY(-2px)}
+  .shop-link:hover{background:var(--ink);color:#fff}
+  .shop-product:hover .shop-pic img{transform:scale(1.03)}
+}
+
+/* ---------- less motion ---------- */
+@media (prefers-reduced-motion:reduce){
+  .shop *,.shop *::before,.shop *::after{transition:none !important;animation:none !important}
+}

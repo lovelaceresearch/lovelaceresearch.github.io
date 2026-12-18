@@ -18,6 +18,15 @@ const ISOLATE = [
 
 const IMMUTABLE = [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }];
 
+// The shop (src/app/shop, src/app/api/shop): the only pages that are not static files.
+// The address of /shop/success carries a payment key, so other sites learn at most our origin from a link or a script there;
+// no other site may frame a page with a buy button on it.
+const SHOP = [
+  { key: 'Referrer-Policy', value: 'strict-origin' },
+  { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'X-Content-Type-Options', value: 'nosniff' }
+];
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   eslint: { ignoreDuringBuilds: true },
@@ -38,6 +47,7 @@ const nextConfig: NextConfig = {
     ...['about', ...slugs].map((name) => ({ source: `/${name}`, destination: `/space/${name}`, permanent: false }))
   ],
   headers: async () => [
+    ...['/shop', '/shop/:path*', '/api/shop/:path*'].map((source) => ({ source, headers: SHOP })),
     ...['/tools/avif', '/tools/avif/:path*', '/tools/gradient'].map((source) => ({ source, headers: ISOLATE })),
     // emex's pictures, films, fonts and data files are always asked for with ?v=<content hash> (emex/scripts/build_mine.py), so a
     // browser and Vercel's CDN may keep them for good: a returning visitor downloads nothing and revalidates nothing.

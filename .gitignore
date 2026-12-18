@@ -23,3 +23,8 @@ web/.next/
 *.njsproj
 *.sln
 *.sw?
+# Secrets: environment files hold the Toss Payments keys and never go into this public repository
+.env
+.env.*
+!.env.example
+web/tsconfig.tsbuildinfo

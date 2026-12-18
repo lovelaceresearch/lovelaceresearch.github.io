@@ -1,6 +1,6 @@
 # web
 
-The Next.js app that Vercel deploys. There are no React pages: everything is a static file in `public/`, and
+The Next.js app that Vercel deploys. Everything but the shop is a static file in `public/`, and
 `next.config.ts` maps addresses onto them.
 
 - `/` → `public/home/index.html`, built by `../home/build.py`
@@ -10,3 +10,17 @@ The Next.js app that Vercel deploys. There are no React pages: everything is a s
 - versioned emex media (`?v=<hash>`) and fonts are served with a one-year `immutable` cache
 
 `build_mine.py` uses the copy of terser inside `node_modules/next`, so run `npm install` here before building emex.
+
+## Shop
+
+`/shop` (`src/app/shop/`) sells what `src/lib/shop/catalog.ts` lists, paid through Toss Payments (v2 SDK, 결제창형).
+
+1. The page asks `POST /api/shop/orders` for an order. The server prices it from the catalog and signs it
+   (`src/lib/shop/order.ts`): there is no order database, the signed token is the record of what was asked for.
+2. Toss's payment window opens with that amount and returns the buyer to `/shop/success?token=…&paymentKey=…&orderId=…&amount=…`.
+3. The success page checks the token against what came back and only then confirms the payment with the secret key
+   (`src/lib/shop/toss.ts`). Nothing is charged before that.
+
+Keys come from the environment only (see `.env.example`); this repository is public, so none is ever committed.
+Test keys everywhere except Vercel's Production environment: the server refuses a live secret key outside it.
+Paid orders are listed in Toss's dashboard; nothing here stores them or sends a confirmation mail yet.
