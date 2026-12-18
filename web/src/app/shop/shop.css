@@ -65,6 +65,37 @@ body:has(> .shop){margin:0;background:#fafafa}
 .shop-go[aria-busy="true"]{background:var(--soft)}
 .shop-error{flex-basis:100%;color:var(--red);font-weight:500;line-height:1.5}
 
+/* ---------- the order form (배송지) ---------- */
+.shop-form{flex-basis:100%;display:flex;flex-direction:column;gap:16px;padding-top:16px;border-top:1px solid var(--line)}
+.shop-form-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.shop-form-title{margin:0;font-size:15px;font-weight:700}
+.shop-text-button{min-height:44px;padding:0 4px;color:var(--soft);font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.shop-fields{display:flex;flex-direction:column;gap:16px;min-width:0;margin:0;padding:0;border:0}
+.shop-field{display:flex;flex-direction:column;gap:6px}
+.shop-label{color:var(--soft);font-size:13px;font-weight:500}
+.shop-optional{color:var(--mute)}
+.shop-hint{margin-top:-4px;color:var(--mute);font-size:12px;font-weight:500}
+.shop-field-row{display:flex;gap:8px}
+.shop-input{flex:1 1 auto;width:100%;min-width:0;min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:16px;font-weight:500;transition:border-color .3s}
+.shop-input:focus{border-color:var(--ink)}
+.shop-input[aria-invalid="true"]{border-color:var(--red)}
+.shop-field-zip .shop-input{flex:0 1 7.5em;font-feature-settings:"tnum" 1}
+.shop-find{flex:0 0 auto;min-height:46px;padding:0 16px;border-radius:999px;background:var(--box);white-space:nowrap;transition:background-color .3s,color .3s}
+.shop-field-err{color:var(--red);font-size:13px;font-weight:500;line-height:1.5}
+.shop-field-note{margin-top:-8px;color:var(--soft);font-size:13px;font-weight:500;line-height:1.5}
+.shop-postcode-wrap{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.shop-postcode-wrap[hidden]{display:none}
+.shop-postcode-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 8px 0 14px;border-bottom:1px solid var(--line);color:var(--soft);font-size:12px;font-weight:500}
+.shop-postcode{height:min(460px,70vh);height:min(460px,70dvh)}
+.shop-consent{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:12px;background:var(--box);font-size:13px;font-weight:500;line-height:1.5}
+.shop-notice>div{display:grid;grid-template-columns:5.5em 1fr;gap:8px}
+.shop-notice dt{color:var(--soft)}
+.shop-notice-pg{color:var(--soft)}
+.shop-check{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding-top:6px;color:var(--ink);font-weight:600;cursor:pointer}
+.shop-check input{flex:0 0 auto;width:20px;height:20px;margin:0;accent-color:var(--ink)}
+.shop-check input[aria-invalid="true"]{outline:2px solid var(--red);outline-offset:2px}
+.shop-form .shop-go{flex:0 0 auto;width:100%}
+
 /* ---------- after paying ---------- */
 .shop-result{max-width:640px}
 .shop-lede{margin-top:16px;font-size:clamp(15px,1.6vw,18px);font-weight:500;line-height:1.5}
@@ -97,7 +128,8 @@ body:has(> .shop){margin:0;background:#fafafa}
   .shop-mark:hover img{transform:rotate(90deg)}
   .shop-step:not(:disabled):hover{background:var(--box)}
   .shop-go:not(:disabled):hover{transform:translateY(-2px)}
-  .shop-link:hover{background:var(--ink);color:#fff}
+  .shop-link:hover,.shop-find:hover{background:var(--ink);color:#fff}
+  .shop-text-button:not(:disabled):hover{color:var(--ink)}
   .shop-product:hover .shop-pic img{transform:scale(1.03)}
 }
 

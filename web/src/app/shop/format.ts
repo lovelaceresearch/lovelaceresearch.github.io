@@ -23,6 +23,16 @@ export function seoulTime(iso: string): string {
   return Number.isNaN(time.getTime()) ? iso : SEOUL.format(time);
 }
 
+/** Digits of a Korean phone number, grouped: 01012345678 → "010-1234-5678", 0212345678 → "02-1234-5678". */
+export function phone(digits: string): string {
+  const d = digits.replace(/\D/g, '');
+  const head = d.startsWith('02') ? 2 : d.length >= 9 ? 3 : 0;
+  if (!head || d.length < head + 7 || d.length > head + 8) return digits;
+  const rest = d.slice(head);
+  const middle = rest.length - 4;
+  return `${d.slice(0, head)}-${rest.slice(0, middle)}-${rest.slice(middle)}`;
+}
+
 /** The first value of a query parameter, cut to `max` characters, or '' if there is none. */
 export function param(value: string | string[] | undefined, max = 200): string {
   const first = Array.isArray(value) ? value[0] : value;

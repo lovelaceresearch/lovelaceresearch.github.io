@@ -23,4 +23,7 @@ The Next.js app that Vercel deploys. Everything but the shop is a static file in
 
 Keys come from the environment only (see `.env.example`); this repository is public, so none is ever committed.
 Test keys everywhere except Vercel's Production environment: the server refuses a live secret key outside it.
-Paid orders are listed in Toss's dashboard; nothing here stores them or sends a confirmation mail yet.
+The delivery address is checked by the server when it prices the order, travels with the payment as Toss's `metadata`
+(`src/lib/shop/shipping.ts`) and is compared, after the payment, with a hash the server signed into the order token.
+It is never put in an address bar or a log. Paid orders, with their addresses, are read from Toss (the dashboard, or
+the payment by its key); nothing here stores them or sends a confirmation mail yet.

@@ -1,6 +1,7 @@
 import 'server-only';
 import { NotConfigured, secretKey } from './keys';
 import { OrderError, verifyOrder } from './order';
+import { fromMetadata, hashShipping } from './shipping';
 import type { ConfirmResult } from './types';
 
 const API = 'https://api.tosspayments.com/v1/payments';
@@ -13,6 +14,7 @@ type Payment = {
   approvedAt?: string | null;
   receipt?: { url?: string } | null;
   virtualAccount?: { bankCode?: string; accountNumber?: string; dueDate?: string } | null;
+  metadata?: unknown;
   // an error body
   code?: string;
   message?: string;
@@ -69,6 +71,12 @@ export async function confirmOrder(query: { paymentKey?: unknown; orderId?: unkn
     if (body.status !== 'DONE' && body.status !== 'WAITING_FOR_DEPOSIT') {
       return { ok: false, code: body.status ?? 'UNKNOWN', message: '결제가 완료되지 않았습니다.' };
     }
+    // the address stored with the payment, if it is the one the server checked when it priced the order
+    let shipping = fromMetadata(body.metadata);
+    if (!shipping || hashShipping(shipping) !== order.shippingHash) {
+      console.error('shop: a paid order without the address that was checked', { orderId: order.orderId });
+      shipping = null;
+    }
     return {
       ok: true,
       orderId: order.orderId,
@@ -80,7 +88,8 @@ export async function confirmOrder(query: { paymentKey?: unknown; orderId?: unkn
       receiptUrl: body.receipt?.url ?? null,
       virtualAccount: body.virtualAccount?.accountNumber
         ? { bankCode: body.virtualAccount.bankCode ?? null, accountNumber: body.virtualAccount.accountNumber, dueDate: body.virtualAccount.dueDate ?? null }
-        : null
+        : null,
+      shipping
     };
   } catch (error) {
     if (error instanceof OrderError) return { ok: false, code: error.code, message: error.message };

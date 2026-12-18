@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { confirmOrder } from '@/lib/shop/toss';
-import { bankName, seoulTime, won } from '../format';
+import { SELLER } from '@/lib/shop/seller';
+import { bankName, phone, seoulTime, won } from '../format';
 
 // Every visit confirms (or re-reads) the payment named in the address: never cached, never prerendered.
 export const dynamic = 'force-dynamic';
@@ -56,6 +57,15 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
     if (account.dueDate) rows.push(['입금 기한', seoulTime(account.dueDate)]);
   }
   rows.push(['주문번호', result.orderId]);
+  const shipping = result.shipping;
+  if (shipping) {
+    rows.push(['받는 분', shipping.name]);
+    rows.push(['연락처', phone(shipping.phone)]);
+    rows.push(['주소', [`(${shipping.zip})`, shipping.address1, shipping.address2].filter(Boolean).join(' ')]);
+    if (shipping.memo) rows.push(['배송 메모', shipping.memo]);
+  }
+  // paid, but the address stored with the payment is not the one that was checked: ask the buyer to get in touch
+  const contact = [SELLER.email.trim(), SELLER.phone.trim()].filter(Boolean).join(', ');
 
   return (
     <section className="shop-result" aria-labelledby="shop-result-title">
@@ -71,10 +81,16 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
         {rows.map(([label, value]) => (
           <div key={label}>
             <dt>{label}</dt>
-            <dd className={label === '주문번호' || label === '계좌번호' ? 'shop-mono' : undefined}>{value}</dd>
+            <dd className={label === '주문번호' || label === '계좌번호' || label === '연락처' ? 'shop-mono' : undefined}>{value}</dd>
           </div>
         ))}
       </dl>
+      {!shipping && (
+        <p className="shop-lede">
+          {waiting ? '주문은 접수되었지만' : '결제는 완료되었지만'} 배송지를 확인하지 못했습니다. 주문번호와 함께 판매자
+          {contact ? `(${contact})` : ''}에게 연락해 주세요.
+        </p>
+      )}
       <p className="shop-actions">
         {result.receiptUrl && /^https:\/\//.test(result.receiptUrl) && (
           <a className="shop-link" href={result.receiptUrl} target="_blank" rel="noopener noreferrer">
